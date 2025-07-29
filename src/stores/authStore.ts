@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { User, Session, AuthError } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
+import { getRedirectUrl } from '../utils/auth'
 
 type Profile = {
   name: string
@@ -68,7 +69,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           data: {
             name: name.trim(),
           },
-          emailRedirectTo: `${window.location.origin}/dashboard`,
+          emailRedirectTo: getRedirectUrl(),
         },
       })
       
@@ -113,7 +114,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/dashboard`,
+          redirectTo: getRedirectUrl(),
           queryParams: {
             access_type: 'offline',
             prompt: 'consent',
