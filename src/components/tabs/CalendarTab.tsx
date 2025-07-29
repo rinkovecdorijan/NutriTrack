@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Calendar, ChevronLeft, ChevronRight, Plus, TrendingUp } from 'lucide-react';
+import { ChevronLeft, ChevronRight, TrendingUp } from 'lucide-react';
 
 const CalendarTab: React.FC = () => {
-  const [currentWeek, setCurrentWeek] = useState('Jan 29 - Feb 4, 2024');
+  const [currentWeek] = useState('Jan 29 - Feb 4, 2024');
   
   // Mock meal data for the calendar
   const weekData = [
@@ -17,13 +17,6 @@ const CalendarTab: React.FC = () => {
 
   const getProgressPercentage = (calories: number, goal: number) => {
     return Math.min((calories / goal) * 100, 100);
-  };
-
-  const getProgressColor = (percentage: number) => {
-    if (percentage >= 80) return 'from-green-400 to-green-600';
-    if (percentage >= 60) return 'from-yellow-400 to-yellow-600';
-    if (percentage >= 40) return 'from-orange-400 to-orange-600';
-    return 'from-red-400 to-red-600';
   };
 
   return (
@@ -55,7 +48,6 @@ const CalendarTab: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-7 gap-3">
         {weekData.map((day) => {
           const percentage = getProgressPercentage(day.totalCals, day.goalCals);
-          const colorClass = getProgressColor(percentage);
           const isToday = day.date === 1; // Thu is today for demo
           
           return (

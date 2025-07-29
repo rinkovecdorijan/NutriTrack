@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Bot, User, Sparkles, Camera, Search, Plus, Target, TrendingUp, Award, Zap } from 'lucide-react';
+import { Send, Bot, User, Camera, Search, Plus, Target, TrendingUp, Award, Zap } from 'lucide-react';
 
 interface Message {
   id: string;

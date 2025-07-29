@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Camera, Droplets, Scale, TrendingUp, Utensils, Target, Award } from 'lucide-react';
+import { Plus, Camera, Droplets, Scale, TrendingUp, Target, Award } from 'lucide-react';
 
 const DashboardTab: React.FC = () => {
   const currentDate = new Date().toLocaleDateString('en-US', { 
