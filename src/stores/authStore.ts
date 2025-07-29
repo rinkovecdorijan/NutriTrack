@@ -202,13 +202,34 @@ const initializeAuth = async () => {
 }
 
 // Set up auth state listener
-const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-  useAuthStore.setState({ 
-    session, 
-    user: session?.user ?? null,
-    loading: false,
-    error: event === 'SIGNED_OUT' ? null : useAuthStore.getState().error
-  })
+const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+  console.log('Auth state change:', event, session?.user?.id)
+  
+  if (event === 'SIGNED_IN' && session?.user) {
+    // Handle successful sign in (including OAuth)
+    useAuthStore.setState({ 
+      session, 
+      user: session.user,
+      loading: false,
+      error: null
+    })
+  } else if (event === 'SIGNED_OUT') {
+    // Handle sign out
+    useAuthStore.setState({ 
+      session: null, 
+      user: null,
+      loading: false,
+      error: null
+    })
+  } else {
+    // Handle other events
+    useAuthStore.setState({ 
+      session, 
+      user: session?.user ?? null,
+      loading: false,
+      error: useAuthStore.getState().error
+    })
+  }
 })
 
 // Initialize auth when store is first used

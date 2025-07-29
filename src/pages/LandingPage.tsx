@@ -1,7 +1,18 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useEffect } from 'react'
 import { Utensils, Target, BarChart3, Users, ArrowRight, CheckCircle } from 'lucide-react'
+import { useAuthStore } from '../stores/authStore'
 
 const LandingPage = () => {
+  const { user } = useAuthStore()
+  const navigate = useNavigate()
+
+  // Redirect authenticated users to dashboard
+  useEffect(() => {
+    if (user) {
+      navigate('/dashboard', { replace: true })
+    }
+  }, [user, navigate])
   const features = [
     {
       icon: <Target className="w-8 h-8 text-primary-500" />,
