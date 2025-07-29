@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Bot, User, Sparkles, Camera, Search, Plus } from 'lucide-react';
+import { Send, Bot, User, Sparkles, Camera, Search, Plus, Target, TrendingUp, Award, Zap } from 'lucide-react';
 
 interface Message {
   id: string;
@@ -14,13 +14,13 @@ const ChatTab: React.FC = () => {
     {
       id: '1',
       type: 'bot',
-      content: "Hi! I'm your AI nutrition assistant. I can help you find meals, adjust your plan, or answer nutrition questions. What would you like to know?",
+      content: "Great progress today! You're 63% toward your calorie goal. Want me to suggest a healthy dinner to finish strong?",
       timestamp: new Date(),
       suggestions: [
-        "Suggest dinner with 500 calories",
-        "What's a good protein source?",
-        "Show me healthy snacks",
-        "I don't want chicken tonight"
+        "Suggest a 500-calorie dinner",
+        "Show my progress this week",
+        "What's my health score?",
+        "Plan tomorrow's meals"
       ]
     }
   ]);
@@ -128,155 +128,173 @@ const ChatTab: React.FC = () => {
   ];
 
   return (
-    <div className="flex flex-col h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200 px-6 py-4 flex-shrink-0">
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-r from-green-400 to-blue-500 flex items-center justify-center">
-            <Bot size={20} className="text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-gray-900">AI Nutrition Assistant</h1>
-            <p className="text-sm text-gray-600">Always here to help with your nutrition goals</p>
-          </div>
-          <div className="ml-auto">
-            <div className="flex items-center space-x-2 text-sm text-green-600">
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-              <span>Online</span>
-            </div>
+    <div className="space-y-6">
+      {/* AI Coach Header */}
+      <div className="text-center">
+        <div className="w-16 h-16 bg-gradient-to-r from-purple-400 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-3">
+          <Bot size={28} className="text-white" />
+        </div>
+        <h1 className="text-2xl font-bold text-gray-900 mb-1">AI Nutrition Coach</h1>
+        <p className="text-gray-500 text-sm">Your personal nutrition assistant</p>
+      </div>
+
+      {/* Progress Overview */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="card p-4 text-center">
+          <Target className="w-6 h-6 text-blue-600 mx-auto mb-2" />
+          <div className="text-lg font-bold text-gray-900">63%</div>
+          <div className="text-xs text-gray-500">Daily Goal</div>
+        </div>
+        <div className="card p-4 text-center">
+          <TrendingUp className="w-6 h-6 text-green-600 mx-auto mb-2" />
+          <div className="text-lg font-bold text-gray-900">12</div>
+          <div className="text-xs text-gray-500">Day Streak</div>
+        </div>
+        <div className="card p-4 text-center">
+          <Award className="w-6 h-6 text-amber-600 mx-auto mb-2" />
+          <div className="text-lg font-bold text-gray-900">8.2</div>
+          <div className="text-xs text-gray-500">Health Score</div>
+        </div>
+        <div className="card p-4 text-center">
+          <Zap className="w-6 h-6 text-purple-600 mx-auto mb-2" />
+          <div className="text-lg font-bold text-gray-900">740</div>
+          <div className="text-xs text-gray-500">Cal Remaining</div>
+        </div>
+      </div>
+
+      {/* Chat Container */}
+      <div className="card flex flex-col h-96">
+        {/* Chat Header */}
+        <div className="flex items-center justify-between p-4 border-b border-gray-200">
+          <div className="flex items-center space-x-2">
+            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+            <span className="text-sm text-gray-600">Coach is online</span>
           </div>
         </div>
-      </header>
 
-      {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto px-6 py-4">
-        <div className="space-y-4">
-          {messages.map((message) => (
-            <div
-              key={message.id}
-              className={`flex ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}
-            >
-              <div className={`flex space-x-3 max-w-[80%] ${
-                message.type === 'user' ? 'flex-row-reverse space-x-reverse' : ''
-              }`}>
-                {/* Avatar */}
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                  message.type === 'user' 
-                    ? 'bg-blue-500' 
-                    : 'bg-gradient-to-r from-green-400 to-blue-500'
+        {/* Messages Area */}
+        <div className="flex-1 overflow-y-auto p-4">
+          <div className="space-y-4">
+            {messages.map((message) => (
+              <div
+                key={message.id}
+                className={`flex ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}
+              >
+                <div className={`flex space-x-3 max-w-[85%] ${
+                  message.type === 'user' ? 'flex-row-reverse space-x-reverse' : ''
                 }`}>
-                  {message.type === 'user' ? (
-                    <User size={16} className="text-white" />
-                  ) : (
-                    <Bot size={16} className="text-white" />
-                  )}
-                </div>
+                  {/* Avatar */}
+                  <div className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 ${
+                    message.type === 'user' 
+                      ? 'bg-blue-500' 
+                      : 'bg-gradient-to-r from-purple-400 to-blue-500'
+                  }`}>
+                    {message.type === 'user' ? (
+                      <User size={14} className="text-white" />
+                    ) : (
+                      <Bot size={14} className="text-white" />
+                    )}
+                  </div>
 
-                {/* Message Content */}
-                <div className={`rounded-2xl px-4 py-3 ${
-                  message.type === 'user'
-                    ? 'bg-blue-500 text-white'
-                    : 'bg-white text-gray-900 shadow-sm border border-gray-200'
-                }`}>
-                  <p className="text-sm leading-relaxed">{message.content}</p>
-                  
-                  {/* Suggestions */}
-                  {message.suggestions && message.type === 'bot' && (
-                    <div className="mt-3 space-y-2">
-                      {message.suggestions.map((suggestion, index) => (
-                        <button
-                          key={index}
-                          onClick={() => handleSendMessage(suggestion)}
-                          className="block w-full text-left px-3 py-2 text-xs bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors text-gray-700"
-                        >
-                          {suggestion}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
-
-          {/* Typing Indicator */}
-          {isTyping && (
-            <div className="flex justify-start">
-              <div className="flex space-x-3">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-r from-green-400 to-blue-500 flex items-center justify-center">
-                  <Bot size={16} className="text-white" />
-                </div>
-                <div className="bg-white rounded-2xl px-4 py-3 shadow-sm border border-gray-200">
-                  <div className="flex space-x-1">
-                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                  {/* Message Content */}
+                  <div className={`rounded-xl px-3 py-2 ${
+                    message.type === 'user'
+                      ? 'bg-blue-500 text-white'
+                      : 'bg-gray-100 text-gray-900'
+                  }`}>
+                    <p className="text-sm leading-relaxed">{message.content}</p>
+                    
+                    {/* Suggestions */}
+                    {message.suggestions && message.type === 'bot' && (
+                      <div className="mt-3 grid grid-cols-2 gap-2">
+                        {message.suggestions.map((suggestion, index) => (
+                          <button
+                            key={index}
+                            onClick={() => handleSendMessage(suggestion)}
+                            className="text-left px-2 py-1 text-xs bg-white hover:bg-blue-50 rounded-lg transition-colors text-gray-700 border"
+                          >
+                            {suggestion}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
-            </div>
-          )}
-        </div>
-        <div ref={messagesEndRef} />
-      </div>
+            ))}
 
-      {/* Quick Actions */}
-      <div className="px-6 py-3 bg-white border-t border-gray-200 flex-shrink-0">
-        <div className="flex space-x-3 mb-3">
-          {quickActions.map((action, index) => {
-            const Icon = action.icon;
-            return (
-              <button
-                key={index}
-                onClick={action.action}
-                className="flex items-center space-x-2 px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-full text-sm text-gray-600 transition-colors"
-              >
-                <Icon size={14} />
-                <span>{action.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Input Area */}
-      <div className="px-6 py-4 bg-white border-t border-gray-200 flex-shrink-0">
-        <div className="flex items-center space-x-3">
-          <div className="flex-1 relative">
-            <input
-              ref={inputRef}
-              type="text"
-              value={inputMessage}
-              onChange={(e) => setInputMessage(e.target.value)}
-              onKeyPress={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  handleSendMessage();
-                }
-              }}
-              placeholder="Ask me anything about nutrition..."
-              className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent pr-12"
-              disabled={isTyping}
-            />
-            {inputMessage.trim() && (
-              <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                <Sparkles size={16} className="text-green-500" />
+            {/* Typing Indicator */}
+            {isTyping && (
+              <div className="flex justify-start">
+                <div className="flex space-x-3">
+                  <div className="w-7 h-7 rounded-full bg-gradient-to-r from-purple-400 to-blue-500 flex items-center justify-center">
+                    <Bot size={14} className="text-white" />
+                  </div>
+                  <div className="bg-gray-100 rounded-xl px-3 py-2">
+                    <div className="flex space-x-1">
+                      <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"></div>
+                      <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                      <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
           </div>
-          
-          <button
-            onClick={() => handleSendMessage()}
-            disabled={!inputMessage.trim() || isTyping}
-            className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 ${
-              inputMessage.trim() && !isTyping
-                ? 'bg-green-500 hover:bg-green-600 text-white'
-                : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-            }`}
-          >
-            <Send size={16} />
-          </button>
+          <div ref={messagesEndRef} />
         </div>
+
+        {/* Input Area */}
+        <div className="p-4 border-t border-gray-200">
+          <div className="flex items-center space-x-3">
+            <div className="flex-1 relative">
+              <input
+                ref={inputRef}
+                type="text"
+                value={inputMessage}
+                onChange={(e) => setInputMessage(e.target.value)}
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSendMessage();
+                  }
+                }}
+                placeholder="Ask about nutrition, meals, or progress..."
+                className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm"
+                disabled={isTyping}
+              />
+            </div>
+            
+            <button
+              onClick={() => handleSendMessage()}
+              disabled={!inputMessage.trim() || isTyping}
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 ${
+                inputMessage.trim() && !isTyping
+                  ? 'bg-purple-500 hover:bg-purple-600 text-white'
+                  : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+              }`}
+            >
+              <Send size={14} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Quick Actions */}
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+        {quickActions.map((action, index) => {
+          const Icon = action.icon;
+          return (
+            <button
+              key={index}
+              onClick={action.action}
+              className="card p-4 hover:shadow-lg transition-all duration-200 group text-center"
+            >
+              <Icon className="w-6 h-6 text-gray-600 group-hover:text-purple-600 mx-auto mb-2 transition-colors" />
+              <div className="text-sm font-medium text-gray-900">{action.label}</div>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
