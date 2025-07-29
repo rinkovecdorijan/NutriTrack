@@ -23,8 +23,8 @@ export const getSiteUrl = () => {
     return window.location.origin;
   }
   
-  // This will be replaced with actual domain in production
+  // Dynamic URL detection for production
   return process.env.NODE_ENV === 'production' 
-    ? 'https://your-app.vercel.app' 
+    ? (import.meta.env.VITE_SITE_URL || 'https://nutritrack.vercel.app')
     : 'http://localhost:3000';
 };
