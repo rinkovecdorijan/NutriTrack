@@ -20,26 +20,42 @@ function App() {
     const handleAuthCallback = async () => {
       // Check if we have auth tokens in the URL hash
       if (location.hash && location.hash.includes('access_token')) {
-        console.log('Detected OAuth callback with tokens')
+        console.log('Detected OAuth callback with tokens at:', window.location.href)
+        
+        // Small delay to let the page load
+        await new Promise(resolve => setTimeout(resolve, 100))
         
         try {
-          // Let Supabase process the tokens from the URL
-          const { data, error } = await supabase.auth.getSession()
+          // Extract tokens manually from URL hash
+          const hashParams = new URLSearchParams(location.hash.substring(1))
+          const accessToken = hashParams.get('access_token')
+          const refreshToken = hashParams.get('refresh_token')
           
-          if (error) {
-            console.error('Auth session error:', error)
-            navigate('/login')
-            return
-          }
+          if (accessToken && refreshToken) {
+            console.log('Setting session with extracted tokens')
+            
+            // Set the session using the extracted tokens
+            const { data, error } = await supabase.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken
+            })
+            
+            if (error) {
+              console.error('Error setting session:', error)
+              navigate('/login')
+              return
+            }
 
-          if (data.session) {
-            console.log('OAuth session established successfully')
-            // Clean up the URL and redirect to dashboard
-            navigate('/dashboard', { replace: true })
-          } else {
-            console.log('No session found, redirecting to login')
-            navigate('/login')
+            if (data.session) {
+              console.log('OAuth session established successfully, redirecting to dashboard')
+              // Clean up the URL and redirect to dashboard
+              navigate('/dashboard', { replace: true })
+              return
+            }
           }
+          
+          console.log('No valid tokens found, redirecting to login')
+          navigate('/login')
         } catch (error) {
           console.error('OAuth callback error:', error)
           navigate('/login')

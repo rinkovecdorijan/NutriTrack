@@ -7,15 +7,15 @@ export const getRedirectUrl = () => {
     
     // Handle localhost development
     if (origin.includes('localhost') || origin.includes('127.0.0.1')) {
-      return `${origin}/dashboard`;
+      return `${origin}/`;
     }
     
     // Handle Vercel deployment and other production domains
-    return `${origin}/dashboard`;
+    return `${origin}/`;
   }
   
   // Fallback for SSR
-  return '/dashboard';
+  return '/';
 };
 
 export const getSiteUrl = () => {
