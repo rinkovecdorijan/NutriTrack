@@ -203,7 +203,6 @@ const initializeAuth = async () => {
     if (!session && typeof window !== 'undefined' && window.location.hash) {
       const hashParams = new URLSearchParams(window.location.hash.substring(1))
       const accessToken = hashParams.get('access_token')
-      const refreshToken = hashParams.get('refresh_token')
       
       if (accessToken) {
         console.log('Found auth tokens in URL, setting session...')
