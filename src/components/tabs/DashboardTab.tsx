@@ -30,7 +30,7 @@ const DashboardTab: React.FC = () => {
           <div className="text-xs text-gray-400 mt-1">740 remaining</div>
         </div>
         <div className="stat-card">
-          <div className="stat-number text-green-600">142g</div>
+          <div className="stat-number text-emerald-600">142g</div>
           <div className="stat-label">🍞 Carbs</div>
           <div className="text-xs text-gray-400 mt-1">58% of goal</div>
         </div>
@@ -40,7 +40,7 @@ const DashboardTab: React.FC = () => {
           <div className="text-xs text-gray-400 mt-1">84% of goal</div>
         </div>
         <div className="stat-card">
-          <div className="stat-number text-orange-600">35g</div>
+          <div className="stat-number text-cyan-600">35g</div>
           <div className="stat-label">🥑 Fat</div>
           <div className="text-xs text-gray-400 mt-1">52% of goal</div>
         </div>
@@ -84,8 +84,8 @@ const DashboardTab: React.FC = () => {
                   />
                   <defs>
                     <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#667eea" />
-                      <stop offset="100%" stopColor="#764ba2" />
+                      <stop offset="0%" stopColor="#3b82f6" />
+                      <stop offset="100%" stopColor="#2563eb" />
                     </linearGradient>
                   </defs>
                 </svg>
@@ -103,21 +103,21 @@ const DashboardTab: React.FC = () => {
             <div className="grid grid-cols-3 gap-4">
               <div className="text-center">
                 <div className="progress-bar mb-2">
-                  <div className="progress-fill bg-gradient-to-r from-blue-400 to-blue-600" style={{ width: '58%' }}></div>
+                  <div className="progress-fill bg-gradient-to-r from-emerald-400 to-emerald-600" style={{ width: '58%' }}></div>
                 </div>
                 <div className="text-sm font-medium text-gray-900">142g</div>
                 <div className="text-xs text-gray-500">Carbs</div>
               </div>
               <div className="text-center">
                 <div className="progress-bar mb-2">
-                  <div className="progress-fill bg-gradient-to-r from-green-400 to-green-600" style={{ width: '84%' }}></div>
+                  <div className="progress-fill bg-gradient-to-r from-blue-400 to-blue-600" style={{ width: '84%' }}></div>
                 </div>
                 <div className="text-sm font-medium text-gray-900">94g</div>
                 <div className="text-xs text-gray-500">Protein</div>
               </div>
               <div className="text-center">
                 <div className="progress-bar mb-2">
-                  <div className="progress-fill bg-gradient-to-r from-orange-400 to-orange-600" style={{ width: '52%' }}></div>
+                  <div className="progress-fill bg-gradient-to-r from-cyan-400 to-cyan-600" style={{ width: '52%' }}></div>
                 </div>
                 <div className="text-sm font-medium text-gray-900">35g</div>
                 <div className="text-xs text-gray-500">Fat</div>

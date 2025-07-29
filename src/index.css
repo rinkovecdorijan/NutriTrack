@@ -3,25 +3,26 @@
 @tailwind components;
 @tailwind utilities;
 
-/* NutriTrack Modern Design System - Complete Redesign */
+/* NutriTrack Healthy Design System */
 :root {
-  /* Professional Color Palette */
-  --color-primary: #667eea;
-  --color-primary-dark: #764ba2;
-  --color-secondary: #2c3e50;
-  --color-secondary-light: #3498db;
-  --color-accent: #00d9ff;
-  --color-success: #27ae60;
-  --color-warning: #f39c12;
-  --color-error: #e74c3c;
-  --color-info: #3498db;
+  /* Healthy Blue Color Palette */
+  --color-primary: #3b82f6;
+  --color-primary-dark: #2563eb;
+  --color-primary-light: #60a5fa;
+  --color-secondary: #1e40af;
+  --color-secondary-light: #3b82f6;
+  --color-accent: #06b6d4;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --color-info: #3b82f6;
   
-  /* Modern Dark Theme */
-  --color-background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  --color-background-alt: #1a1d29;
+  /* Clean Background */
+  --color-background: #f8fafc;
+  --color-background-alt: #f1f5f9;
   --color-surface: #ffffff;
-  --color-surface-dark: #2d3748;
-  --color-border: rgba(255, 255, 255, 0.1);
+  --color-surface-dark: #334155;
+  --color-border: rgba(148, 163, 184, 0.2);
   --color-border-light: #e2e8f0;
   
   /* Typography */
@@ -66,8 +67,7 @@
   
   /* Layout */
   --max-width: 1600px;
-  --sidebar-width: 280px;
-  --header-height: 72px;
+  --header-height: 80px;
 }
 
 @layer base {
@@ -81,7 +81,7 @@
   
   body {
     font-family: var(--font-family);
-    background: var(--color-background);
+    background-color: var(--color-background);
     color: var(--color-text-primary);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
@@ -114,35 +114,25 @@
   /* Modern App Container */
   .app-container {
     @apply min-h-screen;
-    background: var(--color-background);
+    background-color: var(--color-background);
   }
   
   /* Professional Header */
   .app-header {
     @apply fixed top-0 left-0 right-0 z-50;
     height: var(--header-height);
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(20px);
+    background-color: var(--color-surface);
     border-bottom: 1px solid var(--color-border-light);
     box-shadow: var(--shadow-header);
   }
   
-  /* Modern Sidebar */
-  .app-sidebar {
-    @apply fixed left-0 top-0 z-40;
-    width: var(--sidebar-width);
-    height: 100vh;
-    background: var(--color-surface);
-    border-right: 1px solid var(--color-border-light);
-    box-shadow: var(--shadow-card);
-  }
-  
   /* Main Content Area */
   .app-main {
-    margin-left: var(--sidebar-width);
     margin-top: var(--header-height);
     padding: var(--spacing-xl);
     max-width: var(--max-width);
+    margin-left: auto;
+    margin-right: auto;
     min-height: calc(100vh - var(--header-height));
   }
   
@@ -180,12 +170,12 @@
   .btn-primary {
     @apply text-white;
     background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
-    box-shadow: 0 4px 14px 0 rgba(102, 126, 234, 0.4);
+    box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.4);
   }
   
   .btn-primary:hover {
     transform: translateY(-1px);
-    box-shadow: 0 8px 25px 0 rgba(102, 126, 234, 0.5);
+    box-shadow: 0 8px 25px 0 rgba(59, 130, 246, 0.5);
   }
   
   .btn-secondary {
@@ -214,7 +204,7 @@
   .nav-item.active {
     @apply text-white;
     background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
-    box-shadow: 0 4px 14px 0 rgba(102, 126, 234, 0.3);
+    box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.3);
   }
   
   .nav-icon {
@@ -395,16 +385,7 @@
 
 /* Responsive Design */
 @media (max-width: 1024px) {
-  :root {
-    --sidebar-width: 0px;
-  }
-  
-  .app-sidebar {
-    transform: translateX(-100%);
-  }
-  
   .app-main {
-    margin-left: 0;
     padding: var(--spacing-lg);
   }
 }

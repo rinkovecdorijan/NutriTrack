@@ -24,7 +24,7 @@ const Logo: React.FC<LogoProps> = ({
   };
 
   const LogoIcon = ({ className: iconClass = '' }) => (
-    <div className={`${iconSizes[size]} ${iconClass} flex items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 text-white font-bold shadow-lg`}>
+    <div className={`${iconSizes[size]} ${iconClass} flex items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 text-white font-bold shadow-lg`}>
       <span className={size === 'sm' ? 'text-xs' : size === 'md' ? 'text-sm' : 'text-lg'}>N</span>
     </div>
   );
