@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuthStore } from '../stores/authStore';
+import { supabase } from '../lib/supabase';
 import OnboardingFlow from '../components/onboarding/OnboardingFlow';
 import AppLayout from '../components/layout/AppLayout';
 import toast from 'react-hot-toast';
@@ -25,21 +26,93 @@ const DashboardPage = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check if user has completed onboarding
-    // For now, we'll check localStorage, but in production this would be from the database
-    const completedOnboarding = localStorage.getItem(`onboarding-completed-${user?.id}`);
-    setHasCompletedOnboarding(!!completedOnboarding);
-    setIsLoading(false);
+    const checkOnboardingStatus = async () => {
+      if (!user) {
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        // Check if user has a profile in the database (real onboarding check)
+        const { data: profile, error } = await supabase
+          .from('users')
+          .select('profile')
+          .eq('id', user.id)
+          .single();
+
+        if (error && error.code !== 'PGRST116') {
+          // PGRST116 = no rows returned, which is expected for new users
+          console.error('Error checking user profile:', error);
+        }
+
+        // User has completed onboarding if they have a profile with basic data
+        const hasValidProfile = profile?.profile && 
+                               profile.profile.name && 
+                               profile.profile.age && 
+                               profile.profile.calorie_goal;
+
+        if (hasValidProfile) {
+          setHasCompletedOnboarding(true);
+          // Update localStorage to match database state
+          localStorage.setItem(`onboarding-completed-${user.id}`, 'true');
+        } else {
+          setHasCompletedOnboarding(false);
+          // Clear any stale localStorage data
+          localStorage.removeItem(`onboarding-completed-${user.id}`);
+          localStorage.removeItem(`user-profile-${user.id}`);
+        }
+      } catch (error) {
+        console.error('Error checking onboarding status:', error);
+        setHasCompletedOnboarding(false);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    checkOnboardingStatus();
   }, [user]);
 
   const handleOnboardingComplete = async (data: OnboardingData) => {
+    if (!user) {
+      toast.error('User not authenticated');
+      return;
+    }
+
     try {
-      // In production, this would save to Supabase database
-      console.log('Onboarding data:', data);
-      
-      // For now, save to localStorage
-      localStorage.setItem(`onboarding-completed-${user?.id}`, 'true');
-      localStorage.setItem(`user-profile-${user?.id}`, JSON.stringify(data));
+      // Save profile data to Supabase database
+      const profileData = {
+        name: data.name,
+        age: data.age,
+        weight: data.weight,
+        height: data.height,
+        activity_level: data.activityLevel,
+        goal: data.goal,
+        calorie_goal: data.dailyCalories,
+        protein_goal: data.targetProtein,
+        carb_goal: data.targetCarbs,
+        fat_goal: data.targetFat,
+        dietary_restrictions: data.dietaryRestrictions,
+        food_preferences: data.foodPreferences
+      };
+
+      const { error } = await supabase
+        .from('users')
+        .upsert({
+          id: user.id,
+          email: user.email,
+          profile: profileData,
+          created_at: new Date().toISOString()
+        });
+
+      if (error) {
+        console.error('Error saving profile to database:', error);
+        toast.error('Failed to save profile. Please try again.');
+        return;
+      }
+
+      // Update localStorage to match database state
+      localStorage.setItem(`onboarding-completed-${user.id}`, 'true');
+      localStorage.setItem(`user-profile-${user.id}`, JSON.stringify(data));
       
       setHasCompletedOnboarding(true);
       toast.success(`Welcome to NutriTrack, ${data.name}! 🎉`);
