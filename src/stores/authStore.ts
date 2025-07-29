@@ -184,7 +184,42 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 // Initialize auth state
 const initializeAuth = async () => {
   try {
-    // First, try to get existing session
+    // Check if we have auth tokens in URL hash first
+    if (typeof window !== 'undefined' && window.location.hash && window.location.hash.includes('access_token')) {
+      console.log('OAuth tokens detected in URL, processing...')
+      
+      // Extract tokens from URL hash
+      const hashParams = new URLSearchParams(window.location.hash.substring(1))
+      const accessToken = hashParams.get('access_token')
+      const refreshToken = hashParams.get('refresh_token')
+      
+      if (accessToken && refreshToken) {
+        try {
+          // Set the session using the tokens
+          const { data, error } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken
+          })
+          
+          if (error) {
+            console.error('Error setting session from tokens:', error)
+          } else if (data.session) {
+            console.log('Successfully set session from OAuth tokens')
+            useAuthStore.setState({ 
+              session: data.session, 
+              user: data.session.user, 
+              loading: false,
+              error: null
+            })
+            return
+          }
+        } catch (error) {
+          console.error('Error processing OAuth tokens:', error)
+        }
+      }
+    }
+
+    // Fallback: try to get existing session
     const { data: { session }, error } = await supabase.auth.getSession()
     
     if (error) {
@@ -198,26 +233,6 @@ const initializeAuth = async () => {
       loading: false,
       error: null
     })
-
-    // If we have tokens in the URL but no session, try to exchange them
-    if (!session && typeof window !== 'undefined' && window.location.hash) {
-      const hashParams = new URLSearchParams(window.location.hash.substring(1))
-      const accessToken = hashParams.get('access_token')
-      
-      if (accessToken) {
-        console.log('Found auth tokens in URL, setting session...')
-        // Let Supabase handle the token exchange
-        const { data: newSession, error: exchangeError } = await supabase.auth.getSession()
-        if (!exchangeError && newSession.session) {
-          useAuthStore.setState({ 
-            session: newSession.session, 
-            user: newSession.session.user, 
-            loading: false,
-            error: null
-          })
-        }
-      }
-    }
   } catch (error) {
     console.error('Error initializing auth:', error)
     useAuthStore.setState({ 
