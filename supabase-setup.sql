@@ -1,10 +1,8 @@
 -- NutriTrack Database Setup
 -- Run this SQL in your Supabase SQL Editor
 
--- Enable Row Level Security
-ALTER TABLE auth.users ENABLE ROW LEVEL SECURITY;
-
 -- Create users table for extended profile data
+-- Note: We don't modify auth.users as it's managed by Supabase
 CREATE TABLE IF NOT EXISTS public.users (
     id UUID REFERENCES auth.users(id) ON DELETE CASCADE PRIMARY KEY,
     email TEXT NOT NULL,
