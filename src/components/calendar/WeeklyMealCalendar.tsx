@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Plus, MoreHorizontal, Calendar, Clock } from 'lucide-react';
+import React from 'react';
+import { ChevronLeft, ChevronRight, Plus, Calendar, Clock } from 'lucide-react';
+import { getFoodEmoji } from '../../utils/foodEmojis';
 
 interface MealItem {
   id: string;
@@ -8,6 +9,7 @@ interface MealItem {
   cookTime: number;
   difficulty: 'easy' | 'medium' | 'hard';
   category: 'breakfast' | 'lunch' | 'dinner' | 'snack';
+  ingredients?: string[];
 }
 
 interface DayMeals {
@@ -35,7 +37,7 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
   onWeekChange,
   currentWeek
 }) => {
-  const [selectedMealTypes, setSelectedMealTypes] = useState(['breakfast', 'lunch', 'dinner']);
+  const selectedMealTypes = ['breakfast', 'lunch', 'dinner', 'snack']; // Show all meal types always
 
   const mealTypes = [
     { 
@@ -106,13 +108,6 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
     return date.toDateString() === today.toDateString();
   };
 
-  const toggleMealType = (mealType: string) => {
-    setSelectedMealTypes(prev => 
-      prev.includes(mealType) 
-        ? prev.filter(type => type !== mealType)
-        : [...prev, mealType]
-    );
-  };
 
   return (
     <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
@@ -143,23 +138,6 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
           </div>
         </div>
 
-        {/* Meal Type Filters */}
-        <div className="flex flex-wrap gap-3">
-          {mealTypes.map(mealType => (
-            <button
-              key={mealType.id}
-              onClick={() => toggleMealType(mealType.id)}
-              className={`flex items-center space-x-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
-                selectedMealTypes.includes(mealType.id)
-                  ? `${mealType.color} ${mealType.textColor} shadow-sm border-2 border-current scale-105`
-                  : 'bg-white text-gray-500 hover:bg-gray-50 border-2 border-gray-200 hover:border-gray-300'
-              }`}
-            >
-              <span className="text-base">{mealType.emoji}</span>
-              <span>{mealType.label}</span>
-            </button>
-          ))}
-        </div>
       </div>
 
       {/* Calendar Grid */}
@@ -210,11 +188,8 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
                     >
                       {meal ? (
                         <div className="space-y-2 h-full flex flex-col">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xl">{mealTypeConfig.emoji}</span>
-                            <button className="text-gray-400 hover:text-gray-600 p-1 rounded">
-                              <MoreHorizontal className="w-4 h-4" />
-                            </button>
+                          <div className="flex items-center justify-center mb-2">
+                            <span className="text-2xl">{getFoodEmoji(meal.name, meal.ingredients)}</span>
                           </div>
                           
                           <div className="flex-1">
@@ -281,9 +256,6 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
             </div>
           </div>
           
-          <button className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3 rounded-xl text-sm font-semibold hover:from-blue-700 hover:to-blue-800 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
-            Generate Shopping List
-          </button>
         </div>
       </div>
     </div>

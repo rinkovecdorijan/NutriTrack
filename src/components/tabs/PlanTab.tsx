@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, Sparkles, Plus } from 'lucide-react';
+import { Sparkles, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import WeeklyMealCalendar from '../calendar/WeeklyMealCalendar';
 import useCostEffectiveMealPlanner from '../../hooks/useCostEffectiveMealPlanner';
@@ -7,27 +7,18 @@ import useCostEffectiveMealPlanner from '../../hooks/useCostEffectiveMealPlanner
 const PlanTab: React.FC = () => {
   const navigate = useNavigate();
   const {
-    hasCompletedOnboarding,
     currentPlan,
     isGeneratingPlan,
     error,
-    loadExistingPlan,
-    checkOnboardingStatus
+    loadExistingPlan
   } = useCostEffectiveMealPlanner();
 
   const [currentWeek, setCurrentWeek] = useState(new Date());
 
-  // Check onboarding status on component mount
+  // Load existing plan on component mount
   useEffect(() => {
-    checkOnboardingStatus().then(hasCompleted => {
-      if (hasCompleted) {
-        loadExistingPlan();
-      } else {
-        // Redirect to onboarding if not completed
-        navigate('/onboarding');
-      }
-    });
-  }, [checkOnboardingStatus, loadExistingPlan, navigate]);
+    loadExistingPlan();
+  }, [loadExistingPlan]);
 
 
   const handleMealClick = (meal: any, date: Date, mealType: string) => {
@@ -106,18 +97,6 @@ const PlanTab: React.FC = () => {
     );
   }
 
-  // Redirect to onboarding if not completed (handled in useEffect)
-  if (!hasCompletedOnboarding) {
-    return (
-      <div className="flex items-center justify-center min-h-96">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-6"></div>
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Loading Your Plan</h2>
-          <p className="text-gray-600">Setting up your personalized meal planner...</p>
-        </div>
-      </div>
-    );
-  }
 
   // Show calendar view for users with existing plans
   return (
@@ -131,19 +110,13 @@ const PlanTab: React.FC = () => {
           </p>
         </div>
         
-        <div className="flex items-center space-x-3">
-          <button className="flex items-center space-x-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg font-medium hover:bg-gray-200 transition-colors">
-            <Calendar className="w-4 h-4" />
-            <span>Week View</span>
-          </button>
-          <button 
-            onClick={() => navigate('/onboarding')}
-            className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors"
-          >
-            <Plus className="w-4 h-4" />
-            <span>New Plan</span>
-          </button>
-        </div>
+        <button 
+          onClick={() => navigate('/onboarding')}
+          className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors"
+        >
+          <Plus className="w-4 h-4" />
+          <span>New Plan</span>
+        </button>
       </div>
 
       {/* Calendar */}
