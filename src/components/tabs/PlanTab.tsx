@@ -22,8 +22,10 @@ const PlanTab: React.FC = () => {
 
 
   const handleMealClick = (meal: any, date: Date, mealType: string) => {
-    // Open meal details modal or edit meal
-    console.log('Meal clicked:', meal, date, mealType);
+    // Navigate to meals tab to show recipe
+    console.log('Navigating to recipe for:', meal.name);
+    // For now, we'll use URL navigation - in the future this could be improved with state management
+    navigate('/dashboard?tab=meals&meal=' + encodeURIComponent(meal.name));
   };
 
   const handleAddMeal = (date: Date, mealType: string) => {
@@ -130,6 +132,7 @@ const PlanTab: React.FC = () => {
           onAddMeal={handleAddMeal}
           onWeekChange={handleWeekChange}
           currentWeek={currentWeek}
+          selectedMealTypes={currentPlan?.selectedMealTypes || ['breakfast', 'lunch', 'snack', 'dinner']}
         />
       ) : (
         <div className="text-center py-12">

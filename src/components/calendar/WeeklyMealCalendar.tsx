@@ -177,7 +177,7 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
                   return (
                     <div
                       key={`${mealType}-${dayIndex}`}
-                      className={`min-h-[110px] rounded-xl border-2 p-3 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md ${
+                      className={`min-h-[90px] rounded-xl border-2 p-2 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md ${
                         meal 
                           ? `${mealTypeConfig.bgGradient} border-solid ${mealTypeConfig.color.replace('bg-', 'border-').replace('-50', '-200')} hover:scale-105` 
                           : 'bg-white border-dashed border-gray-300 hover:border-gray-400 hover:bg-gray-50'
@@ -190,54 +190,54 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
                       {meal ? (
                         <div className="space-y-2 h-full flex flex-col group relative">
                           {/* Hover overlay with buttons */}
-                          <div className="absolute inset-0 bg-black/60 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-10 flex items-center justify-center">
-                            <div className="flex space-x-3">
+                          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-300 z-10 flex items-center justify-center">
+                            <div className="flex space-x-2">
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  // Handle show recipe
-                                  console.log('Show recipe for:', meal.name);
+                                  // Handle show recipe - pass to parent for navigation
+                                  onMealClick(meal, dayData.date, mealType);
                                 }}
-                                className="bg-white text-gray-900 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-100 transition-colors"
+                                className="bg-white/90 backdrop-blur-sm text-gray-900 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-white transition-all duration-200 shadow-lg hover:shadow-xl"
                               >
                                 📖 Recipe
                               </button>
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  // Handle change meal
+                                  // Handle change meal - placeholder for now
                                   console.log('Change meal:', meal.name);
                                 }}
-                                className="bg-white text-gray-900 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-100 transition-colors"
+                                className="bg-white/90 backdrop-blur-sm text-gray-900 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-white transition-all duration-200 shadow-lg hover:shadow-xl"
                               >
                                 🔄 Change
                               </button>
                             </div>
                           </div>
                           
-                          <div className="flex items-center justify-center mb-2">
-                            <span className="text-2xl">{getFoodEmoji(meal.name, meal.ingredients)}</span>
+                          <div className="flex items-center justify-center mb-1">
+                            <span className="text-xl">{getFoodEmoji(meal.name, meal.ingredients)}</span>
                           </div>
                           
                           <div className="flex-1">
-                            <h4 className="font-semibold text-gray-900 text-sm line-clamp-2 mb-2">
+                            <h4 className="font-semibold text-gray-900 text-xs line-clamp-2 mb-1">
                               {meal.name}
                             </h4>
                             
-                            <div className="space-y-2">
+                            <div className="space-y-1">
                               {/* Calories - prominent display */}
                               <div className="text-center">
-                                <span className="text-lg font-bold text-gray-900">{meal.calories}</span>
+                                <span className="text-sm font-bold text-gray-900">{meal.calories || 0}</span>
                                 <span className="text-xs text-gray-600 ml-1">cal</span>
                               </div>
                               
                               <div className="flex items-center justify-between text-xs">
                                 <div className="flex items-center space-x-1 text-gray-600">
                                   <Clock className="w-3 h-3" />
-                                  <span>{meal.cookTime}m</span>
+                                  <span>{meal.cookTime || 0}m</span>
                                 </div>
-                                <span className={`font-medium ${getDifficultyColor(meal.difficulty)}`}>
-                                  {meal.difficulty}
+                                <span className={`font-medium text-xs ${getDifficultyColor(meal.difficulty || 'easy')}`}>
+                                  {meal.difficulty || 'easy'}
                                 </span>
                               </div>
                             </div>

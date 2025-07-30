@@ -14,7 +14,10 @@ export const getFoodEmoji = (mealName: string, ingredients?: string[]): string =
     return '🍔';
   }
   if (name.includes('taco')) return '🌮';
-  if (name.includes('nachos')) return '🧀';
+  if (name.includes('nachos')) {
+    if (name.includes('loaded')) return '🌮🧀'; // Better representation for loaded nachos
+    return '🌮'; // Regular nachos similar to tacos
+  }
   if (name.includes('pancake')) {
     if (name.includes('protein') || name.includes('healthy')) return '💪🥞';
     return '🥞';
@@ -37,12 +40,16 @@ export const getFoodEmoji = (mealName: string, ingredients?: string[]): string =
     if (name.includes('zucchini') || name.includes('shirataki')) return '🥒🍜';
     return '🍜';
   }
-  if (name.includes('mac and cheese')) return '🧀';
-  if (name.includes('hot dog')) return '🌭';
+  if (name.includes('mac and cheese') || (name.includes('mac') && name.includes('cheese'))) return '🧀🍝';
   if (name.includes('burrito')) return '🌯';
-  if (name.includes('quesadilla')) return '🧀🌮';
+  if (name.includes('quesadilla')) return '🫓🧀'; // Better quesadilla representation
   if (name.includes('sushi')) return '🍣';
   if (name.includes('poke')) return '🐟🍚';
+  if (name.includes('fries') && name.includes('chicken')) return '🍗🍟';
+  if (name.includes('fish') && name.includes('chips')) return '🐟🍟';
+  if (name.includes('hot dog')) return '🌭';
+  if (name.includes('muffin')) return '🧁';
+  if (name.includes('yogurt') && name.includes('parfait')) return '🍨🫐';
   
   // Protein-based meals
   if (name.includes('chicken') || ingredientStr.includes('chicken')) {

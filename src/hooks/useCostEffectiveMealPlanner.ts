@@ -35,6 +35,7 @@ interface WeeklyMealPlan {
   dailyPlans: DailyMealPlan[];
   totalCalories: number;
   avgDailyCalories: number;
+  selectedMealTypes?: string[]; // User's selected meal types from onboarding
 }
 
 interface DailyMealPlan {
@@ -362,6 +363,24 @@ const useCostEffectiveMealPlanner = () => {
     const usedMeals = new Set<string>();
     const usedCuisines = new Map<string, number>(); // Track cuisine frequency
     const usedTags = new Map<string, number>(); // Track tag frequency
+    const mealFamilies = new Map<string, Set<string>>(); // Track meal families (pizza variants, pancake types, etc.)
+    const recentMeals = new Map<string, number>(); // Track when meals were last used (day index)
+
+    // Helper function to get meal family (group similar meals)
+    const getMealFamily = (mealName: string): string => {
+      const name = mealName.toLowerCase();
+      if (name.includes('pizza')) return 'pizza';
+      if (name.includes('pancake')) return 'pancake';
+      if (name.includes('burger')) return 'burger';
+      if (name.includes('taco')) return 'taco';
+      if (name.includes('pasta') || name.includes('noodle')) return 'pasta';
+      if (name.includes('salad')) return 'salad';
+      if (name.includes('sandwich') || name.includes('wrap')) return 'sandwich';
+      if (name.includes('chicken') && (name.includes('fried') || name.includes('wing'))) return 'fried-chicken';
+      if (name.includes('soup')) return 'soup';
+      if (name.includes('curry')) return 'curry';
+      return mealName; // Unique family for meals that don't fit patterns
+    };
 
     // Categorize meals by type for better selection
     const mealsByType = mealsPerDay.reduce((acc, mealType) => {
@@ -386,9 +405,39 @@ const useCostEffectiveMealPlanner = () => {
         
         if (mealOptions.length === 0) return;
 
-        // Filter out recently used meals to ensure variety
-        const unusedMeals = mealOptions.filter(meal => !usedMeals.has(meal.id));
-        let candidateMeals = unusedMeals.length > 0 ? unusedMeals : mealOptions;
+        // Filter out recently used meals and meal families to ensure variety
+        const mealFamily = getMealFamily(mealOptions[0]?.name || '');
+        const familyUsedRecently = mealFamilies.has(mealFamily) && 
+          Array.from(mealFamilies.get(mealFamily) || []).some(mealId => {
+            const lastUsed = recentMeals.get(mealId) || -999;
+            return day - lastUsed < 3; // Minimum 3 days between family repeats
+          });
+
+        // Strong filtering for variety
+        let candidateMeals = mealOptions.filter(meal => {
+          // Exclude exact meal repeats
+          if (usedMeals.has(meal.id)) return false;
+          
+          // Exclude meals from same family used recently
+          const mealFam = getMealFamily(meal.name);
+          if (familyUsedRecently && mealFam === mealFamily) return false;
+          
+          // Exclude same cuisine if used in last 2 days
+          const lastCuisineUse = recentMeals.get(`cuisine-${meal.cuisine}`) || -999;
+          if (day - lastCuisineUse < 2) return false;
+          
+          return true;
+        });
+
+        // Fallback to all options if we filtered too aggressively
+        if (candidateMeals.length === 0) {
+          candidateMeals = mealOptions.filter(meal => !usedMeals.has(meal.id));
+        }
+        
+        // Last resort fallback
+        if (candidateMeals.length === 0) {
+          candidateMeals = mealOptions;
+        }
 
         // Weekend logic: 30% chance for cheat meals on weekends
         if (isWeekend && Math.random() < 0.3) {
@@ -400,9 +449,15 @@ const useCostEffectiveMealPlanner = () => {
           }
         }
 
-        // Apply preference scoring system with healthy alternative prioritization
+        // Apply preference scoring system with enhanced variety prioritization
         const scoredMeals = candidateMeals.map(meal => {
           let score = 0;
+          
+          // Massive bonus for meals not used recently (14+ days)
+          const lastUsed = recentMeals.get(meal.id) || -999;
+          if (day - lastUsed > 14) score += 50;
+          else if (day - lastUsed > 7) score += 25;
+          else if (day - lastUsed > 3) score += 10;
           
           // Prefer meals with preferred tags
           const matchingTags = meal.tags.filter((tag: string) => preferredTags.includes(tag));
@@ -419,27 +474,32 @@ const useCostEffectiveMealPlanner = () => {
             score -= 10;
           }
           
-          // Boost score for diverse cuisines (avoid repetition)
+          // Strong boost for diverse cuisines
           const cuisineUsage = usedCuisines.get(meal.cuisine) || 0;
-          score += Math.max(0, 8 - cuisineUsage * 2); // Stronger penalty for overused cuisines
+          score += Math.max(0, 15 - cuisineUsage * 5); // Much stronger penalty for overused cuisines
           
           // Boost score for diverse tags
           meal.tags.forEach((tag: string) => {
             const tagUsage = usedTags.get(tag) || 0;
-            score += Math.max(0, 4 - tagUsage); // Encourage tag diversity
+            score += Math.max(0, 6 - tagUsage * 2); // Stronger tag diversity encouragement
           });
+          
+          // Meal family diversity bonus
+          const mealFam = getMealFamily(meal.name);
+          const familySet = mealFamilies.get(mealFam) || new Set();
+          score += Math.max(0, 20 - familySet.size * 8); // Strongly discourage family repetition
           
           // Calorie proximity bonus
           const calorieDistance = Math.abs(meal.calories - caloriesPerMeal);
           score += Math.max(0, 12 - (calorieDistance / 8));
           
-          // Penalize exact meal repetition heavily
+          // Massive penalty for exact meal repetition
           if (usedMeals.has(meal.id)) {
-            score -= 20;
+            score -= 100; // Very harsh penalty
           }
           
-          // Random factor to add some unpredictability (reduced for more consistency)
-          score += Math.random() * 3;
+          // Reduced randomness for more predictable variety
+          score += Math.random() * 1;
           
           return { meal, score };
         });
@@ -452,12 +512,23 @@ const useCostEffectiveMealPlanner = () => {
         const selectedMealData = topCandidates[Math.floor(Math.random() * topCandidates.length)];
         const selectedMeal = selectedMealData.meal;
 
-        // Update tracking
+        // Update tracking with enhanced variety tracking
         usedMeals.add(selectedMeal.id);
         usedCuisines.set(selectedMeal.cuisine, (usedCuisines.get(selectedMeal.cuisine) || 0) + 1);
         selectedMeal.tags.forEach((tag: string) => {
           usedTags.set(tag, (usedTags.get(tag) || 0) + 1);
         });
+        
+        // Track meal families
+        const mealFam = getMealFamily(selectedMeal.name);
+        if (!mealFamilies.has(mealFam)) {
+          mealFamilies.set(mealFam, new Set());
+        }
+        mealFamilies.get(mealFam)!.add(selectedMeal.id);
+        
+        // Track recent usage
+        recentMeals.set(selectedMeal.id, day);
+        recentMeals.set(`cuisine-${selectedMeal.cuisine}`, day);
 
         // Prioritize healthy alternatives and reduce repetition
         // Only clear used meals if we have very limited options
@@ -488,7 +559,8 @@ const useCostEffectiveMealPlanner = () => {
       endDate,
       dailyPlans,
       totalCalories,
-      avgDailyCalories: Math.round(totalCalories / 7)
+      avgDailyCalories: Math.round(totalCalories / 7),
+      selectedMealTypes: mealsPerDay // Store user's selected meal types
     };
   };
 
