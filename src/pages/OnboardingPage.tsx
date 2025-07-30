@@ -9,34 +9,48 @@ const OnboardingPage: React.FC = () => {
   const { user } = useAuthStore();
   const { checkOnboardingStatus } = useCostEffectiveMealPlanner();
   const [isCheckingOnboarding, setIsCheckingOnboarding] = useState(true);
+  const [hasChecked, setHasChecked] = useState(false);
 
   useEffect(() => {
     const checkAndRedirect = async () => {
       if (!user) {
-        console.log('No user found, redirecting to login');
+        console.log('OnboardingPage: No user found, redirecting to login');
         navigate('/login', { replace: true });
         return;
       }
 
+      // Prevent multiple checks
+      if (hasChecked) {
+        console.log('OnboardingPage: Already checked, skipping');
+        return;
+      }
+
       console.log('OnboardingPage: Checking onboarding status for user:', user.id);
+      setHasChecked(true);
       
-      // Check if user has already completed onboarding
-      const hasCompleted = await checkOnboardingStatus();
-      console.log('OnboardingPage: Onboarding completed?', hasCompleted);
-      
-      if (hasCompleted) {
-        // User has already completed onboarding, redirect to dashboard
-        console.log('OnboardingPage: Redirecting to dashboard');
-        navigate('/dashboard', { replace: true });
-      } else {
-        // User needs to complete onboarding
-        console.log('OnboardingPage: Showing onboarding flow');
+      try {
+        // Check if user has already completed onboarding
+        const hasCompleted = await checkOnboardingStatus();
+        console.log('OnboardingPage: Onboarding completed?', hasCompleted);
+        
+        if (hasCompleted) {
+          // User has already completed onboarding, redirect to dashboard
+          console.log('OnboardingPage: User has completed onboarding, redirecting to dashboard');
+          navigate('/dashboard', { replace: true });
+        } else {
+          // User needs to complete onboarding
+          console.log('OnboardingPage: User needs onboarding, showing onboarding flow');
+          setIsCheckingOnboarding(false);
+        }
+      } catch (error) {
+        console.error('OnboardingPage: Error checking onboarding status:', error);
+        // If there's an error, show onboarding flow as fallback
         setIsCheckingOnboarding(false);
       }
     };
 
     checkAndRedirect();
-  }, [user, navigate, checkOnboardingStatus]);
+  }, [user, navigate, checkOnboardingStatus, hasChecked]);
 
   const handleOnboardingComplete = () => {
     // Redirect to dashboard after onboarding completion

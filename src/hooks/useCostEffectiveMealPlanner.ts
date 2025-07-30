@@ -110,6 +110,64 @@ const useCostEffectiveMealPlanner = () => {
 
     setState(prev => ({ ...prev, isGeneratingPlan: true, error: null }));
 
+    // Save plan to database - moved inside to avoid dependency issues
+    const saveMealPlanToDatabase = async (plan: WeeklyMealPlan) => {
+      if (!user) throw new Error('User not authenticated');
+
+      // Save meal plan
+      const { data: savedPlan, error: planError } = await supabase
+        .from('meal_plans')
+        .insert({
+          user_id: user.id,
+          name: plan.name,
+          start_date: plan.startDate.toISOString().split('T')[0],
+          end_date: plan.endDate.toISOString().split('T')[0],
+          is_active: true
+        })
+        .select()
+        .single();
+
+      if (planError) throw planError;
+
+      // Save individual meals and plan items
+      for (const dailyPlan of plan.dailyPlans) {
+        for (const [mealType, meal] of Object.entries(dailyPlan.meals)) {
+          if (!meal) continue;
+
+          // Save meal
+          const { data: savedMeal, error: mealError } = await supabase
+            .from('meals')
+            .insert({
+              user_id: user.id,
+              name: meal.name,
+              total_calories: meal.calories,
+              total_protein: meal.protein,
+              total_carbs: meal.carbs,
+              total_fat: meal.fat,
+              meal_date: dailyPlan.date.toISOString().split('T')[0]
+            })
+            .select()
+            .single();
+
+          if (mealError) throw mealError;
+
+          // Save plan item
+          await supabase
+            .from('meal_plan_items')
+            .insert({
+              meal_plan_id: savedPlan.id,
+              meal_id: savedMeal.id,
+              day_of_week: dailyPlan.date.getDay(),
+              meal_type: mealType as any,
+              planned_date: dailyPlan.date.toISOString().split('T')[0],
+              is_completed: false
+            });
+        }
+      }
+
+      return { ...plan, id: savedPlan.id };
+    };
+
     try {
       // Get meal template based on goal
       const validGoals = ['lose-weight', 'build-muscle', 'stay-healthy', 'gain-weight'] as const;
@@ -158,10 +216,10 @@ const useCostEffectiveMealPlanner = () => {
       );
 
       // Only use AI for final optimization and variety (single call)
-      const optimizedPlan = await optimizePlanWithAI(weeklyPlan, onboardingData);
+      const optimizedPlan = await optimizePlanWithAI(weeklyPlan);
 
       // Save plan to database
-      const savedPlan = await saveMealPlanToDatabase(optimizedPlan, onboardingData);
+      const savedPlan = await saveMealPlanToDatabase(optimizedPlan);
 
       setState(prev => ({
         ...prev,
@@ -311,7 +369,7 @@ const useCostEffectiveMealPlanner = () => {
   };
 
   // Single AI call for final optimization - currently disabled for cost savings
-  const optimizePlanWithAI = async (plan: WeeklyMealPlan, _onboardingData: OnboardingData) => {
+  const optimizePlanWithAI = async (plan: WeeklyMealPlan) => {
     try {
       // Optional AI optimization - currently disabled to save costs
       // This could be re-enabled for premium users or as an optional feature
@@ -329,63 +387,6 @@ const useCostEffectiveMealPlanner = () => {
     }
   };
 
-  // Save plan to database
-  const saveMealPlanToDatabase = async (plan: WeeklyMealPlan, _onboardingData: OnboardingData) => {
-    if (!user) throw new Error('User not authenticated');
-
-    // Save meal plan
-    const { data: savedPlan, error: planError } = await supabase
-      .from('meal_plans')
-      .insert({
-        user_id: user.id,
-        name: plan.name,
-        start_date: plan.startDate.toISOString().split('T')[0],
-        end_date: plan.endDate.toISOString().split('T')[0],
-        is_active: true
-      })
-      .select()
-      .single();
-
-    if (planError) throw planError;
-
-    // Save individual meals and plan items
-    for (const dailyPlan of plan.dailyPlans) {
-      for (const [mealType, meal] of Object.entries(dailyPlan.meals)) {
-        if (!meal) continue;
-
-        // Save meal
-        const { data: savedMeal, error: mealError } = await supabase
-          .from('meals')
-          .insert({
-            user_id: user.id,
-            name: meal.name,
-            total_calories: meal.calories,
-            total_protein: meal.protein,
-            total_carbs: meal.carbs,
-            total_fat: meal.fat,
-            meal_date: dailyPlan.date.toISOString().split('T')[0]
-          })
-          .select()
-          .single();
-
-        if (mealError) throw mealError;
-
-        // Save plan item
-        await supabase
-          .from('meal_plan_items')
-          .insert({
-            meal_plan_id: savedPlan.id,
-            meal_id: savedMeal.id,
-            day_of_week: dailyPlan.date.getDay(),
-            meal_type: mealType as any,
-            planned_date: dailyPlan.date.toISOString().split('T')[0],
-            is_completed: false
-          });
-      }
-    }
-
-    return { ...plan, id: savedPlan.id };
-  };
 
   // Load existing meal plan
   const loadExistingPlan = useCallback(async () => {

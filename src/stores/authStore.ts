@@ -351,6 +351,11 @@ const initializeAuth = async () => {
               loading: false,
               error: null
             })
+            
+            // Clean up the URL by removing the hash to prevent reprocessing
+            if (typeof window !== 'undefined') {
+              window.history.replaceState(null, '', window.location.pathname)
+            }
             return
           }
         } catch (error) {
