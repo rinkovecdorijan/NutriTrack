@@ -30,7 +30,7 @@ const useMealPlanner = () => {
     cachedSuggestions: []
   });
 
-  // Load user preferences from database
+  // Load user preferences from database with local storage fallback
   const loadUserPreferences = useCallback(async () => {
     if (!user) return;
     
@@ -41,10 +41,12 @@ const useMealPlanner = () => {
         .eq('user_id', user.id);
 
       if (error) {
-        // If table doesn't exist, just continue with empty preferences
+        // If table doesn't exist, fall back to local storage
         if (error.code === 'PGRST205') {
-          console.warn('user_preferences table not found, using empty preferences');
-          setState(prev => ({ ...prev, userPreferences: {} }));
+          console.warn('user_preferences table not found, using local storage');
+          const localPrefs = localStorage.getItem(`meal_preferences_${user.id}`);
+          const parsedPrefs = localPrefs ? JSON.parse(localPrefs) : {};
+          setState(prev => ({ ...prev, userPreferences: parsedPrefs }));
           return;
         }
         throw error;
@@ -55,16 +57,29 @@ const useMealPlanner = () => {
         prefsMap[pref.item_name] = pref.preference_type;
       });
 
-      setState(prev => ({ ...prev, userPreferences: prefsMap }));
+      // Merge with any local preferences and update local storage
+      const localPrefs = localStorage.getItem(`meal_preferences_${user.id}`);
+      const parsedLocalPrefs = localPrefs ? JSON.parse(localPrefs) : {};
+      const mergedPrefs = { ...parsedLocalPrefs, ...prefsMap };
+      
+      localStorage.setItem(`meal_preferences_${user.id}`, JSON.stringify(mergedPrefs));
+      setState(prev => ({ ...prev, userPreferences: mergedPrefs }));
     } catch (error) {
       console.error('Error loading preferences:', error);
-      setState(prev => ({ ...prev, userPreferences: {} }));
+      // Fall back to local storage on any error
+      const localPrefs = localStorage.getItem(`meal_preferences_${user.id}`);
+      const parsedPrefs = localPrefs ? JSON.parse(localPrefs) : {};
+      setState(prev => ({ ...prev, userPreferences: parsedPrefs }));
     }
   }, [user]);
 
-  // Save user preference to database
+  // Save user preference to database with local storage backup
   const savePreference = useCallback(async (itemName: string, preference: 'like' | 'dislike') => {
     if (!user) return;
+
+    // Always save to local storage first (immediate feedback)
+    const currentPrefs = { ...state.userPreferences, [itemName]: preference };
+    localStorage.setItem(`meal_preferences_${user.id}`, JSON.stringify(currentPrefs));
 
     try {
       await supabase
@@ -77,10 +92,10 @@ const useMealPlanner = () => {
           confidence_score: 1.0
         });
     } catch (error) {
-      console.error('Error saving preference:', error);
-      // Continue without saving to database if table doesn't exist
+      console.error('Error saving preference to database:', error);
+      // Preference is still saved locally, so user experience isn't affected
     }
-  }, [user]);
+  }, [user, state.userPreferences]);
 
   // Generate meal suggestions based on preferences
   const generateMealSuggestions = useCallback(async (forceRefresh = false) => {
