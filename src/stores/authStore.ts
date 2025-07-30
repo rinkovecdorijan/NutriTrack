@@ -154,6 +154,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         .from('users')
         .upsert({
           id: userId,
+          email: get().user?.email || '',
           profile,
           updated_at: new Date().toISOString(),
         })

@@ -218,13 +218,31 @@ const useCostEffectiveMealPlanner = () => {
     };
 
     try {
+      // Debug user object
+      console.log('User object:', {
+        id: user.id,
+        email: user.email,
+        user_metadata: user.user_metadata,
+        aud: user.aud,
+        confirmed_at: user.confirmed_at
+      });
+
+      // Get email from user object - try multiple sources
+      const userEmail = user.email || user.user_metadata?.email || user.identities?.[0]?.identity_data?.email || '';
+      
+      if (!userEmail) {
+        console.error('No email found for user:', user);
+        throw new Error('User email is required but not found');
+      }
+
       // First, ensure user profile exists before creating meals
       const { error: profileError } = await supabase
         .from('users')
         .upsert({
           id: user.id,
+          email: userEmail,
           profile: {
-            name: user.user_metadata?.name || user.email?.split('@')[0] || 'User',
+            name: user.user_metadata?.name || userEmail.split('@')[0] || 'User',
             age: 25, // Default age
             calorie_goal: 2000 // Will be updated with proper goal below
           },
@@ -232,8 +250,11 @@ const useCostEffectiveMealPlanner = () => {
         })
 
       if (profileError) {
-        console.warn('Error creating user profile:', profileError.message)
+        console.error('Error creating user profile:', profileError);
+        throw new Error(`Failed to create user profile: ${profileError.message}`);
       }
+
+      console.log('User profile created/updated successfully');
 
       // Get meal template based on goal
       const validGoals = ['lose-weight', 'build-muscle', 'stay-healthy', 'gain-weight'] as const;
@@ -292,7 +313,7 @@ const useCostEffectiveMealPlanner = () => {
         .from('users')
         .update({
           profile: {
-            name: user.user_metadata?.name || user.email?.split('@')[0] || 'User',
+            name: user.user_metadata?.name || userEmail.split('@')[0] || 'User',
             age: 25, // You might want to collect this in onboarding
             calorie_goal: template.dailyCalories,
             food_preferences: onboardingData.foodPreferences,
