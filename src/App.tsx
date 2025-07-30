@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { useAuthStore } from './stores/authStore'
-import useCostEffectiveMealPlanner from './hooks/useCostEffectiveMealPlanner'
 import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
@@ -17,7 +16,6 @@ function App() {
   const navigate = useNavigate()
   const location = useLocation()
   const { user, loading } = useAuthStore()
-  const { checkOnboardingStatus } = useCostEffectiveMealPlanner()
 
   useEffect(() => {
     // Handle OAuth callback and smart routing
@@ -32,30 +30,16 @@ function App() {
         return
       }
 
-      // If user is authenticated and on root path, route them appropriately
+      // If user is authenticated and on root path, always redirect to onboarding
+      // OnboardingPage will handle checking if they've completed it and redirect appropriately
       if (user && !loading && location.pathname === '/') {
-        console.log('Authenticated user on root path, checking onboarding status')
-        
-        try {
-          const hasCompletedOnboarding = await checkOnboardingStatus()
-          
-          if (hasCompletedOnboarding) {
-            console.log('User has completed onboarding, redirecting to dashboard')
-            navigate('/dashboard', { replace: true })
-          } else {
-            console.log('User needs onboarding, redirecting to onboarding')
-            navigate('/onboarding', { replace: true })
-          }
-        } catch (error) {
-          console.error('Error checking onboarding status:', error)
-          // Fallback to onboarding if we can't determine status
-          navigate('/onboarding', { replace: true })
-        }
+        console.log('Authenticated user on root path, redirecting to onboarding (will check completion there)')
+        navigate('/onboarding', { replace: true })
       }
     }
 
     handleAuthCallback()
-  }, [user, loading, location.pathname, location.hash, navigate, checkOnboardingStatus])
+  }, [user, loading, location.pathname, location.hash, navigate])
   return (
     <div className="min-h-screen gradient-bg">
       <Routes>

@@ -9,29 +9,28 @@ const OnboardingPage: React.FC = () => {
   const { user } = useAuthStore();
   const { checkOnboardingStatus } = useCostEffectiveMealPlanner();
   const [isCheckingOnboarding, setIsCheckingOnboarding] = useState(true);
-  const [hasChecked, setHasChecked] = useState(false);
 
   useEffect(() => {
+    let isMounted = true; // Prevent state updates if component unmounts
+    
     const checkAndRedirect = async () => {
       if (!user) {
         console.log('OnboardingPage: No user found, redirecting to login');
-        navigate('/login', { replace: true });
-        return;
-      }
-
-      // Prevent multiple checks
-      if (hasChecked) {
-        console.log('OnboardingPage: Already checked, skipping');
+        if (isMounted) navigate('/login', { replace: true });
         return;
       }
 
       console.log('OnboardingPage: Checking onboarding status for user:', user.id);
-      setHasChecked(true);
       
       try {
+        // Add a small delay to ensure any pending database operations complete
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
         // Check if user has already completed onboarding
         const hasCompleted = await checkOnboardingStatus();
         console.log('OnboardingPage: Onboarding completed?', hasCompleted);
+        
+        if (!isMounted) return; // Component was unmounted, don't update state
         
         if (hasCompleted) {
           // User has already completed onboarding, redirect to dashboard
@@ -44,13 +43,20 @@ const OnboardingPage: React.FC = () => {
         }
       } catch (error) {
         console.error('OnboardingPage: Error checking onboarding status:', error);
-        // If there's an error, show onboarding flow as fallback
-        setIsCheckingOnboarding(false);
+        if (isMounted) {
+          // If there's an error, show onboarding flow as fallback
+          setIsCheckingOnboarding(false);
+        }
       }
     };
 
     checkAndRedirect();
-  }, [user, navigate, checkOnboardingStatus, hasChecked]);
+    
+    // Cleanup function
+    return () => {
+      isMounted = false;
+    };
+  }, [user, navigate, checkOnboardingStatus]);
 
   const handleOnboardingComplete = () => {
     // Redirect to dashboard after onboarding completion

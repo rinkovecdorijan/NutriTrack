@@ -64,42 +64,58 @@ const useCostEffectiveMealPlanner = () => {
     hasCompletedOnboarding: false
   });
 
-  // Check if user has completed onboarding
+  // Check if user has completed onboarding - consolidated and reliable check
   const checkOnboardingStatus = useCallback(async () => {
     if (!user) return false;
 
     try {
-      const { data: existingPlan, error } = await supabase
-        .from('meal_plans')
-        .select('*')
-        .eq('user_id', user.id)
-        .eq('is_active', true)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .single();
-
-      if (error) {
-        // If error is PGRST116 (no rows), user hasn't completed onboarding
-        if (error.code === 'PGRST116') {
-          console.log('No meal plans found - user needs onboarding');
-          setState(prev => ({ ...prev, hasCompletedOnboarding: false }));
-          return false;
-        }
-        console.warn('Error checking onboarding status:', error);
-        return false;
-      }
-
-      if (existingPlan) {
-        console.log('Found existing meal plan - user has completed onboarding');
-        setState(prev => ({ ...prev, hasCompletedOnboarding: true }));
-        return true;
-      }
+      console.log('Checking onboarding status for user:', user.id);
       
-      console.log('No meal plan found - user needs onboarding');
-      setState(prev => ({ ...prev, hasCompletedOnboarding: false }));
-      return false;
+      // Check both user profile and meal plans to determine onboarding completion
+      const [profileResult, mealPlanResult] = await Promise.all([
+        // Check user profile
+        supabase
+          .from('users')
+          .select('profile')
+          .eq('id', user.id)
+          .single(),
+        // Check meal plans
+        supabase
+          .from('meal_plans')
+          .select('id, name, created_at')
+          .eq('user_id', user.id)
+          .eq('is_active', true)
+          .order('created_at', { ascending: false })
+          .limit(1)
+      ]);
+
+      const { data: userProfile } = profileResult;
+      const { data: mealPlans } = mealPlanResult;
+
+      // Check if user has a valid profile
+      const hasValidProfile = userProfile?.profile && 
+                             userProfile.profile.name && 
+                             userProfile.profile.age && 
+                             userProfile.profile.calorie_goal;
+
+      // Check if user has meal plans
+      const hasMealPlans = mealPlans && mealPlans.length > 0;
+
+      console.log('Profile check:', { hasValidProfile, profile: userProfile?.profile });
+      console.log('Meal plan check:', { hasMealPlans, count: mealPlans?.length || 0 });
+
+      // User has completed onboarding if they have EITHER a valid profile OR meal plans
+      // This handles both old and new onboarding flows
+      const hasCompletedOnboarding = hasValidProfile || hasMealPlans;
+
+      console.log('Final onboarding status:', hasCompletedOnboarding);
+      
+      setState(prev => ({ ...prev, hasCompletedOnboarding }));
+      return hasCompletedOnboarding;
+      
     } catch (error) {
-      console.warn('Error in checkOnboardingStatus:', error);
+      console.error('Error in checkOnboardingStatus:', error);
+      setState(prev => ({ ...prev, hasCompletedOnboarding: false }));
       return false;
     }
   }, [user]);

@@ -21,7 +21,7 @@ interface NavigationItem {
 const AppLayout: React.FC = () => {
   const navigate = useNavigate();
   const { user, signOut } = useAuthStore();
-  const [activeTab, setActiveTab] = useState<ActiveTab>('plan');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
 
   const handleSignOut = async () => {
