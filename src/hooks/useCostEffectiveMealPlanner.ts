@@ -218,6 +218,23 @@ const useCostEffectiveMealPlanner = () => {
     };
 
     try {
+      // First, ensure user profile exists before creating meals
+      const { error: profileError } = await supabase
+        .from('users')
+        .upsert({
+          id: user.id,
+          profile: {
+            name: user.user_metadata?.name || user.email?.split('@')[0] || 'User',
+            age: 25, // Default age
+            calorie_goal: 2000 // Will be updated with proper goal below
+          },
+          updated_at: new Date().toISOString(),
+        })
+
+      if (profileError) {
+        console.warn('Error creating user profile:', profileError.message)
+      }
+
       // Get meal template based on goal
       const validGoals = ['lose-weight', 'build-muscle', 'stay-healthy', 'gain-weight'] as const;
       const goal = validGoals.includes(onboardingData.primaryGoal as any) 
@@ -269,6 +286,23 @@ const useCostEffectiveMealPlanner = () => {
 
       // Save plan to database
       const savedPlan = await saveMealPlanToDatabase(optimizedPlan);
+
+      // Update user profile with proper onboarding data
+      await supabase
+        .from('users')
+        .update({
+          profile: {
+            name: user.user_metadata?.name || user.email?.split('@')[0] || 'User',
+            age: 25, // You might want to collect this in onboarding
+            calorie_goal: template.dailyCalories,
+            food_preferences: onboardingData.foodPreferences,
+            dietary_restrictions: onboardingData.dietaryRestrictions,
+            primary_goal: onboardingData.primaryGoal,
+            meals_per_day: onboardingData.mealsPerDay
+          },
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', user.id)
 
       setState(prev => ({
         ...prev,
