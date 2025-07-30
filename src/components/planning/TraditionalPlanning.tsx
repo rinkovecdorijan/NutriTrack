@@ -102,7 +102,7 @@ const TraditionalPlanning: React.FC = () => {
             </button>
             {mealSuggestions.length === 0 && (
               <button
-                onClick={generateMealSuggestions}
+                onClick={() => generateMealSuggestions()}
                 disabled={isLoading}
                 className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center"
               >

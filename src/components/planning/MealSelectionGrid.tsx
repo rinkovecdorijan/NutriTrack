@@ -151,10 +151,10 @@ const MealSelectionGrid: React.FC<MealSelectionGridProps> = ({
               <div className="flex items-center justify-between mb-4 text-sm text-gray-500">
                 <div className="flex items-center space-x-1">
                   <Clock className="w-4 h-4" />
-                  <span>{meal.prepTime + meal.cookTime} min</span>
+                  <span>{(meal.prepTime || 0) + (meal.cookTime || 0)} min</span>
                 </div>
-                <span className={`px-2 py-1 rounded-full text-xs font-medium ${getDifficultyColor(meal.difficulty)}`}>
-                  {meal.difficulty}
+                <span className={`px-2 py-1 rounded-full text-xs font-medium ${getDifficultyColor(meal.difficulty || 'easy')}`}>
+                  {meal.difficulty || 'easy'}
                 </span>
               </div>
 
@@ -162,8 +162,10 @@ const MealSelectionGrid: React.FC<MealSelectionGridProps> = ({
               <div className="mb-4">
                 <div className="text-sm text-gray-600">
                   <span className="font-medium">Ingredients: </span>
-                  {meal.ingredients.slice(0, 3).join(', ')}
-                  {meal.ingredients.length > 3 && ` +${meal.ingredients.length - 3} more`}
+                  {meal.ingredients && meal.ingredients.length > 0 
+                    ? `${meal.ingredients.slice(0, 3).join(', ')}${meal.ingredients.length > 3 ? ` +${meal.ingredients.length - 3} more` : ''}`
+                    : 'Ingredients not specified'
+                  }
                 </div>
               </div>
 
@@ -171,6 +173,7 @@ const MealSelectionGrid: React.FC<MealSelectionGridProps> = ({
               <button
                 onClick={(e) => {
                   e.stopPropagation();
+                  console.log('Add to Plan clicked for meal:', meal.name);
                   onAddToPlan(meal);
                 }}
                 className={`w-full py-2 px-4 rounded-lg font-medium transition-all ${

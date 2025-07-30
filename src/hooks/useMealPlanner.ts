@@ -11,6 +11,8 @@ interface MealPlannerState {
   isLoading: boolean;
   error: string | null;
   currentWeek: Date;
+  lastGeneratedTime: number | null;
+  cachedSuggestions: MealSuggestion[];
 }
 
 const useMealPlanner = () => {
@@ -23,7 +25,9 @@ const useMealPlanner = () => {
     planDuration: 'week',
     isLoading: false,
     error: null,
-    currentWeek: new Date()
+    currentWeek: new Date(),
+    lastGeneratedTime: null,
+    cachedSuggestions: []
   });
 
   // Load user preferences from database
@@ -36,7 +40,15 @@ const useMealPlanner = () => {
         .select('*')
         .eq('user_id', user.id);
 
-      if (error) throw error;
+      if (error) {
+        // If table doesn't exist, just continue with empty preferences
+        if (error.code === 'PGRST205') {
+          console.warn('user_preferences table not found, using empty preferences');
+          setState(prev => ({ ...prev, userPreferences: {} }));
+          return;
+        }
+        throw error;
+      }
 
       const prefsMap: { [key: string]: 'like' | 'dislike' } = {};
       preferences?.forEach(pref => {
@@ -46,6 +58,7 @@ const useMealPlanner = () => {
       setState(prev => ({ ...prev, userPreferences: prefsMap }));
     } catch (error) {
       console.error('Error loading preferences:', error);
+      setState(prev => ({ ...prev, userPreferences: {} }));
     }
   }, [user]);
 
@@ -65,21 +78,32 @@ const useMealPlanner = () => {
         });
     } catch (error) {
       console.error('Error saving preference:', error);
+      // Continue without saving to database if table doesn't exist
     }
   }, [user]);
 
   // Generate meal suggestions based on preferences
-  const generateMealSuggestions = useCallback(async () => {
+  const generateMealSuggestions = useCallback(async (forceRefresh = false) => {
+    // Check cache first (5 minutes cache)
+    const now = Date.now();
+    const cacheExpiry = 5 * 60 * 1000; // 5 minutes
+    
+    if (!forceRefresh && state.cachedSuggestions.length > 0 && 
+        state.lastGeneratedTime && (now - state.lastGeneratedTime) < cacheExpiry) {
+      setState(prev => ({
+        ...prev,
+        mealSuggestions: prev.cachedSuggestions,
+        isLoading: false
+      }));
+      return;
+    }
+
     setState(prev => ({ ...prev, isLoading: true, error: null }));
 
     try {
       const likedMeals = Object.entries(state.userPreferences)
         .filter(([, pref]) => pref === 'like')
         .map(([meal]) => meal);
-      
-      // const dislikedMeals = Object.entries(state.userPreferences)
-      //   .filter(([_, pref]) => pref === 'dislike')
-      //   .map(([meal]) => meal);
 
       // Get user goals from profile
       const { data: userProfile } = await supabase
@@ -110,9 +134,17 @@ const useMealPlanner = () => {
         const parsed = JSON.parse(content);
         const meals = parsed.meals || [];
         
+        // Add IDs to meals if they don't have them
+        const mealsWithIds = meals.map((meal: any, index: number) => ({
+          ...meal,
+          id: meal.id || `meal-${Date.now()}-${index}`
+        }));
+        
         setState(prev => ({
           ...prev,
-          mealSuggestions: meals,
+          mealSuggestions: mealsWithIds,
+          cachedSuggestions: mealsWithIds,
+          lastGeneratedTime: now,
           isLoading: false
         }));
       }
@@ -124,7 +156,7 @@ const useMealPlanner = () => {
         isLoading: false
       }));
     }
-  }, [state.userPreferences, user]);
+  }, [state.userPreferences, state.cachedSuggestions, state.lastGeneratedTime, user]);
 
   // Handle thumbs up/down on meal suggestions
   const handleMealFeedback = useCallback(async (meal: MealSuggestion, feedback: 'like' | 'dislike') => {
@@ -162,10 +194,16 @@ const useMealPlanner = () => {
 
   // Add meal to plan manually
   const addMealToPlan = useCallback((meal: MealSuggestion) => {
-    setState(prev => ({
-      ...prev,
-      selectedMeals: [...prev.selectedMeals.filter(m => m.id !== meal.id), meal]
-    }));
+    console.log('Adding meal to plan:', meal);
+    setState(prev => {
+      const filteredMeals = prev.selectedMeals.filter(m => m.id !== meal.id);
+      const newSelectedMeals = [...filteredMeals, meal];
+      console.log('New selected meals:', newSelectedMeals);
+      return {
+        ...prev,
+        selectedMeals: newSelectedMeals
+      };
+    });
   }, []);
 
   // Remove meal from plan
@@ -178,7 +216,7 @@ const useMealPlanner = () => {
 
   // Generate more suggestions (regenerate)
   const regenerateSuggestions = useCallback(() => {
-    generateMealSuggestions();
+    generateMealSuggestions(true); // Force refresh
   }, [generateMealSuggestions]);
 
   // Save meal plan to database

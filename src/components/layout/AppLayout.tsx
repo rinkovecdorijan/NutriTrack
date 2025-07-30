@@ -37,21 +37,26 @@ const AppLayout: React.FC = () => {
     }
   ];
 
-  const renderActiveTab = () => {
-    switch (activeTab) {
-      case 'plan':
-        return <PlanTab />;
-      case 'dashboard':
-        return <DashboardTab />;
-      case 'meals':
-        return <MealsTab />;
-      case 'profile':
-        return <ProfileTab />;
-      case 'settings':
-        return <SettingsTab />;
-      default:
-        return <PlanTab />;
-    }
+  const renderTabContent = () => {
+    return (
+      <>
+        <div className={activeTab === 'plan' ? 'block' : 'hidden'}>
+          <PlanTab />
+        </div>
+        <div className={activeTab === 'dashboard' ? 'block' : 'hidden'}>
+          <DashboardTab />
+        </div>
+        <div className={activeTab === 'meals' ? 'block' : 'hidden'}>
+          <MealsTab />
+        </div>
+        <div className={activeTab === 'profile' ? 'block' : 'hidden'}>
+          <ProfileTab />
+        </div>
+        <div className={activeTab === 'settings' ? 'block' : 'hidden'}>
+          <SettingsTab />
+        </div>
+      </>
+    );
   };
 
   return (
@@ -140,7 +145,7 @@ const AppLayout: React.FC = () => {
       {/* Main Content Area */}
       <main className="app-main">
         <div className="animate-fade-in">
-          {renderActiveTab()}
+          {renderTabContent()}
         </div>
       </main>
 
