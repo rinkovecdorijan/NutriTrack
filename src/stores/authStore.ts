@@ -185,48 +185,21 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   deleteAccount: async () => {
     set({ loading: true, error: null })
-    const userId = get().user?.id
+    const user = get().user
+    const session = get().session
     
-    if (!userId) {
+    if (!user || !session) {
       const error = new Error('User not authenticated')
       set({ error: error.message, loading: false })
       return { error }
     }
     
     try {
-      // Delete user data from our tables first
-      const { error: dataError } = await supabase
-        .from('users')
-        .delete()
-        .eq('id', userId)
-
-      if (dataError) {
-        console.warn('Error deleting user data:', dataError.message)
-      }
-
-      // Delete meal plan items first (foreign key constraints)
-      await supabase
-        .from('meal_plan_items')
-        .delete()
-        .eq('meal_plan_id', userId) // This might need to be fixed based on your schema
-
-      // Delete meal plans
-      await supabase
-        .from('meal_plans')
-        .delete()
-        .eq('user_id', userId)
-
-      // Delete meals
-      await supabase
-        .from('meals')
-        .delete()
-        .eq('user_id', userId)
-
-      // Clear any localStorage data for this user
+      // Clear any localStorage data for this user first
       try {
         const keys = Object.keys(localStorage);
         keys.forEach(key => {
-          if (key.includes(userId)) {
+          if (key.includes(user.id)) {
             localStorage.removeItem(key);
           }
         });
@@ -234,17 +207,27 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         console.warn('Error clearing localStorage:', e);
       }
 
-      // Try to delete the auth user (admin operation - may fail)
-      const { error: authError } = await supabase.auth.admin.deleteUser(userId)
-      
-      if (authError) {
-        // Admin delete failed (expected for non-admin users)
-        // Just sign out the user - the account will be "empty" but functional
-        console.log('Admin delete not available (expected), signing out user')
-        await get().signOut()
-        // Don't return an error - this is expected behavior
+      // Call edge function to properly delete user account
+      const { data, error: deleteError } = await supabase.functions.invoke('delete-user', {
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: { userId: user.id }
+      })
+
+      if (deleteError) {
+        console.error('Edge function error:', deleteError)
+        throw new Error('Failed to delete account via edge function')
       }
+
+      if (!data?.success) {
+        console.error('Delete user response:', data)
+        throw new Error(data?.error || 'Failed to delete account')
+      }
+
+      console.log('Account successfully deleted via edge function')
       
+      // Clear local state
       set({ 
         user: null, 
         session: null, 
@@ -253,6 +236,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       
       return { error: null }
     } catch (error) {
+      console.error('Delete account error:', error)
       const message = error instanceof Error ? error.message : 'Failed to delete account'
       set({ error: message, loading: false })
       return { error: error as Error }
