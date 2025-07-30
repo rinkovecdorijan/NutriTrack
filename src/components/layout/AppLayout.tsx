@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { Home, Calendar, MessageCircle, User, Settings, Bell, ChevronDown, LogOut } from 'lucide-react';
+import { Calendar, Home, ChefHat, User, Settings, Bell, ChevronDown, LogOut } from 'lucide-react';
 import Logo from '../common/Logo';
+import PlanTab from '../tabs/PlanTab';
 import DashboardTab from '../tabs/DashboardTab';
-import CalendarTab from '../tabs/CalendarTab';
-import ChatTab from '../tabs/ChatTab';
+import MealsTab from '../tabs/MealsTab';
 import ProfileTab from '../tabs/ProfileTab';
 import SettingsTab from '../tabs/SettingsTab';
 
-type ActiveTab = 'dashboard' | 'calendar' | 'chat' | 'profile' | 'settings';
+type ActiveTab = 'plan' | 'dashboard' | 'meals' | 'profile' | 'settings';
 
 interface NavigationItem {
   id: ActiveTab;
@@ -16,41 +16,41 @@ interface NavigationItem {
 }
 
 const AppLayout: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('plan');
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
 
   const navigationItems: NavigationItem[] = [
+    {
+      id: 'plan',
+      label: 'Plan',
+      icon: <Calendar className="w-5 h-5" />
+    },
     {
       id: 'dashboard',
       label: 'Dashboard',
       icon: <Home className="w-5 h-5" />
     },
     {
-      id: 'calendar',
-      label: 'Calendar',
-      icon: <Calendar className="w-5 h-5" />
-    },
-    {
-      id: 'chat',
-      label: 'AI Coach',
-      icon: <MessageCircle className="w-5 h-5" />
+      id: 'meals',
+      label: 'Meals',
+      icon: <ChefHat className="w-5 h-5" />
     }
   ];
 
   const renderActiveTab = () => {
     switch (activeTab) {
+      case 'plan':
+        return <PlanTab />;
       case 'dashboard':
         return <DashboardTab />;
-      case 'calendar':
-        return <CalendarTab />;
-      case 'chat':
-        return <ChatTab />;
+      case 'meals':
+        return <MealsTab />;
       case 'profile':
         return <ProfileTab />;
       case 'settings':
         return <SettingsTab />;
       default:
-        return <DashboardTab />;
+        return <PlanTab />;
     }
   };
 

@@ -236,7 +236,7 @@ export interface TabConfig {
   id: 'calendar' | 'dashboard' | 'chat';
   label: string;
   icon: any; // Lucide icons
-  component: React.ComponentType;
+  component: any;
 }
 
 export interface ProgressRingProps {

@@ -24,7 +24,7 @@ export const getSiteUrl = () => {
   }
   
   // Dynamic URL detection for production
-  return process.env.NODE_ENV === 'production' 
+  return import.meta.env.MODE === 'production' 
     ? (import.meta.env.VITE_SITE_URL || 'https://nutritrack.vercel.app')
     : 'http://localhost:3000';
 };
