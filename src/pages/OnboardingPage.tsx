@@ -13,17 +13,24 @@ const OnboardingPage: React.FC = () => {
   useEffect(() => {
     const checkAndRedirect = async () => {
       if (!user) {
+        console.log('No user found, redirecting to login');
         navigate('/login', { replace: true });
         return;
       }
 
+      console.log('OnboardingPage: Checking onboarding status for user:', user.id);
+      
       // Check if user has already completed onboarding
       const hasCompleted = await checkOnboardingStatus();
+      console.log('OnboardingPage: Onboarding completed?', hasCompleted);
+      
       if (hasCompleted) {
         // User has already completed onboarding, redirect to dashboard
+        console.log('OnboardingPage: Redirecting to dashboard');
         navigate('/dashboard', { replace: true });
       } else {
         // User needs to complete onboarding
+        console.log('OnboardingPage: Showing onboarding flow');
         setIsCheckingOnboarding(false);
       }
     };
@@ -33,6 +40,7 @@ const OnboardingPage: React.FC = () => {
 
   const handleOnboardingComplete = () => {
     // Redirect to dashboard after onboarding completion
+    console.log('OnboardingPage: Onboarding completed, redirecting to dashboard');
     navigate('/dashboard', { replace: true });
   };
 

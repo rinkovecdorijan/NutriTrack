@@ -69,7 +69,7 @@ const useCostEffectiveMealPlanner = () => {
     if (!user) return false;
 
     try {
-      const { data: existingPlan } = await supabase
+      const { data: existingPlan, error } = await supabase
         .from('meal_plans')
         .select('*')
         .eq('user_id', user.id)
@@ -78,12 +78,28 @@ const useCostEffectiveMealPlanner = () => {
         .limit(1)
         .single();
 
+      if (error) {
+        // If error is PGRST116 (no rows), user hasn't completed onboarding
+        if (error.code === 'PGRST116') {
+          console.log('No meal plans found - user needs onboarding');
+          setState(prev => ({ ...prev, hasCompletedOnboarding: false }));
+          return false;
+        }
+        console.warn('Error checking onboarding status:', error);
+        return false;
+      }
+
       if (existingPlan) {
+        console.log('Found existing meal plan - user has completed onboarding');
         setState(prev => ({ ...prev, hasCompletedOnboarding: true }));
         return true;
       }
+      
+      console.log('No meal plan found - user needs onboarding');
+      setState(prev => ({ ...prev, hasCompletedOnboarding: false }));
       return false;
     } catch (error) {
+      console.warn('Error in checkOnboardingStatus:', error);
       return false;
     }
   }, [user]);
@@ -96,7 +112,16 @@ const useCostEffectiveMealPlanner = () => {
 
     try {
       // Get meal template based on goal
-      const template = mealDatabase.mealPlanTemplates[onboardingData.primaryGoal as keyof typeof mealDatabase.mealPlanTemplates];
+      const validGoals = ['lose-weight', 'build-muscle', 'stay-healthy', 'gain-weight'] as const;
+      const goal = validGoals.includes(onboardingData.primaryGoal as any) 
+        ? onboardingData.primaryGoal as keyof typeof mealDatabase.mealPlanTemplates
+        : 'stay-healthy'; // Default goal
+      
+      const template = mealDatabase.mealPlanTemplates[goal];
+      
+      if (!template) {
+        throw new Error(`Invalid meal plan template for goal: ${goal}`);
+      }
       
       // Filter meals based on preferences and restrictions
       const availableMeals = mealDatabase.meals.filter(meal => {

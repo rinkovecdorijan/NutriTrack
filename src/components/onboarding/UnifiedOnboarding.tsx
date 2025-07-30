@@ -117,8 +117,33 @@ const UnifiedOnboarding: React.FC<UnifiedOnboardingProps> = ({ onComplete }) => 
     setIsGeneratingPlan(true);
     
     try {
+      // Ensure profile data is calculated and meal plan data is properly set
+      calculateCalories();
+      
+      // Ensure we have a valid primary goal
+      if (!mealPlanData.primaryGoal) {
+        const goalMapping = {
+          lose_weight: 'lose-weight',
+          maintain_weight: 'stay-healthy',
+          gain_weight: 'gain-weight',
+          build_muscle: 'build-muscle'
+        };
+        
+        const mappedGoal = goalMapping[profileData.goal as keyof typeof goalMapping] || 'stay-healthy';
+        setMealPlanData(prev => ({
+          ...prev,
+          primaryGoal: mappedGoal
+        }));
+      }
+      
+      // Small delay to ensure state updates are applied
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
       // Generate meal plan with combined data
-      await generateMealPlan(mealPlanData);
+      await generateMealPlan({
+        ...mealPlanData,
+        primaryGoal: mealPlanData.primaryGoal || 'stay-healthy'
+      });
       onComplete();
     } catch (error) {
       console.error('Error generating meal plan:', error);
