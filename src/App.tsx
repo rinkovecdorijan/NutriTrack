@@ -48,8 +48,8 @@ function App() {
             }
 
             if (data.session) {
-              console.log('OAuth session established successfully, redirecting to onboarding')
-              // Clean up the URL and redirect to onboarding for new users
+              console.log('OAuth session established successfully, redirecting to onboarding for new users or dashboard for existing users')
+              // Always redirect to onboarding - it will check if user has completed onboarding and redirect accordingly
               navigate('/onboarding', { replace: true })
               return
             }

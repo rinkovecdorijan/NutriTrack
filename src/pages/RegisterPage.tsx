@@ -47,6 +47,7 @@ const RegisterPage = () => {
       toast.error(error.message || 'Failed to create account')
     } else {
       toast.success('Account created successfully! Welcome!')
+      // New users always need onboarding
       navigate('/onboarding')
     }
     

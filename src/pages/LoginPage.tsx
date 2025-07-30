@@ -14,7 +14,7 @@ const LoginPage = () => {
 
   useEffect(() => {
     if (user) {
-      navigate('/dashboard', { replace: true })
+      navigate('/onboarding', { replace: true })
     }
   }, [user, navigate])
 
@@ -27,7 +27,7 @@ const LoginPage = () => {
     if (error) {
       toast.error(error.message || 'Failed to sign in')
     } else {
-      navigate('/dashboard')
+      navigate('/onboarding')
     }
     
     setLoading(false)
