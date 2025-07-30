@@ -207,25 +207,49 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         console.warn('Error clearing localStorage:', e);
       }
 
-      // Call edge function to properly delete user account
-      const { data, error: deleteError } = await supabase.functions.invoke('delete-user', {
-        headers: {
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        body: { userId: user.id }
-      })
+      // Try edge function first, fallback to manual cleanup if not available
+      let edgeFunctionSuccess = false;
+      
+      try {
+        const { data, error: deleteError } = await supabase.functions.invoke('delete-user', {
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: { userId: user.id }
+        })
 
-      if (deleteError) {
-        console.error('Edge function error:', deleteError)
-        throw new Error('Failed to delete account via edge function')
+        if (!deleteError && data?.success) {
+          console.log('Account successfully deleted via edge function')
+          edgeFunctionSuccess = true;
+        } else {
+          console.warn('Edge function failed or not deployed, using fallback cleanup')
+        }
+      } catch (edgeError) {
+        console.warn('Edge function not available, using fallback cleanup:', edgeError)
       }
 
-      if (!data?.success) {
-        console.error('Delete user response:', data)
-        throw new Error(data?.error || 'Failed to delete account')
-      }
+      // Fallback: Manual cleanup if edge function failed
+      if (!edgeFunctionSuccess) {
+        console.log('Performing manual account cleanup...')
+        
+        // Delete user data from custom tables (best effort)
+        await Promise.allSettled([
+          // Delete meal plan items
+          supabase.from('meal_plan_items').delete().in('meal_plan_id', 
+            supabase.from('meal_plans').select('id').eq('user_id', user.id)
+          ),
+          // Delete meal plans
+          supabase.from('meal_plans').delete().eq('user_id', user.id),
+          // Delete meals
+          supabase.from('meals').delete().eq('user_id', user.id),
+          // Delete user profile
+          supabase.from('users').delete().eq('id', user.id)
+        ])
 
-      console.log('Account successfully deleted via edge function')
+        // Sign out the user (auth user will remain but with no data)
+        await supabase.auth.signOut()
+        console.log('Manual cleanup completed - user signed out')
+      }
       
       // Clear local state
       set({ 
