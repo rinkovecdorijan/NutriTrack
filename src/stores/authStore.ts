@@ -233,11 +233,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         console.log('Performing manual account cleanup...')
         
         // Delete user data from custom tables (best effort)
+        // First get meal plan IDs to delete related items
+        const { data: mealPlans } = await supabase
+          .from('meal_plans')
+          .select('id')
+          .eq('user_id', user.id)
+        
+        const mealPlanIds = mealPlans?.map(plan => plan.id) || []
+        
         await Promise.allSettled([
-          // Delete meal plan items
-          supabase.from('meal_plan_items').delete().in('meal_plan_id', 
-            supabase.from('meal_plans').select('id').eq('user_id', user.id)
-          ),
+          // Delete meal plan items if we have meal plan IDs
+          mealPlanIds.length > 0 
+            ? supabase.from('meal_plan_items').delete().in('meal_plan_id', mealPlanIds)
+            : Promise.resolve(),
           // Delete meal plans
           supabase.from('meal_plans').delete().eq('user_id', user.id),
           // Delete meals
