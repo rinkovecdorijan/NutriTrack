@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Calendar, Home, ChefHat, User, Settings, Bell, ChevronDown, LogOut } from 'lucide-react';
+import { useAuthStore } from '../../stores/authStore';
 import Logo from '../common/Logo';
 import PlanTab from '../tabs/PlanTab';
 import DashboardTab from '../tabs/DashboardTab';
 import MealsTab from '../tabs/MealsTab';
 import ProfileTab from '../tabs/ProfileTab';
 import SettingsTab from '../tabs/SettingsTab';
+import toast from 'react-hot-toast';
 
 type ActiveTab = 'plan' | 'dashboard' | 'meals' | 'profile' | 'settings';
 
@@ -16,8 +19,31 @@ interface NavigationItem {
 }
 
 const AppLayout: React.FC = () => {
+  const navigate = useNavigate();
+  const { user, signOut } = useAuthStore();
   const [activeTab, setActiveTab] = useState<ActiveTab>('plan');
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+
+  const handleSignOut = async () => {
+    const { error } = await signOut();
+    if (error) {
+      toast.error('Failed to sign out');
+    } else {
+      toast.success('Signed out successfully');
+      navigate('/', { replace: true });
+    }
+    setShowProfileDropdown(false);
+  };
+
+  const getUserInitials = (name?: string, email?: string) => {
+    if (name) {
+      return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+    }
+    if (email) {
+      return email.slice(0, 2).toUpperCase();
+    }
+    return 'U';
+  };
 
   const navigationItems: NavigationItem[] = [
     {
@@ -98,11 +124,17 @@ const AppLayout: React.FC = () => {
                 className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100 transition-colors"
               >
                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
-                  <span className="text-white font-semibold">JD</span>
+                  <span className="text-white font-semibold">
+                    {getUserInitials(user?.user_metadata?.name, user?.email)}
+                  </span>
                 </div>
                 <div className="text-left hidden md:block">
-                  <div className="text-sm font-medium text-gray-900">John Doe</div>
-                  <div className="text-xs text-gray-500">john@example.com</div>
+                  <div className="text-sm font-medium text-gray-900">
+                    {user?.user_metadata?.name || 'User'}
+                  </div>
+                  <div className="text-xs text-gray-500">
+                    {user?.email || 'user@example.com'}
+                  </div>
                 </div>
                 <ChevronDown className="w-4 h-4 text-gray-400" />
               </button>
@@ -131,7 +163,10 @@ const AppLayout: React.FC = () => {
                     <span>Settings</span>
                   </button>
                   <hr className="my-2 border-gray-100" />
-                  <button className="w-full flex items-center px-4 py-2 text-left text-red-600 hover:bg-red-50 transition-colors">
+                  <button 
+                    onClick={handleSignOut}
+                    className="w-full flex items-center px-4 py-2 text-left text-red-600 hover:bg-red-50 transition-colors"
+                  >
                     <LogOut className="w-4 h-4 mr-3" />
                     <span>Sign Out</span>
                   </button>

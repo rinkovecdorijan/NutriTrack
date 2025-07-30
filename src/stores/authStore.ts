@@ -23,6 +23,9 @@ interface AuthState {
   signOut: () => Promise<{ error: AuthError | null }>
   signInWithGoogle: () => Promise<{ error: AuthError | null }>
   updateProfile: (profile: Profile) => Promise<{ error: Error | null }>
+  deleteAccount: () => Promise<{ error: Error | null }>
+  updatePassword: (newPassword: string) => Promise<{ error: AuthError | null }>
+  exportUserData: () => Promise<{ data: any | null, error: Error | null }>
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -177,6 +180,143 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const message = error instanceof Error ? error.message : 'Failed to update profile'
       set({ error: message, loading: false })
       return { error: error as Error }
+    }
+  },
+
+  deleteAccount: async () => {
+    set({ loading: true, error: null })
+    const userId = get().user?.id
+    
+    if (!userId) {
+      const error = new Error('User not authenticated')
+      set({ error: error.message, loading: false })
+      return { error }
+    }
+    
+    try {
+      // Delete user data from our tables first
+      const { error: dataError } = await supabase
+        .from('users')
+        .delete()
+        .eq('id', userId)
+
+      if (dataError) {
+        console.warn('Error deleting user data:', dataError.message)
+      }
+
+      // Delete meal plans
+      await supabase
+        .from('meal_plans')
+        .delete()
+        .eq('user_id', userId)
+
+      // Delete meals
+      await supabase
+        .from('meals')
+        .delete()
+        .eq('user_id', userId)
+
+      // Delete the auth user (this will cascade delete related data)
+      const { error: authError } = await supabase.auth.admin.deleteUser(userId)
+      
+      if (authError) {
+        // Fallback: sign out the user if admin delete fails
+        console.warn('Admin delete failed, signing out user:', authError.message)
+        await get().signOut()
+        return { error: new Error('Account deletion initiated. Please contact support if issues persist.') }
+      }
+      
+      set({ 
+        user: null, 
+        session: null, 
+        loading: false 
+      })
+      
+      return { error: null }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to delete account'
+      set({ error: message, loading: false })
+      return { error: error as Error }
+    }
+  },
+
+  updatePassword: async (newPassword: string) => {
+    set({ loading: true, error: null })
+    
+    try {
+      const { error } = await supabase.auth.updateUser({
+        password: newPassword
+      })
+      
+      if (error) {
+        set({ error: error.message, loading: false })
+        return { error }
+      }
+      
+      set({ loading: false })
+      return { error: null }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to update password'
+      set({ error: message, loading: false })
+      return { error: error as AuthError }
+    }
+  },
+
+  exportUserData: async () => {
+    set({ loading: true, error: null })
+    const userId = get().user?.id
+    
+    if (!userId) {
+      const error = new Error('User not authenticated')
+      set({ error: error.message, loading: false })
+      return { data: null, error }
+    }
+    
+    try {
+      // Get user profile
+      const { data: profile, error: profileError } = await supabase
+        .from('users')
+        .select('*')
+        .eq('id', userId)
+        .single()
+
+      // Get meal plans
+      const { data: mealPlans, error: plansError } = await supabase
+        .from('meal_plans')
+        .select(`
+          *,
+          meal_plan_items (
+            *,
+            meals (*)
+          )
+        `)
+        .eq('user_id', userId)
+
+      // Get all meals
+      const { data: meals, error: mealsError } = await supabase
+        .from('meals')
+        .select('*')
+        .eq('user_id', userId)
+
+      const exportData = {
+        user: get().user,
+        profile: profile || null,
+        mealPlans: mealPlans || [],
+        meals: meals || [],
+        exportDate: new Date().toISOString(),
+        errors: {
+          profile: profileError?.message,
+          mealPlans: plansError?.message,
+          meals: mealsError?.message
+        }
+      }
+      
+      set({ loading: false })
+      return { data: exportData, error: null }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to export data'
+      set({ error: message, loading: false })
+      return { data: null, error: error as Error }
     }
   },
 }))

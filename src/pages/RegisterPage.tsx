@@ -17,7 +17,7 @@ const RegisterPage = () => {
 
   useEffect(() => {
     if (user) {
-      navigate('/dashboard', { replace: true })
+      navigate('/onboarding', { replace: true })
     }
   }, [user, navigate])
 
@@ -46,8 +46,8 @@ const RegisterPage = () => {
     if (error) {
       toast.error(error.message || 'Failed to create account')
     } else {
-      toast.success('Account created! Please check your email.')
-      navigate('/login')
+      toast.success('Account created successfully! Welcome!')
+      navigate('/onboarding')
     }
     
     setLoading(false)

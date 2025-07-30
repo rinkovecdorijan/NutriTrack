@@ -5,6 +5,7 @@ import { supabase } from './lib/supabase'
 import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+import OnboardingPage from './pages/OnboardingPage'
 import DashboardPage from './pages/DashboardPage'
 import MealBuilderPage from './pages/MealBuilderPage'
 import ProfilePage from './pages/ProfilePage'
@@ -47,9 +48,9 @@ function App() {
             }
 
             if (data.session) {
-              console.log('OAuth session established successfully, redirecting to dashboard')
-              // Clean up the URL and redirect to dashboard
-              navigate('/dashboard', { replace: true })
+              console.log('OAuth session established successfully, redirecting to onboarding')
+              // Clean up the URL and redirect to onboarding for new users
+              navigate('/onboarding', { replace: true })
               return
             }
           }
@@ -74,6 +75,11 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
         
         {/* Protected Routes */}
+        <Route path="/onboarding" element={
+          <ProtectedRoute>
+            <OnboardingPage />
+          </ProtectedRoute>
+        } />
         <Route path="/dashboard" element={
           <ProtectedRoute>
             <DashboardPage />

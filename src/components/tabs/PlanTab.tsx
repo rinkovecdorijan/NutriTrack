@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, Sparkles, Plus } from 'lucide-react';
-import MealPlanOnboarding from '../onboarding/MealPlanOnboarding';
+import { useNavigate } from 'react-router-dom';
 import WeeklyMealCalendar from '../calendar/WeeklyMealCalendar';
 import useCostEffectiveMealPlanner from '../../hooks/useCostEffectiveMealPlanner';
 
 const PlanTab: React.FC = () => {
+  const navigate = useNavigate();
   const {
     hasCompletedOnboarding,
     currentPlan,
     isGeneratingPlan,
     error,
-    generateMealPlan,
     loadExistingPlan,
     checkOnboardingStatus
   } = useCostEffectiveMealPlanner();
@@ -22,18 +22,13 @@ const PlanTab: React.FC = () => {
     checkOnboardingStatus().then(hasCompleted => {
       if (hasCompleted) {
         loadExistingPlan();
+      } else {
+        // Redirect to onboarding if not completed
+        navigate('/onboarding');
       }
     });
-  }, [checkOnboardingStatus, loadExistingPlan]);
+  }, [checkOnboardingStatus, loadExistingPlan, navigate]);
 
-  const handleOnboardingComplete = async (data: any) => {
-    await generateMealPlan(data);
-  };
-
-  const handleOnboardingSkip = () => {
-    // Show calendar with empty state
-    // In the future, we could add a quick meal picker here
-  };
 
   const handleMealClick = (meal: any, date: Date, mealType: string) => {
     // Open meal details modal or edit meal
@@ -111,23 +106,15 @@ const PlanTab: React.FC = () => {
     );
   }
 
-  // Show onboarding for new users
+  // Redirect to onboarding if not completed (handled in useEffect)
   if (!hasCompletedOnboarding) {
     return (
-      <div className="space-y-6">
-        {/* Welcome Header */}
-        <div className="text-center pt-4">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome to Your Meal Planner! 🍽️</h1>
-          <p className="text-gray-600 max-w-2xl mx-auto">
-            Let's create your personalized meal plan in just 30 seconds. 
-            Tell us what you like, and we'll handle the rest!
-          </p>
+      <div className="flex items-center justify-center min-h-96">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-6"></div>
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">Loading Your Plan</h2>
+          <p className="text-gray-600">Setting up your personalized meal planner...</p>
         </div>
-
-        <MealPlanOnboarding 
-          onComplete={handleOnboardingComplete}
-          onSkip={handleOnboardingSkip}
-        />
       </div>
     );
   }
@@ -149,7 +136,10 @@ const PlanTab: React.FC = () => {
             <Calendar className="w-4 h-4" />
             <span>Week View</span>
           </button>
-          <button className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors">
+          <button 
+            onClick={() => navigate('/onboarding')}
+            className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors"
+          >
             <Plus className="w-4 h-4" />
             <span>New Plan</span>
           </button>
@@ -171,7 +161,7 @@ const PlanTab: React.FC = () => {
           <h3 className="text-lg font-semibold text-gray-900 mb-2">No meal plan yet</h3>
           <p className="text-gray-600 mb-6">Create your first meal plan to get started</p>
           <button 
-            onClick={() => window.location.reload()}
+            onClick={() => navigate('/onboarding')}
             className="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors"
           >
             Create Meal Plan

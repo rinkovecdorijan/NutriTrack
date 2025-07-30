@@ -38,10 +38,38 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
   const [selectedMealTypes, setSelectedMealTypes] = useState(['breakfast', 'lunch', 'dinner']);
 
   const mealTypes = [
-    { id: 'breakfast', label: 'Breakfast', emoji: '🍳', color: 'bg-orange-50 border-orange-200' },
-    { id: 'lunch', label: 'Lunch', emoji: '🥪', color: 'bg-green-50 border-green-200' },
-    { id: 'dinner', label: 'Dinner', emoji: '🍽️', color: 'bg-blue-50 border-blue-200' },
-    { id: 'snack', label: 'Snacks', emoji: '🍎', color: 'bg-purple-50 border-purple-200' }
+    { 
+      id: 'breakfast', 
+      label: 'Breakfast', 
+      emoji: '🍳', 
+      color: 'bg-orange-50 border-orange-200',
+      textColor: 'text-orange-700',
+      bgGradient: 'bg-gradient-to-br from-orange-50 to-orange-100'
+    },
+    { 
+      id: 'lunch', 
+      label: 'Lunch', 
+      emoji: '🥪', 
+      color: 'bg-green-50 border-green-200',
+      textColor: 'text-green-700',
+      bgGradient: 'bg-gradient-to-br from-green-50 to-green-100'
+    },
+    { 
+      id: 'dinner', 
+      label: 'Dinner', 
+      emoji: '🍽️', 
+      color: 'bg-blue-50 border-blue-200',
+      textColor: 'text-blue-700',
+      bgGradient: 'bg-gradient-to-br from-blue-50 to-blue-100'
+    },
+    { 
+      id: 'snack', 
+      label: 'Snacks', 
+      emoji: '🍎', 
+      color: 'bg-purple-50 border-purple-200',
+      textColor: 'text-purple-700',
+      bgGradient: 'bg-gradient-to-br from-purple-50 to-purple-100'
+    }
   ];
 
   const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -87,47 +115,47 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+    <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
       {/* Header */}
-      <div className="p-6 border-b border-gray-200">
+      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 border-b border-gray-200">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center space-x-4">
-            <h2 className="text-xl font-semibold text-gray-900">Your Meal Plan</h2>
-            <div className="flex items-center space-x-2 text-sm text-gray-600">
+            <h2 className="text-2xl font-bold text-gray-900">Your Meal Plan</h2>
+            <div className="flex items-center space-x-2 text-sm text-blue-700 bg-blue-100 px-3 py-1 rounded-full">
               <Calendar className="w-4 h-4" />
-              <span>{formatWeekRange(currentWeek)}</span>
+              <span className="font-medium">{formatWeekRange(currentWeek)}</span>
             </div>
           </div>
           
           <div className="flex items-center space-x-2">
             <button
               onClick={() => onWeekChange('prev')}
-              className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              className="p-3 rounded-lg hover:bg-white hover:shadow-md transition-all duration-200 bg-white/50"
             >
-              <ChevronLeft className="w-5 h-5 text-gray-600" />
+              <ChevronLeft className="w-5 h-5 text-gray-700" />
             </button>
             <button
               onClick={() => onWeekChange('next')}
-              className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              className="p-3 rounded-lg hover:bg-white hover:shadow-md transition-all duration-200 bg-white/50"
             >
-              <ChevronRight className="w-5 h-5 text-gray-600" />
+              <ChevronRight className="w-5 h-5 text-gray-700" />
             </button>
           </div>
         </div>
 
         {/* Meal Type Filters */}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
           {mealTypes.map(mealType => (
             <button
               key={mealType.id}
               onClick={() => toggleMealType(mealType.id)}
-              className={`flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+              className={`flex items-center space-x-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
                 selectedMealTypes.includes(mealType.id)
-                  ? `${mealType.color} text-gray-700`
-                  : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                  ? `${mealType.color} ${mealType.textColor} shadow-sm border-2 border-current scale-105`
+                  : 'bg-white text-gray-500 hover:bg-gray-50 border-2 border-gray-200 hover:border-gray-300'
               }`}
             >
-              <span>{mealType.emoji}</span>
+              <span className="text-base">{mealType.emoji}</span>
               <span>{mealType.label}</span>
             </button>
           ))}
@@ -135,7 +163,7 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
       </div>
 
       {/* Calendar Grid */}
-      <div className="p-6">
+      <div className="p-6 bg-gray-50">
         <div className="grid grid-cols-7 gap-4">
           {/* Day Headers */}
           {weekDays.map((day, index) => {
@@ -144,13 +172,13 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
             
             return (
               <div key={day} className="text-center">
-                <div className={`text-sm font-medium mb-2 ${
-                  isCurrentDay ? 'text-blue-600' : 'text-gray-600'
+                <div className={`text-sm font-bold mb-2 p-2 rounded-lg ${
+                  isCurrentDay ? 'text-white bg-blue-600' : 'text-gray-700 bg-white shadow-sm'
                 }`}>
                   {day}
                 </div>
-                <div className={`text-xs mb-4 ${
-                  isCurrentDay ? 'text-blue-600 font-semibold' : 'text-gray-500'
+                <div className={`text-xs mb-4 font-medium ${
+                  isCurrentDay ? 'text-blue-600' : 'text-gray-500'
                 }`}>
                   {dayData ? formatDate(dayData.date) : ''}
                 </div>
@@ -170,47 +198,51 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
                   return (
                     <div
                       key={`${mealType}-${dayIndex}`}
-                      className={`min-h-[100px] rounded-lg border-2 border-dashed p-3 ${
-                        meal ? `${mealTypeConfig.color} border-solid` : 'border-gray-200 hover:border-gray-300'
-                      } transition-all cursor-pointer`}
+                      className={`min-h-[110px] rounded-xl border-2 p-3 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md ${
+                        meal 
+                          ? `${mealTypeConfig.bgGradient} border-solid ${mealTypeConfig.color.replace('bg-', 'border-').replace('-50', '-200')} hover:scale-105` 
+                          : 'bg-white border-dashed border-gray-300 hover:border-gray-400 hover:bg-gray-50'
+                      }`}
                       onClick={() => meal 
                         ? onMealClick(meal, dayData.date, mealType)
                         : onAddMeal(dayData.date, mealType)
                       }
                     >
                       {meal ? (
-                        <div className="space-y-2">
+                        <div className="space-y-2 h-full flex flex-col">
                           <div className="flex items-center justify-between">
-                            <span className="text-lg">{mealTypeConfig.emoji}</span>
-                            <button className="text-gray-400 hover:text-gray-600">
+                            <span className="text-xl">{mealTypeConfig.emoji}</span>
+                            <button className="text-gray-400 hover:text-gray-600 p-1 rounded">
                               <MoreHorizontal className="w-4 h-4" />
                             </button>
                           </div>
                           
-                          <div>
-                            <h4 className="font-medium text-gray-900 text-sm line-clamp-2 mb-1">
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-gray-900 text-sm line-clamp-2 mb-2">
                               {meal.name}
                             </h4>
                             
-                            <div className="flex items-center justify-between text-xs text-gray-600">
-                              <div className="flex items-center space-x-1">
-                                <Clock className="w-3 h-3" />
-                                <span>{meal.cookTime}m</span>
+                            <div className="space-y-1">
+                              <div className="flex items-center justify-between text-xs">
+                                <div className="flex items-center space-x-1 text-gray-600">
+                                  <Clock className="w-3 h-3" />
+                                  <span>{meal.cookTime}m</span>
+                                </div>
+                                <span className={`font-medium ${getDifficultyColor(meal.difficulty)}`}>
+                                  {meal.difficulty}
+                                </span>
                               </div>
-                              <span className={getDifficultyColor(meal.difficulty)}>
-                                {meal.difficulty}
-                              </span>
-                            </div>
-                            
-                            <div className="text-xs text-gray-500 mt-1">
-                              {meal.calories} cal
+                              
+                              <div className="text-xs font-medium text-gray-700 bg-white/70 px-2 py-1 rounded-full">
+                                {meal.calories} cal
+                              </div>
                             </div>
                           </div>
                         </div>
                       ) : (
-                        <div className="flex flex-col items-center justify-center h-full text-gray-400 hover:text-gray-600 transition-colors">
-                          <Plus className="w-6 h-6 mb-2" />
-                          <span className="text-xs text-center">
+                        <div className="flex flex-col items-center justify-center h-full text-gray-500 hover:text-gray-700 transition-colors">
+                          <Plus className="w-8 h-8 mb-2 p-1 rounded-full bg-gray-100" />
+                          <span className="text-xs text-center font-medium">
                             Add {mealTypeConfig.label.toLowerCase()}
                           </span>
                         </div>
@@ -225,20 +257,20 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
       </div>
 
       {/* Summary Footer */}
-      <div className="px-6 py-4 bg-gray-50 rounded-b-xl border-t border-gray-200">
+      <div className="px-6 py-5 bg-gradient-to-r from-gray-50 to-gray-100 border-t border-gray-200">
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-6 text-sm">
-            <div>
+          <div className="flex items-center space-x-8 text-sm">
+            <div className="bg-white px-4 py-2 rounded-full shadow-sm">
               <span className="text-gray-600">Meals planned: </span>
-              <span className="font-semibold text-gray-900">
+              <span className="font-bold text-blue-600">
                 {weekData.reduce((total, day) => {
                   return total + Object.values(day.meals).filter(meal => meal).length;
                 }, 0)} / {weekData.length * selectedMealTypes.length}
               </span>
             </div>
-            <div>
+            <div className="bg-white px-4 py-2 rounded-full shadow-sm">
               <span className="text-gray-600">Avg calories/day: </span>
-              <span className="font-semibold text-gray-900">
+              <span className="font-bold text-green-600">
                 {Math.round(weekData.reduce((total, day) => {
                   const dayCalories = Object.values(day.meals)
                     .filter(meal => meal)
@@ -249,7 +281,7 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
             </div>
           </div>
           
-          <button className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
+          <button className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3 rounded-xl text-sm font-semibold hover:from-blue-700 hover:to-blue-800 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
             Generate Shopping List
           </button>
         </div>

@@ -157,7 +157,7 @@ const useCostEffectiveMealPlanner = () => {
     }
   }, [user]);
 
-  // Smart algorithm to create balanced week without AI
+  // Smart algorithm to create balanced week without AI - Enhanced for variety
   const generateSmartWeeklyPlan = (
     availableMeals: any[],
     mealsPerDay: string[],
@@ -170,6 +170,20 @@ const useCostEffectiveMealPlanner = () => {
 
     const dailyPlans: DailyMealPlan[] = [];
     const caloriesPerMeal = Math.floor(targetCalories / mealsPerDay.length);
+    
+    // Track used meals to ensure variety across the week
+    const usedMeals = new Set<string>();
+    const usedCuisines = new Map<string, number>(); // Track cuisine frequency
+    const usedTags = new Map<string, number>(); // Track tag frequency
+
+    // Categorize meals by type for better selection
+    const mealsByType = mealsPerDay.reduce((acc, mealType) => {
+      acc[mealType] = availableMeals.filter(meal => 
+        meal.category === mealType &&
+        Math.abs(meal.calories - caloriesPerMeal) < 200 // Slightly more flexible calorie range
+      );
+      return acc;
+    }, {} as Record<string, any[]>);
 
     for (let day = 0; day < 7; day++) {
       const date = new Date(startDate);
@@ -177,27 +191,78 @@ const useCostEffectiveMealPlanner = () => {
 
       const dayMeals: any = {};
       let dayCalories = 0;
+      const isWeekend = day === 5 || day === 6; // Friday and Saturday for cheat meals
 
-      // Select meals for each meal type
+      // Select meals for each meal type with enhanced variety logic
       mealsPerDay.forEach(mealType => {
-        const mealOptions = availableMeals.filter(meal => 
-          meal.category === mealType &&
-          Math.abs(meal.calories - caloriesPerMeal) < 150 // Within 150 calories of target
-        );
+        const mealOptions = mealsByType[mealType] || [];
+        
+        if (mealOptions.length === 0) return;
 
-        if (mealOptions.length > 0) {
-          // Prefer meals with preferred tags
-          const preferredMeals = mealOptions.filter(meal =>
-            meal.tags.some((tag: string) => preferredTags.includes(tag))
+        // Filter out recently used meals to ensure variety
+        const unusedMeals = mealOptions.filter(meal => !usedMeals.has(meal.id));
+        let candidateMeals = unusedMeals.length > 0 ? unusedMeals : mealOptions;
+
+        // Weekend logic: 30% chance for cheat meals on weekends
+        if (isWeekend && Math.random() < 0.3) {
+          const cheatMeals = candidateMeals.filter(meal => 
+            meal.tags.includes('cheat-meal') || meal.tags.includes('comfort-food')
           );
-
-          const selectedMeal = preferredMeals.length > 0 
-            ? preferredMeals[Math.floor(Math.random() * preferredMeals.length)]
-            : mealOptions[Math.floor(Math.random() * mealOptions.length)];
-
-          dayMeals[mealType] = selectedMeal;
-          dayCalories += selectedMeal.calories;
+          if (cheatMeals.length > 0) {
+            candidateMeals = cheatMeals;
+          }
         }
+
+        // Apply preference scoring system
+        const scoredMeals = candidateMeals.map(meal => {
+          let score = 0;
+          
+          // Prefer meals with preferred tags
+          const matchingTags = meal.tags.filter((tag: string) => preferredTags.includes(tag));
+          score += matchingTags.length * 10;
+          
+          // Boost score for diverse cuisines (avoid repetition)
+          const cuisineUsage = usedCuisines.get(meal.cuisine) || 0;
+          score += Math.max(0, 5 - cuisineUsage); // Penalize overused cuisines
+          
+          // Boost score for diverse tags
+          meal.tags.forEach((tag: string) => {
+            const tagUsage = usedTags.get(tag) || 0;
+            score += Math.max(0, 3 - tagUsage); // Encourage tag diversity
+          });
+          
+          // Calorie proximity bonus
+          const calorieDistance = Math.abs(meal.calories - caloriesPerMeal);
+          score += Math.max(0, 10 - (calorieDistance / 10));
+          
+          // Random factor to add some unpredictability
+          score += Math.random() * 5;
+          
+          return { meal, score };
+        });
+
+        // Sort by score and select from top candidates
+        scoredMeals.sort((a, b) => b.score - a.score);
+        
+        // Select from top 3 candidates to maintain some randomness
+        const topCandidates = scoredMeals.slice(0, Math.min(3, scoredMeals.length));
+        const selectedMealData = topCandidates[Math.floor(Math.random() * topCandidates.length)];
+        const selectedMeal = selectedMealData.meal;
+
+        // Update tracking
+        usedMeals.add(selectedMeal.id);
+        usedCuisines.set(selectedMeal.cuisine, (usedCuisines.get(selectedMeal.cuisine) || 0) + 1);
+        selectedMeal.tags.forEach((tag: string) => {
+          usedTags.set(tag, (usedTags.get(tag) || 0) + 1);
+        });
+
+        // Clear used meals periodically to allow repetition later in the week
+        if (usedMeals.size > Math.max(6, mealOptions.length * 0.7)) {
+          usedMeals.clear();
+        }
+
+        dayMeals[mealType] = selectedMeal;
+        dayCalories += selectedMeal.calories;
       });
 
       dailyPlans.push({
