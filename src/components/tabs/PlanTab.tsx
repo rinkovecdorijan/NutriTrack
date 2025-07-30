@@ -111,11 +111,14 @@ const PlanTab: React.FC = () => {
         </div>
         
         <button 
-          onClick={() => navigate('/onboarding')}
+          onClick={() => {
+            // Handle generate next week
+            console.log('Generate next week plan');
+          }}
           className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors"
         >
           <Plus className="w-4 h-4" />
-          <span>New Plan</span>
+          <span>Generate Next Week</span>
         </button>
       </div>
 

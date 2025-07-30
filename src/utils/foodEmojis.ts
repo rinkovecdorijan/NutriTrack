@@ -3,25 +3,46 @@ export const getFoodEmoji = (mealName: string, ingredients?: string[]): string =
   const name = mealName.toLowerCase();
   const ingredientStr = ingredients?.join(' ').toLowerCase() || '';
   
-  // Specific meal mappings
-  if (name.includes('pizza')) return '🍕';
-  if (name.includes('burger') || name.includes('cheeseburger')) return '🍔';
+  // Specific meal mappings - more accurate and comprehensive
+  if (name.includes('pizza')) {
+    // Create healthy pizza alternative
+    if (name.includes('healthy') || name.includes('cauliflower') || name.includes('veggie')) return '🥒🍕';
+    return '🍕';
+  }
+  if (name.includes('burger') || name.includes('cheeseburger')) {
+    if (name.includes('turkey') || name.includes('veggie') || name.includes('plant')) return '🥬🍔';
+    return '🍔';
+  }
   if (name.includes('taco')) return '🌮';
   if (name.includes('nachos')) return '🧀';
-  if (name.includes('pancake')) return '🥞';
+  if (name.includes('pancake')) {
+    if (name.includes('protein') || name.includes('healthy')) return '💪🥞';
+    return '🥞';
+  }
   if (name.includes('donut')) return '🍩';
   if (name.includes('cereal') || name.includes('flakes')) return '🥣';
   if (name.includes('bagel')) return '🥯';
   if (name.includes('avocado toast')) return '🥑';
   if (name.includes('toast') && !name.includes('avocado')) return '🍞';
-  if (name.includes('smoothie')) return '🥤';
-  if (name.includes('parfait') || name.includes('yogurt')) return '🍨';
+  if (name.includes('smoothie')) {
+    if (name.includes('green') || name.includes('spinach')) return '🥬🥤';
+    if (name.includes('berry') || name.includes('fruit')) return '🍓🥤';
+    return '🥤';
+  }
+  if (name.includes('parfait') || (name.includes('yogurt') && name.includes('greek'))) return '🍨';
   if (name.includes('oats') || name.includes('overnight')) return '🥣';
   if (name.includes('wings')) return '🍗';
   if (name.includes('ice cream') || name.includes('sundae')) return '🍦';
-  if (name.includes('ramen') || name.includes('noodles')) return '🍜';
+  if (name.includes('ramen') || name.includes('noodles')) {
+    if (name.includes('zucchini') || name.includes('shirataki')) return '🥒🍜';
+    return '🍜';
+  }
   if (name.includes('mac and cheese')) return '🧀';
   if (name.includes('hot dog')) return '🌭';
+  if (name.includes('burrito')) return '🌯';
+  if (name.includes('quesadilla')) return '🧀🌮';
+  if (name.includes('sushi')) return '🍣';
+  if (name.includes('poke')) return '🐟🍚';
   
   // Protein-based meals
   if (name.includes('chicken') || ingredientStr.includes('chicken')) {

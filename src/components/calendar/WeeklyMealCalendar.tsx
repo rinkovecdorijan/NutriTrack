@@ -28,6 +28,7 @@ interface WeeklyMealCalendarProps {
   onAddMeal: (date: Date, mealType: string) => void;
   onWeekChange: (direction: 'prev' | 'next') => void;
   currentWeek: Date;
+  selectedMealTypes?: string[]; // User's selected meal types from onboarding
 }
 
 const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
@@ -35,10 +36,10 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
   onMealClick,
   onAddMeal,
   onWeekChange,
-  currentWeek
+  currentWeek,
+  selectedMealTypes = ['breakfast', 'lunch', 'snack', 'dinner'] // Default to all if not provided
 }) => {
-  const selectedMealTypes = ['breakfast', 'lunch', 'dinner', 'snack']; // Show all meal types always
-
+  // Meal types in correct order: breakfast, lunch, snack, dinner
   const mealTypes = [
     { 
       id: 'breakfast', 
@@ -57,20 +58,20 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
       bgGradient: 'bg-gradient-to-br from-green-50 to-green-100'
     },
     { 
-      id: 'dinner', 
-      label: 'Dinner', 
-      emoji: '🍽️', 
-      color: 'bg-blue-50 border-blue-200',
-      textColor: 'text-blue-700',
-      bgGradient: 'bg-gradient-to-br from-blue-50 to-blue-100'
-    },
-    { 
       id: 'snack', 
       label: 'Snacks', 
       emoji: '🍎', 
       color: 'bg-purple-50 border-purple-200',
       textColor: 'text-purple-700',
       bgGradient: 'bg-gradient-to-br from-purple-50 to-purple-100'
+    },
+    { 
+      id: 'dinner', 
+      label: 'Dinner', 
+      emoji: '🍽️', 
+      color: 'bg-blue-50 border-blue-200',
+      textColor: 'text-blue-700',
+      bgGradient: 'bg-gradient-to-br from-blue-50 to-blue-100'
     }
   ];
 
@@ -165,7 +166,7 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
           })}
 
           {/* Meal Slots */}
-          {selectedMealTypes.map(mealType => {
+          {selectedMealTypes.filter(mealType => mealTypes.find(mt => mt.id === mealType)).map(mealType => {
             const mealTypeConfig = mealTypes.find(mt => mt.id === mealType)!;
             
             return (
@@ -187,7 +188,33 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
                       }
                     >
                       {meal ? (
-                        <div className="space-y-2 h-full flex flex-col">
+                        <div className="space-y-2 h-full flex flex-col group relative">
+                          {/* Hover overlay with buttons */}
+                          <div className="absolute inset-0 bg-black/60 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-10 flex items-center justify-center">
+                            <div className="flex space-x-3">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  // Handle show recipe
+                                  console.log('Show recipe for:', meal.name);
+                                }}
+                                className="bg-white text-gray-900 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-100 transition-colors"
+                              >
+                                📖 Recipe
+                              </button>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  // Handle change meal
+                                  console.log('Change meal:', meal.name);
+                                }}
+                                className="bg-white text-gray-900 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-100 transition-colors"
+                              >
+                                🔄 Change
+                              </button>
+                            </div>
+                          </div>
+                          
                           <div className="flex items-center justify-center mb-2">
                             <span className="text-2xl">{getFoodEmoji(meal.name, meal.ingredients)}</span>
                           </div>
@@ -197,7 +224,13 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
                               {meal.name}
                             </h4>
                             
-                            <div className="space-y-1">
+                            <div className="space-y-2">
+                              {/* Calories - prominent display */}
+                              <div className="text-center">
+                                <span className="text-lg font-bold text-gray-900">{meal.calories}</span>
+                                <span className="text-xs text-gray-600 ml-1">cal</span>
+                              </div>
+                              
                               <div className="flex items-center justify-between text-xs">
                                 <div className="flex items-center space-x-1 text-gray-600">
                                   <Clock className="w-3 h-3" />
@@ -206,10 +239,6 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
                                 <span className={`font-medium ${getDifficultyColor(meal.difficulty)}`}>
                                   {meal.difficulty}
                                 </span>
-                              </div>
-                              
-                              <div className="text-xs font-medium text-gray-700 bg-white/70 px-2 py-1 rounded-full">
-                                {meal.calories} cal
                               </div>
                             </div>
                           </div>

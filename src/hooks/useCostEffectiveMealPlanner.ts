@@ -223,7 +223,7 @@ const useCostEffectiveMealPlanner = () => {
         return matchesPreferences || meetsRestrictions;
       });
 
-      // Use smart algorithm to create balanced week
+      // Use smart algorithm to create balanced week with user's selected meal types
       const weeklyPlan = generateSmartWeeklyPlan(
         availableMeals,
         onboardingData.mealsPerDay,
@@ -312,7 +312,7 @@ const useCostEffectiveMealPlanner = () => {
           }
         }
 
-        // Apply preference scoring system
+        // Apply preference scoring system with healthy alternative prioritization
         const scoredMeals = candidateMeals.map(meal => {
           let score = 0;
           
@@ -320,22 +320,38 @@ const useCostEffectiveMealPlanner = () => {
           const matchingTags = meal.tags.filter((tag: string) => preferredTags.includes(tag));
           score += matchingTags.length * 10;
           
+          // Boost healthy alternatives significantly
+          if (meal.tags.includes('healthy') || meal.tags.includes('lean-protein') || 
+              meal.tags.includes('nutrient-dense') || meal.name.toLowerCase().includes('healthy')) {
+            score += 15;
+          }
+          
+          // Penalize cheat meals unless it's weekend
+          if (meal.tags.includes('cheat-meal') && !isWeekend) {
+            score -= 10;
+          }
+          
           // Boost score for diverse cuisines (avoid repetition)
           const cuisineUsage = usedCuisines.get(meal.cuisine) || 0;
-          score += Math.max(0, 5 - cuisineUsage); // Penalize overused cuisines
+          score += Math.max(0, 8 - cuisineUsage * 2); // Stronger penalty for overused cuisines
           
           // Boost score for diverse tags
           meal.tags.forEach((tag: string) => {
             const tagUsage = usedTags.get(tag) || 0;
-            score += Math.max(0, 3 - tagUsage); // Encourage tag diversity
+            score += Math.max(0, 4 - tagUsage); // Encourage tag diversity
           });
           
           // Calorie proximity bonus
           const calorieDistance = Math.abs(meal.calories - caloriesPerMeal);
-          score += Math.max(0, 10 - (calorieDistance / 10));
+          score += Math.max(0, 12 - (calorieDistance / 8));
           
-          // Random factor to add some unpredictability
-          score += Math.random() * 5;
+          // Penalize exact meal repetition heavily
+          if (usedMeals.has(meal.id)) {
+            score -= 20;
+          }
+          
+          // Random factor to add some unpredictability (reduced for more consistency)
+          score += Math.random() * 3;
           
           return { meal, score };
         });
@@ -355,9 +371,13 @@ const useCostEffectiveMealPlanner = () => {
           usedTags.set(tag, (usedTags.get(tag) || 0) + 1);
         });
 
-        // Clear used meals periodically to allow repetition later in the week
-        if (usedMeals.size > Math.max(6, mealOptions.length * 0.7)) {
+        // Prioritize healthy alternatives and reduce repetition
+        // Only clear used meals if we have very limited options
+        if (usedMeals.size > Math.max(12, mealOptions.length * 0.85)) {
+          // Clear only half the used meals to maintain better variety
+          const halfUsed = Array.from(usedMeals).slice(0, Math.floor(usedMeals.size / 2));
           usedMeals.clear();
+          halfUsed.forEach(id => usedMeals.add(id));
         }
 
         dayMeals[mealType] = selectedMeal;
