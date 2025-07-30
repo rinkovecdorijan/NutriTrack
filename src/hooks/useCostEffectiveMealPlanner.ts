@@ -89,23 +89,55 @@ const useCostEffectiveMealPlanner = () => {
           .limit(1)
       ]);
 
-      const { data: userProfile } = profileResult;
-      const { data: mealPlans } = mealPlanResult;
+      const { data: userProfile, error: profileError } = profileResult;
+      const { data: mealPlans, error: mealPlanError } = mealPlanResult;
 
-      // Check if user has a valid profile
-      const hasValidProfile = userProfile?.profile && 
-                             userProfile.profile.name && 
-                             userProfile.profile.age && 
-                             userProfile.profile.calorie_goal;
+      // Handle profile errors specifically
+      let hasValidProfile = false;
+      if (profileError) {
+        if (profileError.code === 'PGRST116') {
+          // No rows returned - user has no profile record (needs onboarding)
+          console.log('No user profile found - user needs onboarding');
+          hasValidProfile = false;
+        } else {
+          console.error('Profile query error:', profileError);
+          hasValidProfile = false;
+        }
+      } else {
+        // Profile exists, check if it's valid
+        hasValidProfile = userProfile?.profile && 
+                         userProfile.profile.name && 
+                         userProfile.profile.age && 
+                         userProfile.profile.calorie_goal;
+      }
 
-      // Check if user has meal plans
-      const hasMealPlans = mealPlans && mealPlans.length > 0;
+      // Handle meal plan errors specifically
+      let hasMealPlans = false;
+      if (mealPlanError) {
+        if (mealPlanError.code === 'PGRST116') {
+          // No rows returned - user has no meal plans (needs onboarding)
+          console.log('No meal plans found - user needs onboarding');
+          hasMealPlans = false;
+        } else {
+          console.error('Meal plan query error:', mealPlanError);
+          hasMealPlans = false;
+        }
+      } else {
+        hasMealPlans = mealPlans && mealPlans.length > 0;
+      }
 
-      console.log('Profile check:', { hasValidProfile, profile: userProfile?.profile });
-      console.log('Meal plan check:', { hasMealPlans, count: mealPlans?.length || 0 });
+      console.log('Profile check:', { 
+        hasValidProfile, 
+        profile: userProfile?.profile,
+        profileError: profileError?.code 
+      });
+      console.log('Meal plan check:', { 
+        hasMealPlans, 
+        count: mealPlans?.length || 0,
+        mealPlanError: mealPlanError?.code 
+      });
 
       // User has completed onboarding if they have EITHER a valid profile OR meal plans
-      // This handles both old and new onboarding flows
       const hasCompletedOnboarding = hasValidProfile || hasMealPlans;
 
       console.log('Final onboarding status:', hasCompletedOnboarding);
@@ -114,7 +146,8 @@ const useCostEffectiveMealPlanner = () => {
       return hasCompletedOnboarding;
       
     } catch (error) {
-      console.error('Error in checkOnboardingStatus:', error);
+      console.error('Unexpected error in checkOnboardingStatus:', error);
+      // On unexpected errors, assume user needs onboarding for safety
       setState(prev => ({ ...prev, hasCompletedOnboarding: false }));
       return false;
     }
@@ -507,11 +540,18 @@ const useCostEffectiveMealPlanner = () => {
     }
   }, [user]);
 
+  // Debug function to force reset onboarding status
+  const resetOnboardingStatus = useCallback(() => {
+    console.log('Forcing onboarding status reset');
+    setState(prev => ({ ...prev, hasCompletedOnboarding: false, currentPlan: null }));
+  }, []);
+
   return {
     ...state,
     generateMealPlan,
     loadExistingPlan,
-    checkOnboardingStatus
+    checkOnboardingStatus,
+    resetOnboardingStatus
   };
 };
 
