@@ -21,7 +21,7 @@ const PlanTab: React.FC = () => {
   }, [loadExistingPlan]);
 
 
-  const handleMealClick = (meal: any, date: Date, mealType: string) => {
+  const handleMealClick = (meal: any, _date: Date, _mealType: string) => {
     // Navigate to meals tab to show recipe
     console.log('Navigating to recipe for:', meal.name);
     // For now, we'll use URL navigation - in the future this could be improved with state management

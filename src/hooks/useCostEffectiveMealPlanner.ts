@@ -3,6 +3,8 @@ import { useAuthStore } from '../stores/authStore';
 import { supabase } from '../lib/supabase';
 // import { openai, callOpenAI } from '../lib/openai'; // Disabled for cost optimization
 import mealDatabase from '../data/mealDatabase.json';
+import { mealPlanEngine, MealItem as EngineMealItem } from '../engines/mealPlanEngine';
+import { UserNutritionProfile } from '../engines/nutritionEngine';
 
 interface OnboardingData {
   foodPreferences: string[];
@@ -154,7 +156,7 @@ const useCostEffectiveMealPlanner = () => {
     }
   }, [user]);
 
-  // Generate meal plan using static database + minimal AI
+  // Generate meal plan using smart engines (no AI required)
   const generateMealPlan = useCallback(async (onboardingData: OnboardingData) => {
     if (!user) return;
 
@@ -257,6 +259,17 @@ const useCostEffectiveMealPlanner = () => {
 
       console.log('User profile created/updated successfully');
 
+      // Try using the new smart meal plan engine
+      try {
+        const smartPlan = await generateSmartMealPlan(onboardingData, userEmail, saveMealPlanToDatabase);
+        if (smartPlan) {
+          return smartPlan;
+        }
+      } catch (smartError) {
+        console.warn('Smart engine failed, falling back to basic algorithm:', smartError);
+      }
+
+      // Fallback to original algorithm
       // Get meal template based on goal
       const validGoals = ['lose-weight', 'build-muscle', 'stay-healthy', 'gain-weight'] as const;
       const goal = validGoals.includes(onboardingData.primaryGoal as any) 
@@ -344,6 +357,104 @@ const useCostEffectiveMealPlanner = () => {
       }));
     }
   }, [user]);
+
+  // Smart meal plan generation using advanced engines  
+  const generateSmartMealPlan = async (onboardingData: OnboardingData, userEmail: string, saveFn: Function) => {
+    if (!user) throw new Error('User not authenticated');
+
+    console.log('Generating smart meal plan...');
+
+    // Create user nutrition profile
+    const nutritionProfile: UserNutritionProfile = {
+      // Basic stats (we'll need to collect these in onboarding eventually)
+      age: 30, // Default - should be collected in onboarding
+      weight: 70, // Default - should be collected in onboarding  
+      height: 170, // Default - should be collected in onboarding
+      gender: 'other', // Default - should be collected in onboarding
+      activityLevel: 'moderate', // Default - should be collected in onboarding
+      
+      // Goals from onboarding
+      primaryGoal: onboardingData.primaryGoal as any,
+      weeklyWeightChangeGoal: 1, // Default 1 lb per week
+      
+      // Preferences from onboarding
+      dietaryRestrictions: onboardingData.dietaryRestrictions,
+      foodPreferences: onboardingData.foodPreferences,
+      dislikedFoods: [],
+      allergies: [],
+      cuisinePreferences: ['american', 'italian', 'mexican', 'asian'], // Default
+      mealTimingPreferences: {
+        mealsPerDay: onboardingData.mealsPerDay.length,
+        preferredMealTimes: onboardingData.mealsPerDay
+      }
+    };
+
+    // Convert meal database to engine format
+    const engineMeals: EngineMealItem[] = mealDatabase.meals.map(meal => ({
+      id: meal.id,
+      name: meal.name,
+      category: meal.category as any,
+      calories: meal.calories,
+      protein: meal.protein,
+      carbs: meal.carbs,
+      fat: meal.fat,
+      fiber: 5, // Default fiber content
+      prepTime: meal.prepTime,
+      cookTime: meal.cookTime,
+      difficulty: meal.difficulty as any,
+      ingredients: meal.ingredients,
+      tags: meal.tags,
+      cuisine: meal.cuisine,
+      cost: 5, // Default cost
+      season: ['all'] // Default season
+    }));
+
+    // Generate meal plan using smart engine
+    const smartPlan = await mealPlanEngine.generateMealPlan(nutritionProfile, engineMeals);
+    
+    // Convert back to our format and save
+    const convertedPlan = {
+      ...smartPlan,
+      dailyPlans: smartPlan.dailyPlans.map(day => ({
+        date: day.date,
+        meals: day.meals,
+        totalCalories: day.totalCalories
+      }))
+    };
+
+    // Save to database
+    const savedPlan = await saveFn(convertedPlan);
+
+    // Update user profile with nutrition targets
+    await supabase
+      .from('users')
+      .update({
+        profile: {
+          name: user.user_metadata?.name || userEmail.split('@')[0] || 'User',
+          age: nutritionProfile.age,
+          calorie_goal: smartPlan.nutritionTargets.targetCalories,
+          food_preferences: onboardingData.foodPreferences,
+          dietary_restrictions: onboardingData.dietaryRestrictions,
+          primary_goal: onboardingData.primaryGoal,
+          meals_per_day: onboardingData.mealsPerDay,
+          bmr: smartPlan.nutritionTargets.baseMetabolicRate,
+          tdee: smartPlan.nutritionTargets.totalDailyEnergyExpenditure,
+          macro_targets: smartPlan.nutritionTargets.macroTargets
+        },
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', user.id);
+
+    setState(prev => ({
+      ...prev,
+      currentPlan: savedPlan,
+      isGeneratingPlan: false,
+      hasCompletedOnboarding: true
+    }));
+
+    console.log('Smart meal plan generated successfully:', savedPlan);
+    return savedPlan;
+  };
 
   // Smart algorithm to create balanced week without AI - Enhanced for variety
   const generateSmartWeeklyPlan = (
