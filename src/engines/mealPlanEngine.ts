@@ -20,6 +20,8 @@ export interface MealItem {
   cuisine: string;
   cost?: number;
   season?: string[];
+  healthScore?: number;
+  quality?: 'healthy' | 'moderate' | 'treat';
 }
 
 export interface AdjustedMeal extends MealItem {
@@ -62,6 +64,8 @@ export interface MealSelectionCriteria {
   recentMeals: Map<string, number>;
   mealFamilies: Map<string, Set<string>>;
   day: number;
+  treatMealsUsed: number;
+  maxTreatMeals: number;
 }
 
 export class MealPlanEngine {
@@ -86,6 +90,10 @@ export class MealPlanEngine {
     const usedMeals = new Set<string>();
     const recentMeals = new Map<string, number>();
     const mealFamilies = new Map<string, Set<string>>();
+    
+    // Track health balance for 80/20 rule
+    let treatMealsUsed = 0;
+    const maxTreatMeals = Math.ceil((7 * profile.mealTimingPreferences.mealsPerDay) * 0.2); // 20% treats max
 
     for (let day = 0; day < 7; day++) {
       const date = new Date(startDate);
@@ -97,8 +105,15 @@ export class MealPlanEngine {
         nutritionTargets,
         profile,
         availableMeals,
-        { usedMeals, recentMeals, mealFamilies, day }
+        { usedMeals, recentMeals, mealFamilies, day, treatMealsUsed, maxTreatMeals }
       );
+      
+      // Update treat meal count
+      Object.values(dailyPlan.meals).forEach(meal => {
+        if (meal.quality === 'treat') {
+          treatMealsUsed++;
+        }
+      });
 
       dailyPlans.push(dailyPlan);
     }
@@ -129,7 +144,7 @@ export class MealPlanEngine {
     nutritionTargets: NutritionTargets,
     profile: UserNutritionProfile,
     availableMeals: MealItem[],
-    varietyTracking: { usedMeals: Set<string>; recentMeals: Map<string, number>; mealFamilies: Map<string, Set<string>>; day: number }
+    varietyTracking: { usedMeals: Set<string>; recentMeals: Map<string, number>; mealFamilies: Map<string, Set<string>>; day: number; treatMealsUsed: number; maxTreatMeals: number }
   ): Promise<DailyMealPlan> {
     const meals: { [mealType: string]: AdjustedMeal } = {};
     let totalCalories = 0;
@@ -259,6 +274,11 @@ export class MealPlanEngine {
       const calorieDeviation = Math.abs(meal.calories - criteria.targetCalories) / criteria.targetCalories;
       if (calorieDeviation > 0.5) return false; // Within 50% of target
 
+      // Apply 80/20 rule: restrict treat meals if quota exceeded
+      if (meal.quality === 'treat' && criteria.treatMealsUsed >= criteria.maxTreatMeals) {
+        return false;
+      }
+
       return true;
     });
   }
@@ -269,17 +289,21 @@ export class MealPlanEngine {
   private calculateMealScore(meal: MealItem, criteria: MealSelectionCriteria): number {
     let score = 0;
 
-    // Calorie matching (higher weight)
+    // Health score is now the PRIMARY factor (highest weight)
+    const healthScore = this.calculateHealthScore(meal, criteria);
+    score += healthScore;
+
+    // Calorie matching (moderate weight)
     const calorieDistance = Math.abs(meal.calories - criteria.targetCalories);
-    const calorieScore = Math.max(0, 50 - (calorieDistance / 10));
+    const calorieScore = Math.max(0, 30 - (calorieDistance / 15));
     score += calorieScore;
 
-    // Macro matching
+    // Macro matching (reduced weight)
     const proteinDistance = Math.abs(meal.protein - criteria.targetMacros.protein);
     const carbDistance = Math.abs(meal.carbs - criteria.targetMacros.carbs);
     const fatDistance = Math.abs(meal.fat - criteria.targetMacros.fat);
     
-    const macroScore = Math.max(0, 30 - ((proteinDistance + carbDistance + fatDistance) / 3));
+    const macroScore = Math.max(0, 20 - ((proteinDistance + carbDistance + fatDistance) / 4));
     score += macroScore;
 
     // Preference matching
@@ -295,6 +319,45 @@ export class MealPlanEngine {
     score += practicalScore;
 
     return score;
+  }
+
+  /**
+   * Calculate health score (primary scoring factor)
+   */
+  private calculateHealthScore(meal: MealItem, criteria: MealSelectionCriteria): number {
+    let score = 0;
+    
+    // Use healthScore from database if available
+    if (meal.healthScore) {
+      score += meal.healthScore * 0.8; // Scale to 0-80 points (highest weight)
+    } else {
+      // Fallback scoring based on quality and tags
+      if (meal.quality === 'healthy') {
+        score += 70;
+      } else if (meal.quality === 'moderate') {
+        score += 40;
+      } else if (meal.quality === 'treat') {
+        // Treat meals get very low health scores
+        score += 10;
+        
+        // But allow some treats if we haven't hit the limit
+        if (criteria.treatMealsUsed < criteria.maxTreatMeals) {
+          score += 15; // Small bonus for allowed treats
+        }
+      }
+      
+      // Tag-based health bonuses
+      const healthyTags = ['healthy', 'nutrient-dense', 'omega-3', 'high-fiber', 'antioxidant-rich', 'probiotic'];
+      const matchingHealthyTags = meal.tags.filter(tag => healthyTags.includes(tag));
+      score += matchingHealthyTags.length * 8;
+      
+      // Penalty for unhealthy tags
+      const unhealthyTags = ['cheat-meal', 'fast-food', 'fried', 'processed'];
+      const matchingUnhealthyTags = meal.tags.filter(tag => unhealthyTags.includes(tag));
+      score -= matchingUnhealthyTags.length * 15;
+    }
+    
+    return Math.max(0, score);
   }
 
   /**

@@ -456,6 +456,37 @@ const useCostEffectiveMealPlanner = () => {
     return savedPlan;
   };
 
+  // Health scoring function for fallback algorithm
+  const calculateMealHealthScore = (meal: any): number => {
+    let score = 0;
+    
+    // Use healthScore from database if available
+    if (meal.healthScore) {
+      return meal.healthScore * 0.8; // Scale to 0-80 points (highest weight)
+    }
+    
+    // Fallback scoring based on quality and tags
+    if (meal.quality === 'healthy') {
+      score += 70;
+    } else if (meal.quality === 'moderate') {
+      score += 40;
+    } else if (meal.quality === 'treat') {
+      score += 10; // Very low score for treats
+    }
+    
+    // Tag-based health bonuses
+    const healthyTags = ['healthy', 'nutrient-dense', 'omega-3', 'high-fiber', 'antioxidant-rich', 'probiotic', 'lean-protein'];
+    const matchingHealthyTags = meal.tags.filter((tag: string) => healthyTags.includes(tag));
+    score += matchingHealthyTags.length * 8;
+    
+    // Penalty for unhealthy tags
+    const unhealthyTags = ['cheat-meal', 'fast-food', 'fried', 'processed', 'comfort-food'];
+    const matchingUnhealthyTags = meal.tags.filter((tag: string) => unhealthyTags.includes(tag));
+    score -= matchingUnhealthyTags.length * 15;
+    
+    return Math.max(0, score);
+  };
+
   // Smart algorithm to create balanced week without AI - Enhanced for variety
   const generateSmartWeeklyPlan = (
     availableMeals: any[],
@@ -564,15 +595,19 @@ const useCostEffectiveMealPlanner = () => {
         const scoredMeals = candidateMeals.map(meal => {
           let score = 0;
           
+          // HEALTH SCORE - Now the PRIMARY factor (highest weight)
+          const healthScore = calculateMealHealthScore(meal);
+          score += healthScore;
+          
           // Massive bonus for meals not used recently (14+ days)
           const lastUsed = recentMeals.get(meal.id) || -999;
-          if (day - lastUsed > 14) score += 50;
-          else if (day - lastUsed > 7) score += 25;
-          else if (day - lastUsed > 3) score += 10;
+          if (day - lastUsed > 14) score += 30; // Reduced from 50
+          else if (day - lastUsed > 7) score += 15; // Reduced from 25
+          else if (day - lastUsed > 3) score += 5; // Reduced from 10
           
           // Prefer meals with preferred tags
           const matchingTags = meal.tags.filter((tag: string) => preferredTags.includes(tag));
-          score += matchingTags.length * 10;
+          score += matchingTags.length * 8; // Reduced from 10
           
           // Boost healthy alternatives significantly
           if (meal.tags.includes('healthy') || meal.tags.includes('lean-protein') || 
@@ -739,6 +774,11 @@ const useCostEffectiveMealPlanner = () => {
           dayMeals[item.meal_type] = {
             ...item.meals,
             id: item.meals.id,
+            name: item.meals.name,
+            calories: item.meals.total_calories || 0, // Fix: Map total_calories to calories
+            protein: item.meals.total_protein || 0,
+            carbs: item.meals.total_carbs || 0,
+            fat: item.meals.total_fat || 0,
             category: item.meal_type,
             difficulty: 'medium', // Default values
             prepTime: 15,
