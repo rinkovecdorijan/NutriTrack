@@ -10,6 +10,8 @@ interface MealItem {
   difficulty: 'easy' | 'medium' | 'hard';
   category: 'breakfast' | 'lunch' | 'dinner' | 'snack';
   ingredients?: string[];
+  healthScore?: number;
+  quality?: 'healthy' | 'moderate' | 'treat';
 }
 
 interface DayMeals {
@@ -109,41 +111,59 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
     return date.toDateString() === today.toDateString();
   };
 
+  const getMealQualityIndicator = (meal: MealItem) => {
+    if (meal.quality === 'healthy') {
+      return { emoji: '🟢', color: 'bg-green-100 text-green-800', label: 'Healthy' };
+    } else if (meal.quality === 'moderate') {
+      return { emoji: '🟡', color: 'bg-yellow-100 text-yellow-800', label: 'Moderate' };
+    } else if (meal.quality === 'treat') {
+      return { emoji: '🔴', color: 'bg-red-100 text-red-800', label: 'Treat' };
+    }
+    // Fallback based on health score or default
+    const score = meal.healthScore || 50;
+    if (score >= 80) {
+      return { emoji: '🟢', color: 'bg-green-100 text-green-800', label: 'Healthy' };
+    } else if (score >= 40) {
+      return { emoji: '🟡', color: 'bg-yellow-100 text-yellow-800', label: 'Moderate' };
+    } else {
+      return { emoji: '🔴', color: 'bg-red-100 text-red-800', label: 'Treat' };
+    }
+  };
+
 
   return (
     <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 border-b border-gray-200">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center space-x-4">
-            <h2 className="text-2xl font-bold text-gray-900">Your Meal Plan</h2>
-            <div className="flex items-center space-x-2 text-sm text-blue-700 bg-blue-100 px-3 py-1 rounded-full">
-              <Calendar className="w-4 h-4" />
+      {/* Compact Header */}
+      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 border-b border-gray-200">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <h2 className="text-xl font-bold text-gray-900">Your Meal Plan</h2>
+            <div className="flex items-center space-x-2 text-sm text-blue-700 bg-blue-100 px-2 py-1 rounded-full">
+              <Calendar className="w-3 h-3" />
               <span className="font-medium">{formatWeekRange(currentWeek)}</span>
             </div>
           </div>
           
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1">
             <button
               onClick={() => onWeekChange('prev')}
-              className="p-3 rounded-lg hover:bg-white hover:shadow-md transition-all duration-200 bg-white/50"
+              className="p-2 rounded-lg hover:bg-white hover:shadow-md transition-all duration-200 bg-white/50"
             >
-              <ChevronLeft className="w-5 h-5 text-gray-700" />
+              <ChevronLeft className="w-4 h-4 text-gray-700" />
             </button>
             <button
               onClick={() => onWeekChange('next')}
-              className="p-3 rounded-lg hover:bg-white hover:shadow-md transition-all duration-200 bg-white/50"
+              className="p-2 rounded-lg hover:bg-white hover:shadow-md transition-all duration-200 bg-white/50"
             >
-              <ChevronRight className="w-5 h-5 text-gray-700" />
+              <ChevronRight className="w-4 h-4 text-gray-700" />
             </button>
           </div>
         </div>
-
       </div>
 
-      {/* Calendar Grid */}
-      <div className="p-6 bg-gray-50">
-        <div className="grid grid-cols-7 gap-4">
+      {/* Compact Calendar Grid */}
+      <div className="p-3 bg-gray-50">
+        <div className="grid grid-cols-7 gap-2">
           {/* Day Headers */}
           {weekDays.map((day, index) => {
             const dayData = weekData[index];
@@ -151,12 +171,12 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
             
             return (
               <div key={day} className="text-center">
-                <div className={`text-sm font-bold mb-2 p-2 rounded-lg ${
+                <div className={`text-sm font-bold mb-1 p-1.5 rounded-lg ${
                   isCurrentDay ? 'text-white bg-blue-600' : 'text-gray-700 bg-white shadow-sm'
                 }`}>
                   {day}
                 </div>
-                <div className={`text-xs mb-4 font-medium ${
+                <div className={`text-xs mb-2 font-medium ${
                   isCurrentDay ? 'text-blue-600' : 'text-gray-500'
                 }`}>
                   {dayData ? formatDate(dayData.date) : ''}
@@ -177,9 +197,9 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
                   return (
                     <div
                       key={`${mealType}-${dayIndex}`}
-                      className={`min-h-[90px] rounded-xl border-2 p-2 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md ${
+                      className={`min-h-[75px] rounded-lg border-2 p-1.5 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md ${
                         meal 
-                          ? `${mealTypeConfig.bgGradient} border-solid ${mealTypeConfig.color.replace('bg-', 'border-').replace('-50', '-200')} hover:scale-105` 
+                          ? `${mealTypeConfig.bgGradient} border-solid ${mealTypeConfig.color.replace('bg-', 'border-').replace('-50', '-200')} hover:scale-102` 
                           : 'bg-white border-dashed border-gray-300 hover:border-gray-400 hover:bg-gray-50'
                       }`}
                       onClick={() => meal 
@@ -189,18 +209,19 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
                     >
                       {meal ? (
                         <div className="space-y-2 h-full flex flex-col group relative">
-                          {/* Hover overlay with buttons */}
-                          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-300 z-10 flex items-center justify-center">
-                            <div className="flex space-x-2">
+                          {/* Improved hover overlay with better visibility */}
+                          <div className="absolute inset-0 bg-white/95 backdrop-blur-sm rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 z-10 flex items-center justify-center border border-gray-200 shadow-lg">
+                            <div className="flex space-x-3">
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   // Handle show recipe - pass to parent for navigation
                                   onMealClick(meal, dayData.date, mealType);
                                 }}
-                                className="bg-white/90 backdrop-blur-sm text-gray-900 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-white transition-all duration-200 shadow-lg hover:shadow-xl"
+                                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg flex items-center space-x-2"
                               >
-                                📖 Recipe
+                                <span>📖</span>
+                                <span>Recipe</span>
                               </button>
                               <button
                                 onClick={(e) => {
@@ -208,35 +229,39 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
                                   // Handle change meal - placeholder for now
                                   console.log('Change meal:', meal.name);
                                 }}
-                                className="bg-white/90 backdrop-blur-sm text-gray-900 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-white transition-all duration-200 shadow-lg hover:shadow-xl"
+                                className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg flex items-center space-x-2"
                               >
-                                🔄 Change
+                                <span>🔄</span>
+                                <span>Change</span>
                               </button>
                             </div>
                           </div>
                           
-                          <div className="flex items-center justify-center mb-1">
-                            <span className="text-xl">{getFoodEmoji(meal.name, meal.ingredients)}</span>
+                          <div className="flex items-center justify-between mb-0.5">
+                            <div className="flex items-center space-x-1">
+                              <span className="text-lg">{getFoodEmoji(meal.name, meal.ingredients)}</span>
+                              <span className="text-xs">{getMealQualityIndicator(meal).emoji}</span>
+                            </div>
                           </div>
                           
                           <div className="flex-1">
-                            <h4 className="font-semibold text-gray-900 text-xs line-clamp-2 mb-1">
+                            <h4 className="font-semibold text-gray-900 text-[10px] leading-tight line-clamp-2 mb-0.5">
                               {meal.name}
                             </h4>
                             
-                            <div className="space-y-1">
+                            <div className="space-y-0.5">
                               {/* Calories - prominent display */}
                               <div className="text-center">
-                                <span className="text-sm font-bold text-gray-900">{meal.calories || 0}</span>
-                                <span className="text-xs text-gray-600 ml-1">cal</span>
+                                <span className="text-xs font-bold text-gray-900">{meal.calories || 0}</span>
+                                <span className="text-[9px] text-gray-600 ml-0.5">cal</span>
                               </div>
                               
-                              <div className="flex items-center justify-between text-xs">
-                                <div className="flex items-center space-x-1 text-gray-600">
-                                  <Clock className="w-3 h-3" />
+                              <div className="flex items-center justify-between text-[9px]">
+                                <div className="flex items-center space-x-0.5 text-gray-600">
+                                  <Clock className="w-2.5 h-2.5" />
                                   <span>{meal.cookTime || 0}m</span>
                                 </div>
-                                <span className={`font-medium text-xs ${getDifficultyColor(meal.difficulty || 'easy')}`}>
+                                <span className={`font-medium text-[9px] ${getDifficultyColor(meal.difficulty || 'easy')}`}>
                                   {meal.difficulty || 'easy'}
                                 </span>
                               </div>
@@ -245,8 +270,8 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
                         </div>
                       ) : (
                         <div className="flex flex-col items-center justify-center h-full text-gray-500 hover:text-gray-700 transition-colors">
-                          <Plus className="w-8 h-8 mb-2 p-1 rounded-full bg-gray-100" />
-                          <span className="text-xs text-center font-medium">
+                          <Plus className="w-6 h-6 mb-1 p-1 rounded-full bg-gray-100" />
+                          <span className="text-[9px] text-center font-medium">
                             Add {mealTypeConfig.label.toLowerCase()}
                           </span>
                         </div>
