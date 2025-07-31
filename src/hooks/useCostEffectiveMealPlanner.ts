@@ -160,8 +160,12 @@ const useCostEffectiveMealPlanner = () => {
 
   // Generate meal plan using smart engines (no AI required)
   const generateMealPlan = useCallback(async (onboardingData: OnboardingData) => {
-    if (!user) return;
+    if (!user) {
+      console.error('No user found for meal plan generation');
+      return;
+    }
 
+    console.log('Starting meal plan generation with data:', onboardingData);
     setState(prev => ({ ...prev, isGeneratingPlan: true, error: null }));
 
     // Save plan to database - moved inside to avoid dependency issues
@@ -261,32 +265,19 @@ const useCostEffectiveMealPlanner = () => {
 
       console.log('User profile created/updated successfully');
 
-      // Try using the new GPT-powered smart meal plan engine
-      try {
-        const smartPlan = await generateAdvancedMealPlan(onboardingData, userEmail, saveMealPlanToDatabase);
-        if (smartPlan) {
-          return smartPlan;
-        }
-      } catch (smartError) {
-        console.warn('Advanced GPT engine failed, trying basic smart engine:', smartError);
-        
-        // Fallback to non-GPT smart engine
-        try {
-          const basicSmartPlan = await generateSmartMealPlan(onboardingData, userEmail, saveMealPlanToDatabase);
-          if (basicSmartPlan) {
-            return basicSmartPlan;
-          }
-        } catch (basicSmartError) {
-          console.warn('Basic smart engine also failed, falling back to simple algorithm:', basicSmartError);
-        }
-      }
+      // TEMPORARY: Skip advanced engines and go directly to fallback for debugging
+      console.log('Skipping advanced engines temporarily for debugging - going to fallback algorithm');
 
       // Fallback to original algorithm
+      console.log('Using fallback original algorithm...');
+      
       // Get meal template based on goal
       const validGoals = ['lose-weight', 'build-muscle', 'stay-healthy', 'gain-weight'] as const;
       const goal = validGoals.includes(onboardingData.primaryGoal as any) 
         ? onboardingData.primaryGoal as keyof typeof mealDatabase.mealPlanTemplates
         : 'stay-healthy'; // Default goal
+      
+      console.log('Selected goal template:', goal);
       
       const template = mealDatabase.mealPlanTemplates[goal];
       
@@ -351,6 +342,8 @@ const useCostEffectiveMealPlanner = () => {
         })
         .eq('id', user.id)
 
+      console.log('Fallback meal plan completed, updating state with plan:', savedPlan);
+      
       setState(prev => ({
         ...prev,
         currentPlan: savedPlan,
@@ -358,23 +351,30 @@ const useCostEffectiveMealPlanner = () => {
         hasCompletedOnboarding: true
       }));
 
+      console.log('State updated successfully, returning plan');
       return savedPlan;
 
     } catch (error) {
       console.error('Error generating meal plan:', error);
       setState(prev => ({
         ...prev,
-        error: 'Failed to generate meal plan. Please try again.',
+        error: `Failed to generate meal plan: ${error.message}. Please try again.`,
         isGeneratingPlan: false
       }));
+      
+      // Make sure to return something even on error
+      return null;
     }
   }, [user]);
 
   // Advanced GPT-powered meal plan generation
   const generateAdvancedMealPlan = async (onboardingData: OnboardingData, userEmail: string, saveFn: Function) => {
-    if (!user) throw new Error('User not authenticated');
+    try {
+      if (!user) throw new Error('User not authenticated');
 
-    console.log('Creating advanced GPT-powered meal plan...');
+      console.log('Creating advanced GPT-powered meal plan...');
+      console.log('User email:', userEmail);
+      console.log('Onboarding data:', onboardingData);
 
     // Create comprehensive user nutrition profile from onboarding
     const nutritionProfile: UserNutritionProfile = {
@@ -509,6 +509,10 @@ const useCostEffectiveMealPlanner = () => {
 
     console.log('Advanced GPT meal plan generated successfully with score:', smartPlan.overallScore);
     return savedPlan;
+    } catch (error) {
+      console.error('Error in generateAdvancedMealPlan:', error);
+      throw error;
+    }
   };
 
   // Helper functions for advanced meal planning

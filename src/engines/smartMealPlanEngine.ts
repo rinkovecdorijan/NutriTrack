@@ -44,6 +44,11 @@ export class SmartMealPlanEngine {
       allowTreatGeneration: false
     }
   ): Promise<WeeklyMealPlan> {
+    try {
+      console.log('Smart Meal Plan Engine: Starting generation');
+      console.log('Profile:', profile);
+      console.log('Available meals count:', availableMeals.length);
+      console.log('Options:', options);
     const nutritionTargets = nutritionEngine.calculateNutritionTargets(profile);
     const mealCalorieDistribution = nutritionEngine.distributeDailyCalories(
       nutritionTargets.targetCalories,
@@ -111,6 +116,10 @@ export class SmartMealPlanEngine {
         healthOptimized: options.prioritizeHealthScore
       }
     } as WeeklyMealPlan & { metadata: any };
+    } catch (error) {
+      console.error('Smart Meal Plan Engine: Generation failed', error);
+      throw error;
+    }
   }
 
   /**
