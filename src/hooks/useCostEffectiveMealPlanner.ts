@@ -4,7 +4,9 @@ import { supabase } from '../lib/supabase';
 // import { openai, callOpenAI } from '../lib/openai'; // Disabled for cost optimization
 import mealDatabase from '../data/mealDatabase.json';
 import { mealPlanEngine, MealItem as EngineMealItem } from '../engines/mealPlanEngine';
+import { smartMealPlanEngine } from '../engines/smartMealPlanEngine';
 import { UserNutritionProfile } from '../engines/nutritionEngine';
+import { gptMealService } from '../services/gptService';
 
 interface OnboardingData {
   foodPreferences: string[];
@@ -259,14 +261,24 @@ const useCostEffectiveMealPlanner = () => {
 
       console.log('User profile created/updated successfully');
 
-      // Try using the new smart meal plan engine
+      // Try using the new GPT-powered smart meal plan engine
       try {
-        const smartPlan = await generateSmartMealPlan(onboardingData, userEmail, saveMealPlanToDatabase);
+        const smartPlan = await generateAdvancedMealPlan(onboardingData, userEmail, saveMealPlanToDatabase);
         if (smartPlan) {
           return smartPlan;
         }
       } catch (smartError) {
-        console.warn('Smart engine failed, falling back to basic algorithm:', smartError);
+        console.warn('Advanced GPT engine failed, trying basic smart engine:', smartError);
+        
+        // Fallback to non-GPT smart engine
+        try {
+          const basicSmartPlan = await generateSmartMealPlan(onboardingData, userEmail, saveMealPlanToDatabase);
+          if (basicSmartPlan) {
+            return basicSmartPlan;
+          }
+        } catch (basicSmartError) {
+          console.warn('Basic smart engine also failed, falling back to simple algorithm:', basicSmartError);
+        }
       }
 
       // Fallback to original algorithm
@@ -358,7 +370,186 @@ const useCostEffectiveMealPlanner = () => {
     }
   }, [user]);
 
-  // Smart meal plan generation using advanced engines  
+  // Advanced GPT-powered meal plan generation
+  const generateAdvancedMealPlan = async (onboardingData: OnboardingData, userEmail: string, saveFn: Function) => {
+    if (!user) throw new Error('User not authenticated');
+
+    console.log('Creating advanced GPT-powered meal plan...');
+
+    // Create comprehensive user nutrition profile from onboarding
+    const nutritionProfile: UserNutritionProfile = {
+      // Basic stats - these should ideally be collected in onboarding
+      age: 30, // TODO: Add to onboarding form
+      weight: 70, // TODO: Add to onboarding form  
+      height: 170, // TODO: Add to onboarding form
+      gender: 'other', // TODO: Add to onboarding form
+      activityLevel: 'moderate', // TODO: Add to onboarding form
+      
+      // Goals from onboarding
+      primaryGoal: onboardingData.primaryGoal as any,
+      weeklyWeightChangeGoal: getWeightChangeGoal(onboardingData.primaryGoal),
+      
+      // Preferences from onboarding
+      dietaryRestrictions: onboardingData.dietaryRestrictions,
+      foodPreferences: onboardingData.foodPreferences,
+      dislikedFoods: [], // TODO: Add to onboarding
+      allergies: [], // TODO: Add to onboarding
+      cuisinePreferences: inferCuisinePreferences(onboardingData.foodPreferences),
+      mealTimingPreferences: {
+        mealsPerDay: onboardingData.mealsPerDay.length,
+        preferredMealTimes: onboardingData.mealsPerDay
+      }
+    };
+
+    // Convert meal database to engine format with enhanced data
+    const engineMeals: EngineMealItem[] = mealDatabase.meals.map(meal => ({
+      id: meal.id,
+      name: meal.name,
+      category: meal.category as any,
+      calories: meal.calories,
+      protein: meal.protein,
+      carbs: meal.carbs,
+      fat: meal.fat,
+      fiber: (meal as any).fiber || 5, // Use database value or default
+      prepTime: meal.prepTime,
+      cookTime: meal.cookTime,
+      difficulty: meal.difficulty as any,
+      ingredients: meal.ingredients,
+      tags: meal.tags,
+      cuisine: meal.cuisine,
+      cost: (meal as any).cost || 5,
+      season: (meal as any).season || ['all'],
+      healthScore: meal.healthScore,
+      quality: meal.quality as any
+    }));
+
+    // Configure smart meal plan options
+    const smartOptions = {
+      useGPT: gptMealService.isAvailable(),
+      fallbackToDatabase: true,
+      gptMealPercentage: 60, // 60% GPT-generated meals for optimal variety
+      prioritizeHealthScore: true,
+      allowTreatGeneration: false // Keep treats database-only for safety
+    };
+
+    console.log('GPT Service Available:', smartOptions.useGPT);
+    console.log('Smart Options:', smartOptions);
+
+    // Generate meal plan using advanced smart engine
+    const smartPlan = await smartMealPlanEngine.generateSmartMealPlan(
+      nutritionProfile, 
+      engineMeals, 
+      smartOptions
+    );
+    
+    // Convert back to our hook's format
+    const convertedPlan = {
+      ...smartPlan,
+      dailyPlans: smartPlan.dailyPlans.map(day => ({
+        date: day.date,
+        meals: Object.fromEntries(
+          Object.entries(day.meals).map(([type, meal]) => [
+            type,
+            {
+              id: meal.id,
+              name: meal.name,
+              category: meal.category,
+              calories: meal.calories,
+              protein: meal.protein,
+              carbs: meal.carbs,
+              fat: meal.fat,
+              prepTime: meal.prepTime,
+              cookTime: meal.cookTime,
+              difficulty: meal.difficulty,
+              ingredients: meal.ingredients,
+              tags: meal.tags,
+              cuisine: meal.cuisine
+            }
+          ])
+        ),
+        totalCalories: day.totalCalories
+      }))
+    };
+
+    // Save to database
+    const savedPlan = await saveFn(convertedPlan);
+
+    // Update user profile with comprehensive nutrition data
+    await supabase
+      .from('users')
+      .update({
+        profile: {
+          name: user.user_metadata?.name || userEmail.split('@')[0] || 'User',
+          age: nutritionProfile.age,
+          weight: nutritionProfile.weight,
+          height: nutritionProfile.height,
+          gender: nutritionProfile.gender,
+          activity_level: nutritionProfile.activityLevel,
+          calorie_goal: smartPlan.nutritionTargets.targetCalories,
+          food_preferences: onboardingData.foodPreferences,
+          dietary_restrictions: onboardingData.dietaryRestrictions,
+          primary_goal: onboardingData.primaryGoal,
+          meals_per_day: onboardingData.mealsPerDay,
+          bmr: smartPlan.nutritionTargets.baseMetabolicRate,
+          tdee: smartPlan.nutritionTargets.totalDailyEnergyExpenditure,
+          macro_targets: smartPlan.nutritionTargets.macroTargets,
+          gpt_enabled: smartOptions.useGPT,
+          health_score: smartPlan.overallScore
+        },
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', user.id);
+
+    setState(prev => ({
+      ...prev,
+      currentPlan: savedPlan,
+      isGeneratingPlan: false,
+      hasCompletedOnboarding: true
+    }));
+
+    console.log('Advanced GPT meal plan generated successfully with score:', smartPlan.overallScore);
+    return savedPlan;
+  };
+
+  // Helper functions for advanced meal planning
+  const getWeightChangeGoal = (primaryGoal: string): number => {
+    switch (primaryGoal) {
+      case 'lose-weight': return -1; // Lose 1 lb per week
+      case 'gain-weight': return 1; // Gain 1 lb per week
+      case 'build-muscle': return 0.5; // Slight gain for muscle building
+      default: return 0; // Maintain weight
+    }
+  };
+
+  const inferCuisinePreferences = (foodPreferences: string[]): string[] => {
+    const cuisineMap: { [key: string]: string[] } = {
+      'italian': ['pizza', 'pasta', 'italian', 'mediterranean'],
+      'mexican': ['taco', 'burrito', 'mexican', 'spicy'],
+      'asian': ['rice', 'noodle', 'asian', 'stir-fry', 'curry'],
+      'american': ['burger', 'sandwich', 'american', 'comfort'],
+      'mediterranean': ['mediterranean', 'greek', 'healthy', 'olive'],
+      'indian': ['curry', 'indian', 'spicy', 'rice']
+    };
+
+    const inferredCuisines = new Set<string>();
+    
+    foodPreferences.forEach(pref => {
+      Object.entries(cuisineMap).forEach(([cuisine, keywords]) => {
+        if (keywords.some(keyword => pref.toLowerCase().includes(keyword))) {
+          inferredCuisines.add(cuisine);
+        }
+      });
+    });
+
+    // Default cuisines if none inferred
+    if (inferredCuisines.size === 0) {
+      return ['american', 'italian', 'mexican', 'asian'];
+    }
+
+    return Array.from(inferredCuisines);
+  };
+
+  // Smart meal plan generation using basic engines (non-GPT fallback)
   const generateSmartMealPlan = async (onboardingData: OnboardingData, userEmail: string, saveFn: Function) => {
     if (!user) throw new Error('User not authenticated');
 

@@ -1,15 +1,23 @@
-import React from 'react';
-import { ChevronLeft, ChevronRight, Plus, Calendar, Clock } from 'lucide-react';
+import React, { useState } from 'react';
+import { ChevronLeft, ChevronRight, Plus, Calendar, ChefHat, RefreshCw } from 'lucide-react';
 import { getFoodEmoji } from '../../utils/foodEmojis';
+import useGPTMealActions from '../../hooks/useGPTMealActions';
+import { MealItem as EngineMealItem } from '../../engines/mealPlanEngine';
 
 interface MealItem {
   id: string;
   name: string;
   calories: number;
+  protein?: number;
+  carbs?: number;
+  fat?: number;
   cookTime: number;
+  prepTime: number;
   difficulty: 'easy' | 'medium' | 'hard';
   category: 'breakfast' | 'lunch' | 'dinner' | 'snack';
   ingredients?: string[];
+  tags?: string[];
+  cuisine?: string;
   healthScore?: number;
   quality?: 'healthy' | 'moderate' | 'treat';
 }
@@ -41,6 +49,15 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
   currentWeek,
   selectedMealTypes = ['breakfast', 'lunch', 'snack', 'dinner'] // Default to all if not provided
 }) => {
+  const [selectedMeal, setSelectedMeal] = useState<{ meal: MealItem; date: Date; mealType: string } | null>(null);
+  const [showActionMenu, setShowActionMenu] = useState(false);
+  const { 
+    generateRecipe, 
+    substituteMeal, 
+    isGeneratingRecipe, 
+    isSubstitutingMeal, 
+    isGPTAvailable 
+  } = useGPTMealActions();
   // Meal types in correct order: breakfast, lunch, snack, dinner
   const mealTypes = [
     { 
@@ -97,36 +114,137 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
     }
   };
 
-  const getDifficultyColor = (difficulty: string) => {
-    switch (difficulty) {
-      case 'easy': return 'text-green-600';
-      case 'medium': return 'text-yellow-600';
-      case 'hard': return 'text-red-600';
-      default: return 'text-gray-600';
-    }
-  };
 
   const isToday = (date: Date) => {
     const today = new Date();
     return date.toDateString() === today.toDateString();
   };
 
-  const getMealQualityIndicator = (meal: MealItem) => {
+  // Handle meal card click with smart actions
+  const handleMealClick = (meal: MealItem, date: Date, mealType: string) => {
+    if (isGPTAvailable) {
+      setSelectedMeal({ meal, date, mealType });
+      setShowActionMenu(true);
+    } else {
+      // Fallback to original behavior if GPT not available
+      onMealClick(meal, date, mealType);
+    }
+  };
+
+  // Convert local MealItem to Engine MealItem
+  const convertToEngineMeal = (meal: MealItem): EngineMealItem => ({
+    id: meal.id,
+    name: meal.name,
+    category: meal.category as any,
+    calories: meal.calories,
+    protein: meal.protein || 20, // Default values if not available
+    carbs: meal.carbs || 30,
+    fat: meal.fat || 10,
+    fiber: 5,
+    prepTime: meal.prepTime,
+    cookTime: meal.cookTime,
+    difficulty: meal.difficulty as any,
+    ingredients: meal.ingredients || [],
+    tags: meal.tags || [],
+    cuisine: meal.cuisine || 'american',
+    healthScore: meal.healthScore,
+    quality: meal.quality as any
+  });
+
+  // Handle recipe generation
+  const handleGenerateRecipe = async () => {
+    if (!selectedMeal) return;
+    
+    setShowActionMenu(false);
+    
+    try {
+      const engineMeal = convertToEngineMeal(selectedMeal.meal);
+      const recipe = await generateRecipe(engineMeal, 1);
+      if (recipe) {
+        // Show success message or modal with recipe
+        console.log('Recipe generated:', recipe);
+        // TODO: Open recipe modal
+      }
+    } catch (error) {
+      console.error('Recipe generation failed:', error);
+    }
+    
+    setSelectedMeal(null);
+  };
+
+  // Handle meal substitution
+  const handleSubstituteMeal = async () => {
+    if (!selectedMeal) return;
+    
+    setShowActionMenu(false);
+    
+    try {
+      const engineMeal = convertToEngineMeal(selectedMeal.meal);
+      const substitutions = await substituteMeal(
+        engineMeal, 
+        'user requested change'
+      );
+      
+      if (substitutions.length > 0) {
+        console.log('Substitutions found:', substitutions);
+        // TODO: Show substitution options modal
+      }
+    } catch (error) {
+      console.error('Meal substitution failed:', error);
+    }
+    
+    setSelectedMeal(null);
+  };
+
+  // Handle view original meal details
+  const handleViewMeal = () => {
+    if (!selectedMeal) return;
+    
+    setShowActionMenu(false);
+    onMealClick(selectedMeal.meal, selectedMeal.date, selectedMeal.mealType);
+    setSelectedMeal(null);
+  };
+
+  const getMealQualityColor = (meal: MealItem) => {
     if (meal.quality === 'healthy') {
-      return { emoji: '🟢', color: 'bg-green-100 text-green-800', label: 'Healthy' };
+      return {
+        border: 'border-emerald-400',
+        background: 'bg-emerald-50',
+        shadow: 'shadow-emerald-100'
+      };
     } else if (meal.quality === 'moderate') {
-      return { emoji: '🟡', color: 'bg-yellow-100 text-yellow-800', label: 'Moderate' };
+      return {
+        border: 'border-sky-400',
+        background: 'bg-sky-50',
+        shadow: 'shadow-sky-100'
+      };
     } else if (meal.quality === 'treat') {
-      return { emoji: '🔴', color: 'bg-red-100 text-red-800', label: 'Treat' };
+      return {
+        border: 'border-amber-400',
+        background: 'bg-amber-50',
+        shadow: 'shadow-amber-100'
+      };
     }
     // Fallback based on health score or default
     const score = meal.healthScore || 50;
     if (score >= 80) {
-      return { emoji: '🟢', color: 'bg-green-100 text-green-800', label: 'Healthy' };
+      return {
+        border: 'border-emerald-400',
+        background: 'bg-emerald-50',
+        shadow: 'shadow-emerald-100'
+      };
     } else if (score >= 40) {
-      return { emoji: '🟡', color: 'bg-yellow-100 text-yellow-800', label: 'Moderate' };
+      return {
+        border: 'border-sky-400',
+        background: 'bg-sky-50',
+        shadow: 'shadow-sky-100'
+      };
     } else {
-      return { emoji: '🔴', color: 'bg-red-100 text-red-800', label: 'Treat' };
+      return {
+        border: 'border-amber-400',
+        background: 'bg-amber-50',
+        shadow: 'shadow-amber-100'
+      };
     }
   };
 
@@ -162,8 +280,8 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
       </div>
 
       {/* Compact Calendar Grid */}
-      <div className="p-3 bg-gray-50">
-        <div className="grid grid-cols-7 gap-2">
+      <div className="p-4 bg-gray-50">
+        <div className="grid grid-cols-7 gap-3">
           {/* Day Headers */}
           {weekDays.map((day, index) => {
             const dayData = weekData[index];
@@ -171,12 +289,12 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
             
             return (
               <div key={day} className="text-center">
-                <div className={`text-sm font-bold mb-1 p-1.5 rounded-lg ${
-                  isCurrentDay ? 'text-white bg-blue-600' : 'text-gray-700 bg-white shadow-sm'
+                <div className={`text-sm font-bold mb-2 p-2 rounded-xl ${
+                  isCurrentDay ? 'text-white bg-blue-600 shadow-md' : 'text-gray-700 bg-white shadow-sm'
                 }`}>
                   {day}
                 </div>
-                <div className={`text-xs mb-2 font-medium ${
+                <div className={`text-xs mb-3 font-medium ${
                   isCurrentDay ? 'text-blue-600' : 'text-gray-500'
                 }`}>
                   {dayData ? formatDate(dayData.date) : ''}
@@ -193,86 +311,44 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
               <React.Fragment key={mealType}>
                 {weekData.map((dayData, dayIndex) => {
                   const meal = dayData.meals[mealType as keyof typeof dayData.meals];
+                  const qualityColors = meal ? getMealQualityColor(meal) : null;
                   
                   return (
                     <div
                       key={`${mealType}-${dayIndex}`}
-                      className={`min-h-[75px] rounded-lg border-2 p-1.5 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md ${
+                      className={`min-h-[90px] rounded-xl border-2 transition-all duration-200 cursor-pointer ${
                         meal 
-                          ? `${mealTypeConfig.bgGradient} border-solid ${mealTypeConfig.color.replace('bg-', 'border-').replace('-50', '-200')} hover:scale-102` 
+                          ? `${qualityColors?.background} ${qualityColors?.border} border-solid shadow-sm hover:shadow-md hover:scale-[1.01]` 
                           : 'bg-white border-dashed border-gray-300 hover:border-gray-400 hover:bg-gray-50'
                       }`}
                       onClick={() => meal 
-                        ? onMealClick(meal, dayData.date, mealType)
+                        ? handleMealClick(meal, dayData.date, mealType)
                         : onAddMeal(dayData.date, mealType)
                       }
                     >
                       {meal ? (
-                        <div className="space-y-2 h-full flex flex-col group relative">
-                          {/* Improved hover overlay with better visibility */}
-                          <div className="absolute inset-0 bg-white/95 backdrop-blur-sm rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 z-10 flex items-center justify-center border border-gray-200 shadow-lg">
-                            <div className="flex space-x-3">
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  // Handle show recipe - pass to parent for navigation
-                                  onMealClick(meal, dayData.date, mealType);
-                                }}
-                                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg flex items-center space-x-2"
-                              >
-                                <span>📖</span>
-                                <span>Recipe</span>
-                              </button>
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  // Handle change meal - placeholder for now
-                                  console.log('Change meal:', meal.name);
-                                }}
-                                className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg flex items-center space-x-2"
-                              >
-                                <span>🔄</span>
-                                <span>Change</span>
-                              </button>
-                            </div>
+                        <div className="h-full flex flex-col items-center justify-center p-2">
+                          {/* Large centered emoji */}
+                          <div className="text-3xl mb-2">
+                            {getFoodEmoji(meal.name, meal.ingredients)}
                           </div>
                           
-                          <div className="flex items-center justify-between mb-0.5">
-                            <div className="flex items-center space-x-1">
-                              <span className="text-lg">{getFoodEmoji(meal.name, meal.ingredients)}</span>
-                              <span className="text-xs">{getMealQualityIndicator(meal).emoji}</span>
-                            </div>
-                          </div>
+                          {/* Meal name - clean and centered */}
+                          <h4 className="font-semibold text-gray-800 text-xs text-center line-clamp-2 mb-2">
+                            {meal.name}
+                          </h4>
                           
-                          <div className="flex-1">
-                            <h4 className="font-semibold text-gray-900 text-[10px] leading-tight line-clamp-2 mb-0.5">
-                              {meal.name}
-                            </h4>
-                            
-                            <div className="space-y-0.5">
-                              {/* Calories - prominent display */}
-                              <div className="text-center">
-                                <span className="text-xs font-bold text-gray-900">{meal.calories || 0}</span>
-                                <span className="text-[9px] text-gray-600 ml-0.5">cal</span>
-                              </div>
-                              
-                              <div className="flex items-center justify-between text-[9px]">
-                                <div className="flex items-center space-x-0.5 text-gray-600">
-                                  <Clock className="w-2.5 h-2.5" />
-                                  <span>{meal.cookTime || 0}m</span>
-                                </div>
-                                <span className={`font-medium text-[9px] ${getDifficultyColor(meal.difficulty || 'easy')}`}>
-                                  {meal.difficulty || 'easy'}
-                                </span>
-                              </div>
-                            </div>
+                          {/* Calories - prominent and centered */}
+                          <div className="text-center">
+                            <span className="text-sm font-bold text-gray-900">{meal.calories || 0}</span>
+                            <span className="text-xs text-gray-600 ml-1">cal</span>
                           </div>
                         </div>
                       ) : (
-                        <div className="flex flex-col items-center justify-center h-full text-gray-500 hover:text-gray-700 transition-colors">
-                          <Plus className="w-6 h-6 mb-1 p-1 rounded-full bg-gray-100" />
-                          <span className="text-[9px] text-center font-medium">
-                            Add {mealTypeConfig.label.toLowerCase()}
+                        <div className="h-full flex flex-col items-center justify-center text-gray-400 hover:text-gray-600 transition-colors">
+                          <Plus className="w-8 h-8 mb-2" />
+                          <span className="text-xs text-center font-medium">
+                            Add {mealTypeConfig.label}
                           </span>
                         </div>
                       )}
@@ -312,6 +388,70 @@ const WeeklyMealCalendar: React.FC<WeeklyMealCalendarProps> = ({
           
         </div>
       </div>
+
+      {/* Smart Action Menu Modal */}
+      {showActionMenu && selectedMeal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={() => setShowActionMenu(false)}>
+          <div className="bg-white rounded-xl p-6 max-w-sm w-full mx-4 shadow-2xl" onClick={e => e.stopPropagation()}>
+            <div className="text-center mb-6">
+              <div className="text-4xl mb-2">
+                {getFoodEmoji(selectedMeal.meal.name, selectedMeal.meal.ingredients)}
+              </div>
+              <h3 className="text-lg font-bold text-gray-900 mb-1">
+                {selectedMeal.meal.name}
+              </h3>
+              <p className="text-sm text-gray-600">
+                {selectedMeal.meal.calories} calories • {selectedMeal.mealType}
+              </p>
+              {isGPTAvailable && (
+                <div className="inline-flex items-center px-2 py-1 bg-green-100 text-green-700 text-xs rounded-full mt-2">
+                  <ChefHat className="w-3 h-3 mr-1" />
+                  AI-Powered Actions
+                </div>
+              )}
+            </div>
+            
+            <div className="space-y-3">
+              <button
+                onClick={handleViewMeal}
+                className="w-full flex items-center justify-center px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                <Calendar className="w-4 h-4 mr-2" />
+                View Details
+              </button>
+              
+              {isGPTAvailable && (
+                <>
+                  <button
+                    onClick={handleGenerateRecipe}
+                    disabled={isGeneratingRecipe}
+                    className="w-full flex items-center justify-center px-4 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <ChefHat className={`w-4 h-4 mr-2 ${isGeneratingRecipe ? 'animate-spin' : ''}`} />
+                    {isGeneratingRecipe ? 'Generating Recipe...' : 'Get Smart Recipe'}
+                  </button>
+                  
+                  <button
+                    onClick={handleSubstituteMeal}
+                    disabled={isSubstitutingMeal}
+                    className="w-full flex items-center justify-center px-4 py-3 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <RefreshCw className={`w-4 h-4 mr-2 ${isSubstitutingMeal ? 'animate-spin' : ''}`} />
+                    {isSubstitutingMeal ? 'Finding Alternatives...' : 'Find Substitutes'}
+                  </button>
+                </>
+              )}
+            </div>
+            
+            <button
+              onClick={() => setShowActionMenu(false)}
+              className="w-full mt-4 px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors text-sm"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

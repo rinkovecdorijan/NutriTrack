@@ -1,15 +1,18 @@
-# 🍽️ NutriTrack - Smart Nutrition Tracking
+# 🍽️ NutriTrack - AI-Powered Smart Meal Planning
 
-A modern React-based nutrition tracking application that helps users monitor their daily calorie intake and build healthy meals.
+A comprehensive React-based meal planning application with GPT-4 integration that creates personalized, realistic meal plans based on scientific nutrition principles.
 
 ## ✨ Features
 
 ### 🎯 Core Features
-- **User Authentication** - Secure login and registration system
-- **Dashboard Overview** - Daily calorie tracking and progress visualization
-- **Meal Builder** - Interactive ingredient selection with real-time calorie calculation
-- **Profile Management** - User settings and nutrition goals
-- **Responsive Design** - Works seamlessly on desktop and mobile devices
+- **AI-Powered Meal Planning** - GPT-4 integration for intelligent meal generation
+- **Ultra-Realistic Rules** - 95/5 healthy/treat ratio with special occasion treats only
+- **Smart Nutrition Engine** - BMR/TDEE calculations with scientific formulas
+- **Personalized Recommendations** - Based on comprehensive user onboarding
+- **User Authentication** - Secure Supabase-powered auth system
+- **Interactive Calendar** - Weekly meal planning with color-coded quality indicators
+- **Recipe Generation** - GPT-powered detailed cooking instructions
+- **Meal Substitutions** - AI-driven alternatives for dietary needs
 
 ### 🍎 Meal Builder
 - **Ingredient Categories** - Protein, Carbs, Vegetables, Fats
@@ -25,22 +28,29 @@ A modern React-based nutrition tracking application that helps users monitor the
 
 ## 🛠️ Tech Stack
 
-- **Frontend**: React 18 + TypeScript
-- **Build Tool**: Vite
-- **Styling**: Tailwind CSS
-- **Routing**: React Router DOM
-- **State Management**: Zustand (planned)
-- **Data Fetching**: React Query (planned)
-- **Backend**: Supabase (planned)
-- **Forms**: React Hook Form + Zod (planned)
-- **Icons**: Lucide React
+- **Frontend**: React 18 + TypeScript with Vite build tool
+- **Styling**: Tailwind CSS with custom design system
+- **Routing**: React Router DOM v6 with protected routes
+- **State Management**: Zustand for auth state, React Query for server state
+- **Backend**: Supabase (PostgreSQL + Auth + Real-time)
+- **AI Integration**: OpenAI GPT-4 API for smart meal planning
+- **Forms**: React Hook Form + Zod validation
 - **Notifications**: React Hot Toast
+- **Icons**: Lucide React
+
+### 🧠 AI & Nutrition Engines
+- **GPT Service** - Direct OpenAI API integration for meal generation
+- **Smart Meal Plan Engine** - Hybrid AI approach (60% GPT, 40% database)
+- **Nutrition Engine** - Scientific BMR/TDEE calculations (Mifflin-St Jeor)
+- **Ultra-Realistic Rules** - 95/5 health ratio with strict treat limitations
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 - Node.js (v16 or higher)
 - npm or yarn
+- OpenAI API key (optional - for GPT features)
+- Supabase account (for backend)
 
 ### Installation
 
@@ -55,13 +65,29 @@ A modern React-based nutrition tracking application that helps users monitor the
    npm install
    ```
 
-3. **Start the development server**
+3. **Environment setup**
+   ```bash
+   cp .env.example .env.local
+   # Edit .env.local with your keys
+   ```
+
+4. **Environment variables**
+   ```bash
+   # Required
+   VITE_SUPABASE_URL=your_supabase_url
+   VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+   
+   # Optional (enables GPT features)
+   VITE_OPENAI_API_KEY=your_openai_api_key
+   ```
+
+5. **Start the development server**
    ```bash
    npm run dev
    ```
 
-4. **Open your browser**
-   Navigate to `http://localhost:3000`
+6. **Open your browser**
+   Navigate to `http://localhost:3001` (or port shown in terminal)
 
 ## 📁 Project Structure
 
@@ -183,29 +209,33 @@ meal_ingredients (
 ## 🚧 Current Status
 
 ### ✅ Completed
-- [x] Project setup with Vite + React + TypeScript
-- [x] Tailwind CSS configuration and design system
-- [x] Basic routing structure
-- [x] All page components (Landing, Login, Register, Dashboard, Meal Builder, Profile)
-- [x] Protected route component
-- [x] Responsive design implementation
-- [x] Meal builder with ingredient selection and calorie calculation
-- [x] Profile management interface
+- [x] **Complete application architecture** - React 18 + TypeScript + Vite
+- [x] **Full Supabase integration** - Auth, database, real-time subscriptions
+- [x] **GPT-4 AI integration** - Smart meal planning and recipe generation
+- [x] **Advanced nutrition engines** - BMR/TDEE calculations with scientific formulas
+- [x] **Ultra-realistic meal planning** - 95/5 health ratio with strict treat rules
+- [x] **Smart UI components** - Interactive calendar with color-coded meals
+- [x] **User onboarding system** - Comprehensive preference collection
+- [x] **Recipe generation** - GPT-powered detailed cooking instructions
+- [x] **Meal substitution** - AI-driven alternatives for dietary needs
+- [x] **State management** - Zustand + React Query for optimal performance
+- [x] **Protected routing** - Secure authentication flow
+- [x] **Responsive design** - Mobile-first with desktop optimization
 
-### 🔄 In Progress
-- [ ] Supabase integration
-- [ ] User authentication
-- [ ] Database setup
-- [ ] State management with Zustand
-- [ ] API services
+### 🚀 Production Ready
+- [x] **TypeScript compilation** - Strict mode with zero errors
+- [x] **Build optimization** - Efficient bundling with code splitting
+- [x] **Environment configuration** - Development and production configs
+- [x] **Error handling** - Graceful fallbacks and user feedback
+- [x] **Performance optimization** - Lazy loading and caching strategies
 
-### 📋 Planned
-- [ ] Real-time data synchronization
-- [ ] Advanced analytics and charts
-- [ ] Meal planning features
-- [ ] Social features (sharing meals)
-- [ ] Mobile app (React Native)
-- [ ] PWA capabilities
+### 🔮 Future Enhancements
+- [ ] **Recipe image generation** - DALL-E integration for meal photos
+- [ ] **Voice commands** - AI-powered voice meal planning
+- [ ] **Fitness integration** - Connect with health tracking APIs
+- [ ] **Social features** - Share meal plans and recipes
+- [ ] **Mobile app** - React Native version
+- [ ] **Advanced analytics** - Nutrition trend analysis
 
 ## 🤝 Contributing
 

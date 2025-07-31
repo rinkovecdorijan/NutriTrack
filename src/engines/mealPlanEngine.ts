@@ -68,6 +68,7 @@ export interface MealSelectionCriteria {
   maxTreatMeals: number;
   dailyTreatCount: number;
   maxTreatsPerDay: number;
+  maxTreatsPerWeek: number;
 }
 
 export class MealPlanEngine {
@@ -93,11 +94,12 @@ export class MealPlanEngine {
     const recentMeals = new Map<string, number>();
     const mealFamilies = new Map<string, Set<string>>();
     
-    // Track health balance for 90/10 rule (much more realistic)
+    // Track health balance for 95/5 rule (ultra realistic)
     let treatMealsUsed = 0;
     let dailyTreatCount = 0;
-    const maxTreatMeals = Math.ceil((7 * profile.mealTimingPreferences.mealsPerDay) * 0.10); // 10% treats max
-    const maxTreatsPerDay = 1; // Maximum 1 treat per day for realism
+    const maxTreatMeals = Math.ceil((7 * profile.mealTimingPreferences.mealsPerDay) * 0.05); // 5% treats max (ultra strict)
+    const maxTreatsPerDay = 1; // Maximum 1 treat per day
+    const maxTreatsPerWeek = 2; // Maximum 2 treats per week total
 
     for (let day = 0; day < 7; day++) {
       const date = new Date(startDate);
@@ -112,7 +114,7 @@ export class MealPlanEngine {
         nutritionTargets,
         profile,
         availableMeals,
-        { usedMeals, recentMeals, mealFamilies, day, treatMealsUsed, maxTreatMeals, dailyTreatCount, maxTreatsPerDay }
+        { usedMeals, recentMeals, mealFamilies, day, treatMealsUsed, maxTreatMeals, dailyTreatCount, maxTreatsPerDay, maxTreatsPerWeek }
       );
       
       // Update treat meal counts
@@ -152,7 +154,7 @@ export class MealPlanEngine {
     nutritionTargets: NutritionTargets,
     profile: UserNutritionProfile,
     availableMeals: MealItem[],
-    varietyTracking: { usedMeals: Set<string>; recentMeals: Map<string, number>; mealFamilies: Map<string, Set<string>>; day: number; treatMealsUsed: number; maxTreatMeals: number; dailyTreatCount: number; maxTreatsPerDay: number }
+    varietyTracking: { usedMeals: Set<string>; recentMeals: Map<string, number>; mealFamilies: Map<string, Set<string>>; day: number; treatMealsUsed: number; maxTreatMeals: number; dailyTreatCount: number; maxTreatsPerDay: number; maxTreatsPerWeek: number }
   ): Promise<DailyMealPlan> {
     const meals: { [mealType: string]: AdjustedMeal } = {};
     let totalCalories = 0;
@@ -282,13 +284,33 @@ export class MealPlanEngine {
       const calorieDeviation = Math.abs(meal.calories - criteria.targetCalories) / criteria.targetCalories;
       if (calorieDeviation > 0.6) return false; // Slightly more flexible range
 
-      // Apply 90/10 rule with strict daily limits: restrict treat meals
+      // Apply 95/5 rule with ULTRA-STRICT limits: special occasion treats only
       if (meal.quality === 'treat') {
+        // ABSOLUTE RULE: NO treats for dinner EVER
+        if (meal.category === 'dinner') {
+          return false;
+        }
+        
+        // Special occasion rule: treats only on Friday/Saturday
+        const dayOfWeek = criteria.day % 7; // 0=Sunday, 1=Monday, etc.
+        const isFridayOrSaturday = dayOfWeek === 5 || dayOfWeek === 6;
+        
+        // Breakfast treats only on weekends
+        if (meal.category === 'breakfast' && !isFridayOrSaturday) {
+          return false;
+        }
+        
         // Hard limit: no more than 1 treat per day
         if (criteria.dailyTreatCount >= criteria.maxTreatsPerDay) {
           return false;
         }
-        // Hard limit: no more than 10% treats per week
+        
+        // Ultra-strict weekly limit: maximum 2 treats per week
+        if (criteria.treatMealsUsed >= criteria.maxTreatsPerWeek) {
+          return false;
+        }
+        
+        // Hard limit: no more than 5% treats per week
         if (criteria.treatMealsUsed >= criteria.maxTreatMeals) {
           return false;
         }
@@ -361,15 +383,24 @@ export class MealPlanEngine {
       } else if (meal.quality === 'moderate') {
         score += 50;
       } else if (meal.quality === 'treat') {
-        // Treat meals get VERY low health scores for realism
-        score += 5;
+        // Treat meals get EXTREMELY low health scores for ultra-realism
+        score += 1; // Almost zero base score
         
-        // Small allowance only if within daily and weekly limits
+        // Tiny allowance only for special occasions
+        const dayOfWeek = criteria.day % 7;
+        const isFridayOrSaturday = dayOfWeek === 5 || dayOfWeek === 6;
+        
         if (criteria.dailyTreatCount < criteria.maxTreatsPerDay && 
-            criteria.treatMealsUsed < criteria.maxTreatMeals) {
-          score += 10; // Very small bonus for allowed treats
+            criteria.treatMealsUsed < criteria.maxTreatsPerWeek &&
+            isFridayOrSaturday) {
+          score += 5; // Minimal bonus for weekend treats
         } else {
-          score -= 50; // Heavy penalty if limits exceeded
+          score -= 100; // Massive penalty for inappropriate treats
+        }
+        
+        // ABSOLUTE PENALTY for dinner treats
+        if (meal.category === 'dinner') {
+          score -= 200; // Make it impossible
         }
       }
       
@@ -413,13 +444,19 @@ export class MealPlanEngine {
       if (meal.tags.includes('portable') || meal.tags.includes('no-cook')) timingScore += 5;
     }
     
-    // Dinner timing rules
+    // Dinner timing rules - ULTRA-STRICT for realism
     if (mealType === 'dinner') {
-      // More substantial, protein-rich dinners
-      if (meal.calories >= 400 && meal.calories <= 600) timingScore += 10;
-      if (meal.tags.includes('high-protein')) timingScore += 15;
-      // Heavy penalty for fast food dinners
-      if (meal.quality === 'treat') timingScore -= 25;
+      // Healthy, home-cooked style dinners only
+      if (meal.calories >= 400 && meal.calories <= 650) timingScore += 15;
+      if (meal.tags.includes('high-protein')) timingScore += 20;
+      if (meal.tags.includes('healthy') || meal.tags.includes('lean-protein')) timingScore += 25;
+      
+      // MASSIVE penalty for any treats at dinner - make it impossible
+      if (meal.quality === 'treat') timingScore -= 100;
+      
+      // Bonus for home-cooked style meals
+      if (meal.tags.includes('mediterranean') || meal.tags.includes('omega-3') || 
+          meal.tags.includes('nutrient-dense')) timingScore += 15;
     }
     
     // Snack timing rules
@@ -511,33 +548,44 @@ export class MealPlanEngine {
   }
 
   /**
-   * Adjust meal portions to hit reasonable targets (much more conservative)
+   * Use original meal data with minimal adjustment (ultra-realistic)
    */
   private adjustMealForTargets(
     meal: MealItem,
     targetCalories: number,
     _targetMacros: { protein: number; carbs: number; fat: number }
   ): AdjustedMeal {
-    // Calculate scale factor but limit it to realistic ranges
+    // Calculate how far off we are from target
+    const calorieDeviation = Math.abs(meal.calories - targetCalories) / targetCalories;
+    
+    // If the meal is within 40% of target, use it as-is (realistic portions)
+    if (calorieDeviation <= 0.4) {
+      return {
+        ...meal,
+        scaleFactor: 1,
+        adjustedIngredients: meal.ingredients.map(ingredient => ({
+          name: ingredient,
+          amount: 100, // Standard 100g serving
+          unit: 'g'
+        }))
+      };
+    }
+    
+    // For meals that need adjustment, use very conservative scaling
     const rawScaleFactor = targetCalories / meal.calories;
+    const scaleFactor = Math.max(0.8, Math.min(1.3, rawScaleFactor)); // Much tighter range
     
-    // Limit scaling to 0.7x - 1.5x for realism (no more 800-calorie portions from 300-cal meals)
-    const scaleFactor = Math.max(0.7, Math.min(1.5, rawScaleFactor));
-    
-    // If the scaling would be too extreme, prefer to use the original meal as-is
-    const useOriginal = Math.abs(rawScaleFactor - 1) > 0.5;
-
-    // Apply conservative scaling to nutritional values
+    // Apply minimal scaling to keep meals realistic
     const adjustedMeal: AdjustedMeal = {
       ...meal,
-      calories: useOriginal ? meal.calories : Math.round(meal.calories * scaleFactor),
-      protein: useOriginal ? meal.protein : Math.round(meal.protein * scaleFactor),
-      carbs: useOriginal ? meal.carbs : Math.round(meal.carbs * scaleFactor),
-      fat: useOriginal ? meal.fat : Math.round(meal.fat * scaleFactor),
-      scaleFactor: useOriginal ? 1 : scaleFactor,
+      calories: Math.round(meal.calories * scaleFactor),
+      protein: Math.round(meal.protein * scaleFactor),
+      carbs: Math.round(meal.carbs * scaleFactor),
+      fat: Math.round(meal.fat * scaleFactor),
+      scaleFactor,
       adjustedIngredients: meal.ingredients.map(ingredient => ({
         name: ingredient,
-        amount: Math.round(100 * (useOriginal ? 1 : scaleFactor)), // Conservative ingredient scaling
+        amount: Math.round(100 * scaleFactor), // Realistic ingredient scaling
         unit: 'g'
       }))
     };
