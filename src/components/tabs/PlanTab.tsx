@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Sparkles, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import WeeklyMealCalendar from '../calendar/WeeklyMealCalendar';
+import ThreeDayPlanView from '../planning/ThreeDayPlanView';
 import useCostEffectiveMealPlanner from '../../hooks/useCostEffectiveMealPlanner';
 
 const PlanTab: React.FC = () => {
@@ -104,51 +104,27 @@ const PlanTab: React.FC = () => {
   }
 
 
-  // Show calendar view for users with existing plans
-  return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between pt-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-gray-900">Your Meal Plan</h1>
-          <p className="text-gray-500 text-sm mt-1">
-            {currentPlan ? `${currentPlan.avgDailyCalories} avg calories/day` : 'Personalized for your goals'}
-          </p>
-        </div>
-        
-        <button 
-          onClick={() => {
-            // Handle generate next week
-            console.log('Generate next week plan');
-          }}
-          className="btn btn-primary flex items-center space-x-2"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Generate Next Week</span>
-        </button>
-      </div>
+  // Get user's selected meal types from plan or default
+  const userMealTypes = currentPlan?.selectedMealTypes || ['breakfast', 'lunch', 'dinner'];
 
-      {/* Calendar */}
+  // Show the new 3-day plan view
+  return (
+    <div className="min-h-screen bg-gray-50">
       {currentPlan ? (
-        <WeeklyMealCalendar
-          weekData={getWeekData()}
-          onMealClick={handleMealClick}
-          onAddMeal={handleAddMeal}
-          onWeekChange={handleWeekChange}
-          currentWeek={currentWeek}
-          selectedMealTypes={currentPlan?.selectedMealTypes || ['breakfast', 'lunch', 'snack', 'dinner']}
-        />
+        <ThreeDayPlanView userMealTypes={userMealTypes} />
       ) : (
-        <div className="card p-8 text-center animate-fade-in">
-          <Sparkles className="w-16 h-16 text-gray-300 mx-auto mb-4 animate-float" />
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">No meal plan yet</h3>
-          <p className="text-gray-600 mb-6">Create your first meal plan to get started</p>
-          <button 
-            onClick={() => navigate('/onboarding')}
-            className="btn btn-primary"
-          >
-            Create Meal Plan
-          </button>
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="card p-8 text-center animate-fade-in max-w-md mx-auto">
+            <Sparkles className="w-16 h-16 text-orange-300 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">No meal plan yet</h3>
+            <p className="text-gray-600 mb-6">Create your first meal plan to get started</p>
+            <button 
+              onClick={() => navigate('/onboarding')}
+              className="btn btn-primary"
+            >
+              Create Meal Plan
+            </button>
+          </div>
         </div>
       )}
     </div>

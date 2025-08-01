@@ -239,10 +239,9 @@ export class SecurityHardening {
         "font-src 'self' https://fonts.gstatic.com",
         "img-src 'self' data: https:",
         "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
-        "frame-ancestors 'none'",
         "base-uri 'self'",
         "form-action 'self'"
-      ].join('; ')
+      ].join('; ') // Removed frame-ancestors as it's not supported in meta tags
       
       document.head.appendChild(cspMeta)
     }

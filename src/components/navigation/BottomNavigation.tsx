@@ -49,9 +49,7 @@ const BottomNavigation: React.FC<BottomNavigationProps> = ({
             >
               <Icon 
                 size={24} 
-                className={`mb-1 transition-transform duration-200 ${
-                  isActive ? 'scale-110' : 'scale-100'
-                }`}
+                className="mb-1"
               />
               <span className={`text-xs font-medium ${
                 isActive ? 'font-semibold' : 'font-normal'
@@ -62,8 +60,7 @@ const BottomNavigation: React.FC<BottomNavigationProps> = ({
               {/* Active indicator */}
               {isActive && (
                 <div 
-                  className="absolute -top-px left-1/2 transform -translate-x-1/2 w-8 h-1 rounded-full transition-all duration-300"
-                  style={{ backgroundColor: 'var(--color-primary-green)' }}
+                  className="absolute -top-px left-1/2 transform -translate-x-1/2 w-8 h-1 rounded-full bg-orange-500"
                 />
               )}
             </button>
