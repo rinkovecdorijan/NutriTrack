@@ -461,6 +461,7 @@ const analytics = AnalyticsService.getInstance();
 // Export convenience functions
 export const trackEvent = analytics.track.bind(analytics);
 export const trackPage = analytics.page.bind(analytics);
+export const trackApiCall = analytics.trackApiCall.bind(analytics);
 export const trackFeature = analytics.trackFeature.bind(analytics);
 export const trackSearch = analytics.trackSearch.bind(analytics);
 export const trackAI = analytics.trackAIInteraction.bind(analytics);
