@@ -79,8 +79,8 @@ const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl max-w-4xl max-h-[90vh] w-full overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 bg-black bg-opacity-50 backdrop-blur flex items-center justify-center p-4 animate-fade-in">
+      <div className="card max-w-4xl max-h-[90vh] w-full overflow-hidden flex flex-col animate-scale-in">
         {/* Header */}
         <div className="p-6 border-b border-gray-200">
           <div className="flex items-center justify-between">
@@ -93,7 +93,7 @@ const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
             </div>
             <button
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-600 transition-colors"
+              className="text-gray-400 hover:text-gray-600 transition-colors interactive-element"
             >
               <X className="w-6 h-6" />
             </button>
@@ -108,9 +108,9 @@ const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
                   {progress.purchased} of {progress.total} items
                 </span>
               </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
+              <div className="progress-bar progress-bar-success">
                 <div 
-                  className="bg-gradient-to-r from-green-400 to-green-600 h-2 rounded-full transition-all duration-300"
+                  className="progress-fill"
                   style={{ width: `${progress.percentage}%` }}
                 ></div>
               </div>
@@ -127,15 +127,23 @@ const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
         <div className="flex-1 overflow-y-auto">
           {isLoading ? (
             <div className="flex items-center justify-center p-12">
-              <div className="text-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-4"></div>
+              <div className="text-center animate-fade-in">
+                <div className="loading-dots mb-4 text-blue-500">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
                 <p className="text-gray-600">Loading shopping list...</p>
               </div>
             </div>
           ) : isGenerating ? (
             <div className="flex items-center justify-center p-12">
-              <div className="text-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-4"></div>
+              <div className="text-center animate-fade-in">
+                <div className="loading-dots mb-4 text-blue-500">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
                 <p className="text-gray-600">Generating your personalized shopping list...</p>
                 <p className="text-gray-500 text-sm mt-2">This may take a moment</p>
               </div>
@@ -146,7 +154,7 @@ const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
                 <p className="text-red-700">{error}</p>
                 <button
                   onClick={handleGenerateList}
-                  className="mt-3 bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-700 transition-colors"
+                  className="btn btn-primary mt-3 text-sm"
                 >
                   Try Again
                 </button>
@@ -155,8 +163,8 @@ const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
           ) : !currentList ? (
             /* No Shopping List Yet */
             <div className="flex items-center justify-center p-12">
-              <div className="text-center">
-                <Package className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+              <div className="text-center animate-fade-in">
+                <Package className="w-16 h-16 text-gray-300 mx-auto mb-4 animate-float" />
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">Generate Shopping List</h3>
                 <p className="text-gray-600 mb-6">
                   Create a smart shopping list based on your meal plan ingredients
@@ -164,7 +172,7 @@ const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
                 <button
                   onClick={handleGenerateList}
                   disabled={isGenerating}
-                  className="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-50"
+                  className="btn btn-primary"
                 >
                   Generate Shopping List
                 </button>
@@ -176,7 +184,7 @@ const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
               {/* Add Custom Item */}
               <div className="mb-6">
                 {showAddItem ? (
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 animate-slide-down">
                     <h4 className="font-medium text-gray-900 mb-3">Add Custom Item</h4>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                       <input
@@ -205,13 +213,13 @@ const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
                       <div className="flex space-x-2">
                         <button
                           onClick={handleAddCustomItem}
-                          className="flex-1 bg-green-600 text-white py-2 px-3 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
+                          className="btn btn-success flex-1 text-sm"
                         >
                           Add
                         </button>
                         <button
                           onClick={() => setShowAddItem(false)}
-                          className="flex-1 bg-gray-100 text-gray-700 py-2 px-3 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors"
+                          className="btn btn-secondary flex-1 text-sm"
                         >
                           Cancel
                         </button>
@@ -221,7 +229,7 @@ const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
                 ) : (
                   <button
                     onClick={() => setShowAddItem(true)}
-                    className="w-full border-2 border-dashed border-gray-300 rounded-lg p-4 text-gray-600 hover:border-blue-400 hover:text-blue-600 transition-colors"
+                    className="w-full border-2 border-dashed border-gray-300 rounded-lg p-4 text-gray-600 hover:border-blue-400 hover:text-blue-600 transition-colors interactive-element"
                   >
                     <Plus className="w-5 h-5 inline mr-2" />
                     Add Custom Item
@@ -250,16 +258,17 @@ const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
                         return (
                           <div
                             key={`${item.name}-${index}`}
-                            className={`flex items-center justify-between p-3 rounded-lg border transition-all ${
+                            className={`flex items-center justify-between p-3 rounded-lg border transition-all hover-lift animate-fade-in ${
                               item.is_purchased
                                 ? 'bg-green-50 border-green-200'
                                 : 'bg-white border-gray-200 hover:border-gray-300'
                             }`}
+                            style={{animationDelay: `${index * 0.05}s`}}
                           >
                             <div className="flex items-center space-x-3 flex-1">
                               <button
                                 onClick={() => toggleItemPurchased(globalIndex)}
-                                className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
+                                className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors interactive-element ${
                                   item.is_purchased
                                     ? 'bg-green-500 border-green-500 text-white'
                                     : 'border-gray-300 hover:border-green-400'
@@ -282,7 +291,7 @@ const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
                             </div>
                             <button
                               onClick={() => removeItem(globalIndex)}
-                              className="text-gray-400 hover:text-red-500 p-1 transition-colors"
+                              className="text-gray-400 hover:text-red-500 p-1 transition-colors interactive-element"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -302,14 +311,14 @@ const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
           <div className="flex space-x-3">
             <button
               onClick={onClose}
-              className="flex-1 bg-gray-100 text-gray-700 py-3 px-4 rounded-lg font-medium hover:bg-gray-200 transition-colors"
+              className="btn btn-secondary flex-1"
             >
               Close
             </button>
             {currentList && progress.percentage === 100 && (
               <button
                 onClick={onClose}
-                className="flex-1 bg-green-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-green-700 transition-colors"
+                className="btn btn-success flex-1"
               >
                 ✓ Shopping Complete
               </button>

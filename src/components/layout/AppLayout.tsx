@@ -64,24 +64,29 @@ const AppLayout: React.FC = () => {
   ];
 
   const renderTabContent = () => {
+    const tabs = [
+      { id: 'plan', component: <PlanTab /> },
+      { id: 'dashboard', component: <DashboardTab /> },
+      { id: 'meals', component: <MealsTab /> },
+      { id: 'profile', component: <ProfileTab /> },
+      { id: 'settings', component: <SettingsTab /> }
+    ];
+
     return (
-      <>
-        <div className={activeTab === 'plan' ? 'block' : 'hidden'}>
-          <PlanTab />
-        </div>
-        <div className={activeTab === 'dashboard' ? 'block' : 'hidden'}>
-          <DashboardTab />
-        </div>
-        <div className={activeTab === 'meals' ? 'block' : 'hidden'}>
-          <MealsTab />
-        </div>
-        <div className={activeTab === 'profile' ? 'block' : 'hidden'}>
-          <ProfileTab />
-        </div>
-        <div className={activeTab === 'settings' ? 'block' : 'hidden'}>
-          <SettingsTab />
-        </div>
-      </>
+      <div className="relative">
+        {tabs.map(({ id, component }) => (
+          <div
+            key={id}
+            className={`${
+              activeTab === id 
+                ? 'block animate-fade-in' 
+                : 'hidden'
+            }`}
+          >
+            {component}
+          </div>
+        ))}
+      </div>
     );
   };
 
@@ -94,16 +99,12 @@ const AppLayout: React.FC = () => {
           <Logo size="sm" />
           
           {/* Main Navigation */}
-          <nav className="flex items-center space-x-8">
+          <nav className="flex items-center space-x-2">
             {navigationItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`flex items-center space-x-2 px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
-                  activeTab === item.id
-                    ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg'
-                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
-                }`}
+                className={`nav-item ${activeTab === item.id ? 'active' : ''} interactive-element`}
               >
                 {item.icon}
                 <span>{item.label}</span>
@@ -113,15 +114,15 @@ const AppLayout: React.FC = () => {
 
           {/* Profile Section */}
           <div className="flex items-center space-x-4">
-            <button className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors">
+            <button className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors interactive-element">
               <Bell className="w-5 h-5 text-gray-600" />
-              <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
+              <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full animate-pulse-glow"></span>
             </button>
             
             <div className="relative">
               <button
                 onClick={() => setShowProfileDropdown(!showProfileDropdown)}
-                className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100 transition-colors interactive-element"
               >
                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
                   <span className="text-white font-semibold">
@@ -141,7 +142,7 @@ const AppLayout: React.FC = () => {
 
               {/* Profile Dropdown */}
               {showProfileDropdown && (
-                <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50">
+                <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50 animate-slide-down glass">
                   <button
                     onClick={() => {
                       setActiveTab('profile');
@@ -187,7 +188,7 @@ const AppLayout: React.FC = () => {
       {/* Overlay to close dropdown */}
       {showProfileDropdown && (
         <div
-          className="fixed inset-0 z-40"
+          className="fixed inset-0 z-40 backdrop-blur"
           onClick={() => setShowProfileDropdown(false)}
         />
       )}

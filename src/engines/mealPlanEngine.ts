@@ -529,13 +529,17 @@ export class MealPlanEngine {
   /**
    * Calculate practical considerations score
    */
-  private calculatePracticalScore(meal: MealItem, _preferences: UserNutritionProfile): number {
+  private calculatePracticalScore(meal: MealItem, preferences: UserNutritionProfile): number {
     let score = 0;
 
     // Cooking time preferences (assume users prefer shorter times on weekdays)
     const totalTime = meal.prepTime + meal.cookTime;
     if (totalTime <= 30) score += 5;
     else if (totalTime > 60) score -= 5;
+
+    // Consider user activity level for meal complexity
+    if (preferences.activityLevel === 'sedentary' && meal.difficulty === 'easy') score += 3;
+    else if (preferences.activityLevel === 'very_active' && meal.difficulty === 'hard') score += 2;
 
     // Difficulty preferences (most users prefer easier meals)
     switch (meal.difficulty) {
@@ -553,7 +557,7 @@ export class MealPlanEngine {
   private adjustMealForTargets(
     meal: MealItem,
     targetCalories: number,
-    _targetMacros: { protein: number; carbs: number; fat: number }
+    /* targetMacros: { protein: number; carbs: number; fat: number } */
   ): AdjustedMeal {
     // Calculate how far off we are from target
     const calorieDeviation = Math.abs(meal.calories - targetCalories) / targetCalories;
@@ -665,7 +669,7 @@ export class MealPlanEngine {
     return validation.score;
   }
 
-  private calculatePlanScore(dailyPlans: DailyMealPlan[], _targets: NutritionTargets): number {
+  private calculatePlanScore(dailyPlans: DailyMealPlan[], /* targets: NutritionTargets */): number {
     const avgScore = dailyPlans.reduce((sum, day) => sum + day.nutritionScore, 0) / dailyPlans.length;
     return Math.round(avgScore);
   }

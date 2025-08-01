@@ -65,12 +65,16 @@ const PlanTab: React.FC = () => {
   if (isGeneratingPlan) {
     return (
       <div className="flex items-center justify-center min-h-96">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-6"></div>
+        <div className="text-center animate-fade-in">
+          <div className="loading-dots mb-6 text-blue-500">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
           <h2 className="text-xl font-semibold text-gray-900 mb-2">Creating Your Meal Plan</h2>
           <p className="text-gray-600">This will take just a moment...</p>
-          <div className="mt-4 bg-blue-50 rounded-lg p-4 max-w-md">
-            <p className="text-blue-700 text-sm">
+          <div className="card mt-4 p-4 max-w-md mx-auto animate-bounce-in">
+            <p className="text-blue-700 text-sm leading-relaxed">
               ✨ Analyzing your preferences<br />
               🍽️ Selecting balanced meals<br />
               📅 Creating your weekly schedule
@@ -117,7 +121,7 @@ const PlanTab: React.FC = () => {
             // Handle generate next week
             console.log('Generate next week plan');
           }}
-          className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors"
+          className="btn btn-primary flex items-center space-x-2"
         >
           <Plus className="w-4 h-4" />
           <span>Generate Next Week</span>
@@ -135,13 +139,13 @@ const PlanTab: React.FC = () => {
           selectedMealTypes={currentPlan?.selectedMealTypes || ['breakfast', 'lunch', 'snack', 'dinner']}
         />
       ) : (
-        <div className="text-center py-12">
-          <Sparkles className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+        <div className="card p-8 text-center animate-fade-in">
+          <Sparkles className="w-16 h-16 text-gray-300 mx-auto mb-4 animate-float" />
           <h3 className="text-lg font-semibold text-gray-900 mb-2">No meal plan yet</h3>
           <p className="text-gray-600 mb-6">Create your first meal plan to get started</p>
           <button 
             onClick={() => navigate('/onboarding')}
-            className="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors"
+            className="btn btn-primary"
           >
             Create Meal Plan
           </button>

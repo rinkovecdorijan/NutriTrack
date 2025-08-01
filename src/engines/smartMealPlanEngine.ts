@@ -544,7 +544,7 @@ export class SmartMealPlanEngine {
   private adjustMealForTargets(
     meal: MealItem,
     targetCalories: number,
-    _targetMacros: { protein: number; carbs: number; fat: number }
+    /* targetMacros: { protein: number; carbs: number; fat: number } */
   ): AdjustedMeal {
     const calorieDeviation = Math.abs(meal.calories - targetCalories) / targetCalories;
     
@@ -625,7 +625,7 @@ export class SmartMealPlanEngine {
     return validation.score;
   }
 
-  private calculateSmartPlanScore(dailyPlans: DailyMealPlan[], _targets: NutritionTargets): number {
+  private calculateSmartPlanScore(dailyPlans: DailyMealPlan[], /* targets: NutritionTargets */): number {
     const avgScore = dailyPlans.reduce((sum, day) => sum + day.nutritionScore, 0) / dailyPlans.length;
     
     // Bonus for variety and health consistency

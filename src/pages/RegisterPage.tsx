@@ -106,69 +106,109 @@ const RegisterPage = () => {
           <p className="text-gray-600 text-lg">Create your free account and get personalized nutrition in minutes</p>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+        <div className="card p-8 animate-slide-up">
           <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Full name
-              </label>
+            <div className="relative">
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200"
+                className={`input peer placeholder-transparent ${name ? 'pt-6' : ''}`}
                 placeholder="Enter your full name"
+                id="name"
                 required
               />
+              <label 
+                htmlFor="name"
+                className={`absolute left-4 text-gray-500 pointer-events-none transition-all duration-200 ${
+                  name || document.activeElement?.id === 'name'
+                    ? 'top-2 text-xs text-blue-600 font-medium' 
+                    : 'top-1/2 -translate-y-1/2 text-base'
+                }`}
+              >
+                Full name
+              </label>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Email address
-              </label>
+            <div className="relative">
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200"
+                className={`input peer placeholder-transparent ${email ? 'pt-6' : ''}`}
                 placeholder="your@email.com"
+                id="email-register"
                 required
               />
+              <label 
+                htmlFor="email-register"
+                className={`absolute left-4 text-gray-500 pointer-events-none transition-all duration-200 ${
+                  email || document.activeElement?.id === 'email-register'
+                    ? 'top-2 text-xs text-blue-600 font-medium' 
+                    : 'top-1/2 -translate-y-1/2 text-base'
+                }`}
+              >
+                Email address
+              </label>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={`input peer placeholder-transparent pr-12 ${password ? 'pt-6' : ''}`}
+                placeholder="Create a secure password"
+                id="password-register"
+                required
+                minLength={6}
+              />
+              <label 
+                htmlFor="password-register"
+                className={`absolute left-4 text-gray-500 pointer-events-none transition-all duration-200 ${
+                  password || document.activeElement?.id === 'password-register'
+                    ? 'top-2 text-xs text-blue-600 font-medium' 
+                    : 'top-1/2 -translate-y-1/2 text-base'
+                }`}
+              >
                 Create password
               </label>
-              <div className="relative">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200"
-                  placeholder="Create a secure password"
-                  required
-                  minLength={6}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-green-600 transition-colors"
-                >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-green-600 transition-colors interactive-element"
+              >
+                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
               
               {/* Password Strength Indicator */}
               {password && (
-                <div className="mt-2">
+                <div className="mt-3 animate-fade-in">
                   <div className="flex items-center space-x-2">
                     <div className="flex space-x-1 flex-1">
-                      <div className={`h-1 flex-1 rounded-full ${passwordStrength === 'weak' ? 'bg-red-300' : 'bg-gray-200'}`}></div>
-                      <div className={`h-1 flex-1 rounded-full ${passwordStrength === 'medium' || passwordStrength === 'strong' ? 'bg-orange-300' : 'bg-gray-200'}`}></div>
-                      <div className={`h-1 flex-1 rounded-full ${passwordStrength === 'strong' ? 'bg-green-500' : 'bg-gray-200'}`}></div>
+                      <div className={`progress-bar h-1 flex-1 ${
+                        passwordStrength === 'weak' ? 'progress-bar-warning' : ''
+                      }`}>
+                        <div className={`progress-fill h-full ${
+                          passwordStrength === 'weak' ? 'w-full' : 'w-0'
+                        }`}></div>
+                      </div>
+                      <div className={`progress-bar h-1 flex-1 ${
+                        passwordStrength === 'medium' || passwordStrength === 'strong' ? 'progress-bar-warning' : ''
+                      }`}>
+                        <div className={`progress-fill h-full ${
+                          passwordStrength === 'medium' || passwordStrength === 'strong' ? 'w-full' : 'w-0'
+                        }`}></div>
+                      </div>
+                      <div className={`progress-bar h-1 flex-1 ${
+                        passwordStrength === 'strong' ? 'progress-bar-success' : ''
+                      }`}>
+                        <div className={`progress-fill h-full ${
+                          passwordStrength === 'strong' ? 'w-full' : 'w-0'
+                        }`}></div>
+                      </div>
                     </div>
-                    <span className={`text-xs font-medium ${
+                    <span className={`text-xs font-medium animate-fade-in ${
                       passwordStrength === 'strong' ? 'text-green-600' : 
                       passwordStrength === 'medium' ? 'text-orange-600' : 'text-red-600'
                     }`}>
@@ -180,51 +220,63 @@ const RegisterPage = () => {
               )}
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+            <div className="relative">
+              <input
+                type={showConfirmPassword ? 'text' : 'password'}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className={`input peer placeholder-transparent pr-16 ${
+                  confirmPassword ? 'pt-6' : ''
+                } ${
+                  confirmPassword && passwordsMatch ? 'border-green-300 focus:border-green-500' : 
+                  confirmPassword && !passwordsMatch ? 'border-red-300 focus:border-red-500' : ''
+                }`}
+                placeholder="Confirm your password"
+                id="confirm-password"
+                required
+              />
+              <label 
+                htmlFor="confirm-password"
+                className={`absolute left-4 text-gray-500 pointer-events-none transition-all duration-200 ${
+                  confirmPassword || document.activeElement?.id === 'confirm-password'
+                    ? 'top-2 text-xs text-blue-600 font-medium' 
+                    : 'top-1/2 -translate-y-1/2 text-base'
+                }`}
+              >
                 Confirm password
               </label>
-              <div className="relative">
-                <input
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className={`w-full px-4 py-3 pr-12 border rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200 ${
-                    confirmPassword && passwordsMatch ? 'border-green-300' : 
-                    confirmPassword && !passwordsMatch ? 'border-red-300' : 'border-gray-300'
-                  }`}
-                  placeholder="Confirm your password"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-green-600 transition-colors"
-                >
-                  {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                </button>
-                
-                {/* Password Match Indicator */}
-                {confirmPassword && (
-                  <div className="absolute right-12 top-1/2 transform -translate-y-1/2">
-                    {passwordsMatch ? (
-                      <Check size={16} className="text-green-500" />
-                    ) : (
-                      <div className="w-4 h-4 rounded-full border-2 border-red-300"></div>
-                    )}
-                  </div>
-                )}
-              </div>
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-green-600 transition-colors interactive-element"
+              >
+                {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
+              
+              {/* Password Match Indicator */}
+              {confirmPassword && (
+                <div className="absolute right-12 top-1/2 transform -translate-y-1/2 animate-scale-in">
+                  {passwordsMatch ? (
+                    <Check size={16} className="text-green-500" />
+                  ) : (
+                    <div className="w-4 h-4 rounded-full border-2 border-red-300 animate-wiggle"></div>
+                  )}
+                </div>
+              )}
             </div>
 
             <button 
               type="submit" 
-              className="w-full bg-gradient-to-r from-green-500 to-blue-500 text-white py-3 px-4 rounded-xl font-semibold hover:from-green-600 hover:to-blue-600 transition-all duration-200 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn btn-primary w-full"
               disabled={loading}
             >
               {loading ? (
                 <div className="flex items-center justify-center">
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                  <div className="loading-dots mr-2">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                  </div>
                   Creating your account...
                 </div>
               ) : (
@@ -246,7 +298,7 @@ const RegisterPage = () => {
             <button
               onClick={handleGoogleSignIn}
               disabled={loading}
-              className="w-full mt-4 bg-white border-2 border-gray-200 text-gray-700 py-3 px-4 rounded-xl font-medium hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn btn-secondary w-full mt-4 flex items-center justify-center"
             >
               <svg className="w-5 h-5 mr-3" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>

@@ -82,53 +82,71 @@ const LoginPage = () => {
           <p className="text-gray-600 text-lg">Sign in to access your personalized nutrition plan</p>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+        <div className="card p-8 animate-slide-up">
           <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Email address
-              </label>
+            <div className="relative">
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200"
+                className={`input peer placeholder-transparent ${email ? 'pt-6' : ''}`}
                 placeholder="your@email.com"
+                id="email"
                 required
               />
+              <label 
+                htmlFor="email"
+                className={`absolute left-4 text-gray-500 pointer-events-none transition-all duration-200 ${
+                  email || document.activeElement?.id === 'email'
+                    ? 'top-2 text-xs text-blue-600 font-medium' 
+                    : 'top-1/2 -translate-y-1/2 text-base'
+                }`}
+              >
+                Email address
+              </label>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={`input peer placeholder-transparent pr-12 ${password ? 'pt-6' : ''}`}
+                placeholder="Enter your password"
+                id="password"
+                required
+              />
+              <label 
+                htmlFor="password"
+                className={`absolute left-4 text-gray-500 pointer-events-none transition-all duration-200 ${
+                  password || document.activeElement?.id === 'password'
+                    ? 'top-2 text-xs text-blue-600 font-medium' 
+                    : 'top-1/2 -translate-y-1/2 text-base'
+                }`}
+              >
                 Password
               </label>
-              <div className="relative">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200"
-                  placeholder="Enter your password"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-green-600 transition-colors"
-                >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-green-600 transition-colors interactive-element"
+              >
+                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
             </div>
 
             <button 
               type="submit" 
-              className="w-full bg-gradient-to-r from-green-500 to-blue-500 text-white py-3 px-4 rounded-xl font-semibold hover:from-green-600 hover:to-blue-600 transition-all duration-200 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn btn-primary w-full"
               disabled={loading}
             >
               {loading ? (
                 <div className="flex items-center justify-center">
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                  <div className="loading-dots mr-2">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                  </div>
                   Signing in...
                 </div>
               ) : (
@@ -150,7 +168,7 @@ const LoginPage = () => {
             <button
               onClick={handleGoogleSignIn}
               disabled={loading}
-              className="w-full mt-4 bg-white border-2 border-gray-200 text-gray-700 py-3 px-4 rounded-xl font-medium hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn btn-secondary w-full mt-4 flex items-center justify-center"
             >
               <svg className="w-5 h-5 mr-3" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>

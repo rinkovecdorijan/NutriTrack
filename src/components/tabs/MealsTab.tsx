@@ -55,8 +55,12 @@ const MealsTab: React.FC = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-96">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-4"></div>
+        <div className="text-center animate-fade-in">
+          <div className="loading-dots mb-4">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
           <p className="text-gray-600">Loading your meals...</p>
         </div>
       </div>
@@ -94,7 +98,7 @@ const MealsTab: React.FC = () => {
           <TrendingUp className="w-16 h-16 text-gray-300 mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-gray-900 mb-2">No Meals Planned Today</h3>
           <p className="text-gray-600 mb-4">Create a meal plan to start cooking!</p>
-          <button className="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors">
+          <button className="btn btn-primary">
             Create Meal Plan
           </button>
         </div>
@@ -102,7 +106,7 @@ const MealsTab: React.FC = () => {
         <>
           {/* Current Meal */}
           {currentMeal && (
-            <div className="card p-6">
+            <div className="card p-6 animate-slide-up">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-semibold text-gray-900">Current Meal</h2>
                 <span className={`px-3 py-1 rounded-full text-sm font-medium ${getDifficultyColor(currentMeal.difficulty)}`}>
@@ -138,25 +142,25 @@ const MealsTab: React.FC = () => {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 <button 
                   onClick={() => handleViewRecipe(currentMeal)}
-                  className="bg-blue-600 text-white py-3 px-4 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
+                  className="btn btn-primary text-sm"
                 >
                   <Book className="w-4 h-4 inline mr-2" />
                   View Recipe
                 </button>
                 <button 
                   onClick={() => handleMarkComplete(currentMeal.id)}
-                  className="bg-green-500 text-white py-3 px-4 rounded-lg text-sm font-medium hover:bg-green-600 transition-colors"
+                  className="btn btn-success text-sm"
                 >
                   <CheckCircle className="w-4 h-4 inline mr-2" />
                   Mark Complete
                 </button>
-                <button className="bg-gray-100 text-gray-700 py-3 px-4 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors">
+                <button className="btn btn-secondary text-sm">
                   <RefreshCw className="w-4 h-4 inline mr-2" />
                   Swap Meal
                 </button>
                 <button 
                   onClick={() => handleSkipMeal(currentMeal.id)}
-                  className="bg-gray-100 text-gray-700 py-3 px-4 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors"
+                  className="btn btn-ghost text-sm"
                 >
                   <SkipForward className="w-4 h-4 inline mr-2" />
                   Skip
@@ -167,7 +171,7 @@ const MealsTab: React.FC = () => {
 
           {/* Up Next */}
           {nextMeal && (
-            <div className="card p-6">
+            <div className="card p-6 animate-slide-up animate-stagger-1">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold text-gray-900">Up Next</h3>
                 <Clock className="w-5 h-5 text-gray-400" />
@@ -201,7 +205,7 @@ const MealsTab: React.FC = () => {
           )}
 
           {/* Progress Summary */}
-          <div className="card p-6">
+          <div className="card p-6 animate-slide-up animate-stagger-2">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-gray-900">Today's Progress</h3>
               <div className="text-right">
@@ -211,9 +215,9 @@ const MealsTab: React.FC = () => {
             </div>
 
             {/* Progress Bar */}
-            <div className="w-full bg-gray-200 rounded-full h-2 mb-4">
+            <div className="progress-bar progress-bar-success mb-4">
               <div 
-                className="bg-gradient-to-r from-green-400 to-green-600 h-2 rounded-full transition-all duration-700"
+                className="progress-fill"
                 style={{ width: `${todayProgress.percentage}%` }}
               ></div>
             </div>

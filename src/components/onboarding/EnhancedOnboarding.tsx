@@ -91,7 +91,7 @@ const EnhancedOnboarding: React.FC<EnhancedOnboardingProps> = ({ onComplete }) =
   // Calculate nutrition targets when body stats or goals change
   useEffect(() => {
     calculateNutritionTargets();
-  }, [profileData.weight, profileData.height, profileData.age, profileData.gender, profileData.activityLevel, profileData.primaryGoal]);
+  }, [profileData.weight, profileData.height, profileData.age, profileData.gender, profileData.activityLevel, profileData.primaryGoal, calculateNutritionTargets]);
 
   const updateProfileData = (updates: Partial<EnhancedProfileData>) => {
     setProfileData(prev => ({ ...prev, ...updates }));

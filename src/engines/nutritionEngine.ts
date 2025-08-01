@@ -96,15 +96,17 @@ export class NutritionEngine {
     const caloriesPerPound = 3500; // Approximately 3500 calories = 1 pound
     
     switch (goal) {
-      case 'lose-weight':
+      case 'lose-weight': {
         const weeklyDeficit = (weeklyChangeGoal || 1) * caloriesPerPound;
         const dailyDeficit = weeklyDeficit / 7;
         return Math.max(1200, Math.round(tdee - dailyDeficit)); // Don't go below 1200 calories
+      }
         
-      case 'gain-weight':
+      case 'gain-weight': {
         const weeklySurplus = (weeklyChangeGoal || 1) * caloriesPerPound;
         const dailySurplus = weeklySurplus / 7;
         return Math.round(tdee + dailySurplus);
+      }
         
       case 'build-muscle':
         return Math.round(tdee + 200); // Slight surplus for muscle building
@@ -118,7 +120,7 @@ export class NutritionEngine {
   /**
    * Calculate optimal macro distribution based on goals
    */
-  calculateMacroTargets(targetCalories: number, goal: string, _weight: number): NutritionTargets['macroTargets'] {
+  calculateMacroTargets(targetCalories: number, goal: string, /* weight: number */): NutritionTargets['macroTargets'] {
     const goalMacros = {
       'lose-weight': { protein: 0.35, carbs: 0.30, fat: 0.35 },
       'build-muscle': { protein: 0.30, carbs: 0.45, fat: 0.25 },
@@ -146,7 +148,7 @@ export class NutritionEngine {
   /**
    * Distribute daily calories across meals
    */
-  distributeDailyCalories(totalCalories: number, mealsPerDay: number, _preferences?: any): MealCalorieDistribution {
+  distributeDailyCalories(totalCalories: number, mealsPerDay: number, /* preferences?: any */): MealCalorieDistribution {
     const standardDistributions = {
       2: { breakfast: 0.4, dinner: 0.6 },
       3: { breakfast: 0.25, lunch: 0.35, dinner: 0.4 },

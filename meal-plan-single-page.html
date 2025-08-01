@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4-tjedni plan prehrane - jedna stranica</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact;
+            color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: white;
+            padding: 3px;
+            line-height: 1.1;
+            font-size: 7px;
+        }
+        
+        .calendar-container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 5px;
+            flex-wrap: wrap;
+            background: #f8f9fa;
+            padding: 3px;
+            border-radius: 4px;
+            font-size: 8px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            font-weight: 600;
+            color: #2d3436;
+        }
+        
+        .legend-color {
+            width: 12px;
+            height: 8px;
+            border-radius: 2px;
+            border-left: 2px solid;
+        }
+        
+        .weeks-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 3px;
+            flex: 1;
+            height: calc(100vh - 80px);
+        }
+        
+        .week {
+            background: white;
+            border: 1px solid #34495e;
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .week-header {
+            background: #34495e;
+            color: white;
+            padding: 3px;
+            font-size: 10px;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+        
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: #bdc3c7;
+            flex: 1;
+        }
+        
+        .day {
+            background: white;
+            padding: 2px;
+            font-size: 6px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .day-header {
+            font-weight: 700;
+            color: white;
+            margin-bottom: 2px;
+            text-align: center;
+            padding: 2px;
+            background: #3498db;
+            border-radius: 2px;
+            font-size: 6px;
+            letter-spacing: 0.2px;
+            text-transform: uppercase;
+        }
+        
+        .meal {
+            margin-bottom: 1px;
+            padding: 2px;
+            border-radius: 2px;
+            font-size: 5px;
+            line-height: 1.2;
+            border-left: 1px solid;
+            flex: 1;
+        }
+        
+        .breakfast {
+            background: #fff3e0;
+            border-left-color: #ff8f00;
+        }
+        
+        .lunch {
+            background: #e3f2fd;
+            border-left-color: #1976d2;
+        }
+        
+        .dinner {
+            background: #e8f5e8;
+            border-left-color: #388e3c;
+        }
+        
+        .treat {
+            background: #fce4ec;
+            border-left-color: #c2185b;
+        }
+        
+        .meal-label {
+            font-weight: 700;
+            margin-bottom: 1px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.1px;
+        }
+        
+        .calories {
+            font-weight: 700;
+            color: #1a1a1a;
+            background: rgba(255,255,255,0.9);
+            padding: 1px 2px;
+            border-radius: 4px;
+            font-size: 4px;
+            border: 1px solid #ccc;
+        }
+        
+        .meal-content {
+            color: #333;
+            font-weight: 500;
+            font-size: 4px;
+            line-height: 1.1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .daily-total {
+            margin-top: 1px;
+            padding: 2px;
+            background: #2980b9;
+            color: white;
+            border-radius: 2px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.1px;
+        }
+        
+        @media print {
+            body {
+                margin: 0;
+                padding: 2px;
+            }
+            .calendar-container {
+                height: 100vh;
+            }
+        }
+        
+        @page {
+            size: A3 landscape;
+            margin: 5mm;
+        }
+    </style>
+</head>
+<body>
+    <div class="calendar-container">
+        <h1>4-tjedni plan prehrane za mršavljenje</h1>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #fff3e0; border-left-color: #ff8f00;"></div>
+                <span>Doručak</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #e3f2fd; border-left-color: #1976d2;"></div>
+                <span>Ručak</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #e8f5e8; border-left-color: #388e3c;"></div>
+                <span>Večera</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #fce4ec; border-left-color: #c2185b;"></div>
+                <span>Poslastica</span>
+            </div>
+        </div>
+
+        <div class="weeks-container">
+            <!-- TJEDAN 1 -->
+            <div class="week">
+                <div class="week-header">1. TJEDAN</div>
+                <div class="days-grid">
+                    <div class="day">
+                        <div class="day-header">PON</div>
+                        <div class="meal breakfast">
+                            <div class="meal-label">D <span class="calories">530</span></div>
+                            <div class="meal-content">210g jaja + 60g kruh + 120g banana</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">680</span></div>
+                            <div class="meal-content">200g piletina + 200g sl.krumpir + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">640</span></div>
+                            <div class="meal-content">180g govedina + 250g pire + povrće</div>
+                        </div>
+                        <div class="daily-total">1,850</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">UTO</div>
+                        <div class="meal breakfast">
+                            <div class="meal-label">D <span class="calories">540</span></div>
+                            <div class="meal-content">140g jaja + 100g mlj.govedina + kruh + zobene</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">620</span></div>
+                            <div class="meal-content">200g piletina + 200g krumpir + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">660</span></div>
+                            <div class="meal-content">180g svinjetina + 240g riža + povrće</div>
+                        </div>
+                        <div class="daily-total">1,820</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">SRI</div>
+                        <div class="meal breakfast">
+                            <div class="meal-label">D <span class="calories">530</span></div>
+                            <div class="meal-content">210g jaja + 60g kruh + 120g banana</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">630</span></div>
+                            <div class="meal-content">150g svinjetina + 240g riža + salata</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">610</span></div>
+                            <div class="meal-content">150g mlj.govedina + 240g riža + povrće</div>
+                        </div>
+                        <div class="daily-total">1,770</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">ČET</div>
+                        <div class="meal breakfast">
+                            <div class="meal-label">D <span class="calories">540</span></div>
+                            <div class="meal-content">140g jaja + 100g mlj.govedina + zobene</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">650</span></div>
+                            <div class="meal-content">180g govedina + 200g sl.krumpir + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">620</span></div>
+                            <div class="meal-content">150g mlj.govedina + tjestenina + povrće</div>
+                        </div>
+                        <div class="daily-total">1,810</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">PET</div>
+                        <div class="meal treat">
+                            <div class="meal-label">P <span class="calories">440</span></div>
+                            <div class="meal-content">100g kruh s bananama + kajgana</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">630</span></div>
+                            <div class="meal-content">150g svinjetina + 240g riža + salata</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">680</span></div>
+                            <div class="meal-content">200g piletina + 200g sl.krumpir + povrće</div>
+                        </div>
+                        <div class="daily-total">1,750</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">SUB</div>
+                        <div class="meal breakfast">
+                            <div class="meal-label">D <span class="calories">530</span></div>
+                            <div class="meal-content">210g jaja + 60g kruh + 120g banana</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">620</span></div>
+                            <div class="meal-content">200g piletina + 200g krumpir + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">650</span></div>
+                            <div class="meal-content">180g govedina + 200g sl.krumpir + povrće</div>
+                        </div>
+                        <div class="daily-total">1,800</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">NED</div>
+                        <div class="meal treat">
+                            <div class="meal-label">P <span class="calories">530</span></div>
+                            <div class="meal-content">2 proteinska muffina + mlj.govedina</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">620</span></div>
+                            <div class="meal-content">200g piletina + 240g riža + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">640</span></div>
+                            <div class="meal-content">180g svinjetina + 240g riža + povrće</div>
+                        </div>
+                        <div class="daily-total">1,790</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TJEDAN 2 -->
+            <div class="week">
+                <div class="week-header">2. TJEDAN</div>
+                <div class="days-grid">
+                    <div class="day">
+                        <div class="day-header">PON</div>
+                        <div class="meal breakfast">
+                            <div class="meal-label">D <span class="calories">540</span></div>
+                            <div class="meal-content">140g jaja + 100g mlj.govedina + kruh + zobene</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">630</span></div>
+                            <div class="meal-content">150g svinjetina + 240g riža + salata</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">650</span></div>
+                            <div class="meal-content">180g govedina + 250g pire + povrće</div>
+                        </div>
+                        <div class="daily-total">1,820</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">UTO</div>
+                        <div class="meal breakfast">
+                            <div class="meal-label">D <span class="calories">530</span></div>
+                            <div class="meal-content">210g jaja + 60g kruh + 120g banana</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">680</span></div>
+                            <div class="meal-content">200g piletina + 200g sl.krumpir + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">620</span></div>
+                            <div class="meal-content">150g mlj.govedina + tjestenina + povrće</div>
+                        </div>
+                        <div class="daily-total">1,830</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">SRI</div>
+                        <div class="meal breakfast">
+                            <div class="meal-label">D <span class="calories">520</span></div>
+                            <div class="meal-content">Palačinke (jaja + zobene + banana) + svinjetina</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">620</span></div>
+                            <div class="meal-content">200g piletina + 200g krumpir + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">660</span></div>
+                            <div class="meal-content">180g svinjetina + 240g riža + povrće</div>
+                        </div>
+                        <div class="daily-total">1,800</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">ČET</div>
+                        <div class="meal breakfast">
+                            <div class="meal-label">D <span class="calories">540</span></div>
+                            <div class="meal-content">140g jaja + 100g mlj.govedina + zobene</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">640</span></div>
+                            <div class="meal-content">180g govedina + 250g pire + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">610</span></div>
+                            <div class="meal-content">150g mlj.govedina + 240g riža + povrće</div>
+                        </div>
+                        <div class="daily-total">1,790</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">PET</div>
+                        <div class="meal treat">
+                            <div class="meal-label">P <span class="calories">440</span></div>
+                            <div class="meal-content">100g kruh s bananama + kajgana</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">630</span></div>
+                            <div class="meal-content">150g svinjetina + 240g riža + salata</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">680</span></div>
+                            <div class="meal-content">200g piletina + 200g sl.krumpir + povrće</div>
+                        </div>
+                        <div class="daily-total">1,750</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">SUB</div>
+                        <div class="meal breakfast">
+                            <div class="meal-label">D <span class="calories">530</span></div>
+                            <div class="meal-content">210g jaja + 60g kruh + 120g banana</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">620</span></div>
+                            <div class="meal-content">200g piletina + 200g krumpir + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">650</span></div>
+                            <div class="meal-content">180g govedina + 200g sl.krumpir + povrće</div>
+                        </div>
+                        <div class="daily-total">1,800</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">NED</div>
+                        <div class="meal treat">
+                            <div class="meal-label">P <span class="calories">530</span></div>
+                            <div class="meal-content">2 proteinska muffina + mlj.govedina</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">630</span></div>
+                            <div class="meal-content">150g svinjetina + 240g riža + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">620</span></div>
+                            <div class="meal-content">150g mlj.govedina + tjestenina + povrće</div>
+                        </div>
+                        <div class="daily-total">1,780</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TJEDAN 3 -->
+            <div class="week">
+                <div class="week-header">3. TJEDAN</div>
+                <div class="days-grid">
+                    <div class="day">
+                        <div class="day-header">PON</div>
+                        <div class="meal breakfast">
+                            <div class="meal-label">D <span class="calories">530</span></div>
+                            <div class="meal-content">210g jaja + 60g kruh + 120g banana</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">680</span></div>
+                            <div class="meal-content">200g piletina + 200g sl.krumpir + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">660</span></div>
+                            <div class="meal-content">180g svinjetina + 240g riža + povrće</div>
+                        </div>
+                        <div class="daily-total">1,870</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">UTO</div>
+                        <div class="meal breakfast">
+                            <div class="meal-label">D <span class="calories">520</span></div>
+                            <div class="meal-content">Palačinke (jaja + zobene + banana) + svinjetina</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">640</span></div>
+                            <div class="meal-content">180g govedina + 250g pire + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">610</span></div>
+                            <div class="meal-content">150g mlj.govedina + 240g riža + povrće</div>
+                        </div>
+                        <div class="daily-total">1,770</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">SRI</div>
+                        <div class="meal breakfast">
+                            <div class="meal-label">D <span class="calories">540</span></div>
+                            <div class="meal-content">140g jaja + 100g mlj.govedina + kruh + zobene</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">620</span></div>
+                            <div class="meal-content">200g piletina + 200g krumpir + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">630</span></div>
+                            <div class="meal-content">150g svinjetina + 240g riža + salata</div>
+                        </div>
+                        <div class="daily-total">1,790</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">ČET</div>
+                        <div class="meal breakfast">
+                            <div class="meal-label">D <span class="calories">530</span></div>
+                            <div class="meal-content">210g jaja + 60g kruh + 120g banana</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">650</span></div>
+                            <div class="meal-content">180g govedina + 200g sl.krumpir + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">620</span></div>
+                            <div class="meal-content">150g mlj.govedina + tjestenina + povrće</div>
+                        </div>
+                        <div class="daily-total">1,800</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">PET</div>
+                        <div class="meal treat">
+                            <div class="meal-label">P <span class="calories">530</span></div>
+                            <div class="meal-content">2 proteinska muffina + mlj.govedina</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">680</span></div>
+                            <div class="meal-content">200g piletina + 200g sl.krumpir + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">660</span></div>
+                            <div class="meal-content">180g svinjetina + 240g riža + povrće</div>
+                        </div>
+                        <div class="daily-total">1,870</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">SUB</div>
+                        <div class="meal breakfast">
+                            <div class="meal-label">D <span class="calories">540</span></div>
+                            <div class="meal-content">140g jaja + 100g mlj.govedina + zobene</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">620</span></div>
+                            <div class="meal-content">200g piletina + 200g krumpir + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">640</span></div>
+                            <div class="meal-content">180g govedina + 250g pire + povrće</div>
+                        </div>
+                        <div class="daily-total">1,800</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">NED</div>
+                        <div class="meal treat">
+                            <div class="meal-label">P <span class="calories">440</span></div>
+                            <div class="meal-content">100g kruh s bananama + kajgana</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">630</span></div>
+                            <div class="meal-content">150g svinjetina + 240g riža + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">610</span></div>
+                            <div class="meal-content">150g mlj.govedina + 240g riža + povrće</div>
+                        </div>
+                        <div class="daily-total">1,680</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TJEDAN 4 -->
+            <div class="week">
+                <div class="week-header">4. TJEDAN</div>
+                <div class="days-grid">
+                    <div class="day">
+                        <div class="day-header">PON</div>
+                        <div class="meal breakfast">
+                            <div class="meal-label">D <span class="calories">520</span></div>
+                            <div class="meal-content">Palačinke (jaja + zobene + banana) + svinjetina</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">650</span></div>
+                            <div class="meal-content">180g govedina + 200g sl.krumpir + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">630</span></div>
+                            <div class="meal-content">150g svinjetina + 240g riža + salata</div>
+                        </div>
+                        <div class="daily-total">1,800</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">UTO</div>
+                        <div class="meal breakfast">
+                            <div class="meal-label">D <span class="calories">540</span></div>
+                            <div class="meal-content">140g jaja + 100g mlj.govedina + zobene</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">620</span></div>
+                            <div class="meal-content">200g piletina + 200g krumpir + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">640</span></div>
+                            <div class="meal-content">180g govedina + 250g pire + povrće</div>
+                        </div>
+                        <div class="daily-total">1,800</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">SRI</div>
+                        <div class="meal breakfast">
+                            <div class="meal-label">D <span class="calories">530</span></div>
+                            <div class="meal-content">210g jaja + 60g kruh + 120g banana</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">660</span></div>
+                            <div class="meal-content">180g svinjetina + 240g riža + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">610</span></div>
+                            <div class="meal-content">150g mlj.govedina + 240g riža + povrće</div>
+                        </div>
+                        <div class="daily-total">1,800</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">ČET</div>
+                        <div class="meal treat">
+                            <div class="meal-label">P <span class="calories">440</span></div>
+                            <div class="meal-content">100g kruh s bananama + kajgana</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">680</span></div>
+                            <div class="meal-content">200g piletina + 200g sl.krumpir + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">620</span></div>
+                            <div class="meal-content">150g mlj.govedina + tjestenina + povrće</div>
+                        </div>
+                        <div class="daily-total">1,740</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">PET</div>
+                        <div class="meal breakfast">
+                            <div class="meal-label">D <span class="calories">540</span></div>
+                            <div class="meal-content">140g jaja + 100g mlj.govedina + kruh + zobene</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">630</span></div>
+                            <div class="meal-content">150g svinjetina + 240g riža + salata</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">650</span></div>
+                            <div class="meal-content">180g govedina + 200g sl.krumpir + povrće</div>
+                        </div>
+                        <div class="daily-total">1,820</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">SUB</div>
+                        <div class="meal breakfast">
+                            <div class="meal-label">D <span class="calories">530</span></div>
+                            <div class="meal-content">210g jaja + 60g kruh + 120g banana</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">620</span></div>
+                            <div class="meal-content">200g piletina + 200g krumpir + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">660</span></div>
+                            <div class="meal-content">180g svinjetina + 240g riža + povrće</div>
+                        </div>
+                        <div class="daily-total">1,810</div>
+                    </div>
+
+                    <div class="day">
+                        <div class="day-header">NED</div>
+                        <div class="meal treat">
+                            <div class="meal-label">P <span class="calories">530</span></div>
+                            <div class="meal-content">2 proteinska muffina + mlj.govedina</div>
+                        </div>
+                        <div class="meal lunch">
+                            <div class="meal-label">R <span class="calories">640</span></div>
+                            <div class="meal-content">180g govedina + 250g pire + povrće</div>
+                        </div>
+                        <div class="meal dinner">
+                            <div class="meal-label">V <span class="calories">610</span></div>
+                            <div class="meal-content">150g mlj.govedina + 240g riža + povrće</div>
+                        </div>
+                        <div class="daily-total">1,780</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

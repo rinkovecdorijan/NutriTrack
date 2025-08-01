@@ -78,8 +78,8 @@ const RecipeModal: React.FC<RecipeModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl max-w-4xl max-h-[90vh] w-full overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 bg-black bg-opacity-50 backdrop-blur flex items-center justify-center p-4 animate-fade-in">
+      <div className="card max-w-4xl max-h-[90vh] w-full overflow-hidden flex flex-col animate-scale-in">
         {/* Header */}
         <div className="p-6 border-b border-gray-200">
           <div className="flex items-center justify-between">
@@ -89,7 +89,7 @@ const RecipeModal: React.FC<RecipeModalProps> = ({
             </div>
             <button
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-600 transition-colors"
+              className="text-gray-400 hover:text-gray-600 transition-colors interactive-element"
             >
               <X className="w-6 h-6" />
             </button>
@@ -126,8 +126,12 @@ const RecipeModal: React.FC<RecipeModalProps> = ({
         <div className="flex-1 overflow-y-auto">
           {isLoading ? (
             <div className="flex items-center justify-center p-12">
-              <div className="text-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-4"></div>
+              <div className="text-center animate-fade-in">
+                <div className="loading-dots mb-4 text-blue-500">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
                 <p className="text-gray-600">Generating your personalized recipe...</p>
               </div>
             </div>
@@ -160,7 +164,7 @@ const RecipeModal: React.FC<RecipeModalProps> = ({
                   <h3 className="text-lg font-semibold text-gray-900">Instructions</h3>
                   <button
                     onClick={handleShowVariations}
-                    className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center"
+                    className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center interactive-element"
                   >
                     <Shuffle className="w-4 h-4 mr-1" />
                     Recipe Variations
@@ -171,7 +175,8 @@ const RecipeModal: React.FC<RecipeModalProps> = ({
                   {recipe.instructions.map((instruction, index) => (
                     <div
                       key={index}
-                      className="border border-gray-200 rounded-lg p-4 hover:shadow-sm transition-shadow"
+                      className="card p-4 hover-lift animate-slide-up"
+                      style={{animationDelay: `${index * 0.1}s`}}
                     >
                       <div className="flex items-start space-x-4">
                         <div className="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-semibold text-sm">
@@ -183,7 +188,7 @@ const RecipeModal: React.FC<RecipeModalProps> = ({
                           {/* Cooking Tips Button */}
                           <button
                             onClick={() => handleGetTips(index, instruction)}
-                            className="mt-3 text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center"
+                            className="mt-3 text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center interactive-element"
                           >
                             <Lightbulb className="w-4 h-4 mr-1" />
                             {cookingTips[index] ? 'Hide Tips' : 'Get Cooking Tips'}
@@ -191,7 +196,7 @@ const RecipeModal: React.FC<RecipeModalProps> = ({
 
                           {/* Cooking Tips */}
                           {activeStep === index && cookingTips[index] && (
-                            <div className="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                            <div className="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg animate-slide-down">
                               <div className="flex items-start space-x-2">
                                 <Star className="w-4 h-4 text-yellow-600 mt-0.5" />
                                 <div className="text-sm text-yellow-800">
@@ -209,11 +214,11 @@ const RecipeModal: React.FC<RecipeModalProps> = ({
 
               {/* Recipe Variations */}
               {showVariations && variations.length > 0 && (
-                <div>
+                <div className="animate-fade-in">
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">Recipe Variations</h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {variations.map((variation, index) => (
-                      <div key={index} className="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                      <div key={index} className="bg-purple-50 border border-purple-200 rounded-lg p-4 hover-lift animate-bounce-in" style={{animationDelay: `${index * 0.1}s`}}>
                         <h4 className="font-medium text-purple-900 mb-2">{variation.name}</h4>
                         <p className="text-sm text-purple-700">{variation.description}</p>
                       </div>
@@ -247,7 +252,7 @@ const RecipeModal: React.FC<RecipeModalProps> = ({
           <div className="flex space-x-3">
             <button
               onClick={onClose}
-              className="flex-1 bg-gray-100 text-gray-700 py-3 px-4 rounded-lg font-medium hover:bg-gray-200 transition-colors"
+              className="btn btn-secondary flex-1"
             >
               Close Recipe
             </button>
@@ -257,7 +262,7 @@ const RecipeModal: React.FC<RecipeModalProps> = ({
                   onMarkComplete();
                   onClose();
                 }}
-                className="flex-1 bg-green-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-green-700 transition-colors"
+                className="btn btn-success flex-1"
               >
                 ✓ Mark as Cooked
               </button>

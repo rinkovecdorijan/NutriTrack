@@ -56,7 +56,11 @@ const DashboardTab: React.FC = () => {
   if (isLoading && !activeMealPlan) {
     return (
       <div className="flex items-center justify-center min-h-96">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+        <div className="loading-dots text-blue-500">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
       </div>
     );
   }
@@ -73,7 +77,7 @@ const DashboardTab: React.FC = () => {
           <button
             onClick={refresh}
             disabled={isLoading}
-            className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
+            className="p-2 text-gray-400 hover:text-gray-600 transition-colors interactive-element"
           >
             <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
           </button>
@@ -95,7 +99,7 @@ const DashboardTab: React.FC = () => {
       {activeMealPlan ? (
         <>
           {/* Daily Goal Progress */}
-          <div className="card p-6">
+          <div className="card p-6 animate-slide-up">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="text-lg font-semibold text-gray-900">Daily Nutrition Goal</h2>
@@ -109,9 +113,9 @@ const DashboardTab: React.FC = () => {
               </div>
             </div>
             
-            <div className="w-full bg-gray-200 rounded-full h-3">
+            <div className="progress-bar">
               <div 
-                className="bg-gradient-to-r from-blue-400 to-blue-600 h-3 rounded-full transition-all duration-700" 
+                className="progress-fill" 
                 style={{ width: `${Math.min(caloriePercentage, 100)}%` }}
               ></div>
             </div>
@@ -129,7 +133,7 @@ const DashboardTab: React.FC = () => {
 
           {/* Next Meal */}
           {nextMeal && (
-            <div className="card p-6">
+            <div className="card p-6 animate-slide-up animate-stagger-1">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-semibold text-gray-900">Next Meal</h3>
                 <Clock className="w-5 h-5 text-blue-500" />
@@ -153,11 +157,11 @@ const DashboardTab: React.FC = () => {
               <div className="flex space-x-3 mt-4">
                 <button 
                   onClick={() => completeMeal(nextMeal.id)}
-                  className="flex-1 bg-green-500 text-white py-2 px-4 rounded-lg text-sm font-medium hover:bg-green-600 transition-colors"
+                  className="btn btn-success flex-1 text-sm"
                 >
                   ✓ Mark as Eaten
                 </button>
-                <button className="flex-1 bg-gray-100 text-gray-700 py-2 px-4 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors">
+                <button className="btn btn-secondary flex-1 text-sm">
                   Change Meal
                 </button>
               </div>
@@ -165,7 +169,7 @@ const DashboardTab: React.FC = () => {
           )}
 
           {/* Today's Meal Plan */}
-          <div className="card p-6">
+          <div className="card p-6 animate-slide-up animate-stagger-2">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Today's Meals</h3>
             
             {activeMealPlan.today_meals.length === 0 ? (
@@ -223,36 +227,36 @@ const DashboardTab: React.FC = () => {
           </div>
 
           {/* Weekly Progress */}
-          <div className="card p-6">
+          <div className="card p-6 animate-slide-up animate-stagger-3">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Weekly Progress</h3>
             
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-blue-600">
+              <div className="stat-card hover-lift">
+                <div className="stat-number text-blue-600">
                   {activeMealPlan.weekly_stats.adherence_rate}%
                 </div>
-                <div className="text-sm text-gray-600">Adherence Rate</div>
+                <div className="stat-label">Adherence Rate</div>
               </div>
               
-              <div className="text-center">
-                <div className="text-2xl font-bold text-green-600">
+              <div className="stat-card hover-lift">
+                <div className="stat-number text-green-600">
                   {activeMealPlan.weekly_stats.total_completed}
                 </div>
-                <div className="text-sm text-gray-600">Meals Completed</div>
+                <div className="stat-label">Meals Completed</div>
               </div>
               
-              <div className="text-center">
-                <div className="text-2xl font-bold text-orange-600">
+              <div className="stat-card hover-lift">
+                <div className="stat-number text-orange-600">
                   {Math.round(activeMealPlan.weekly_stats.calories_consumed)}
                 </div>
-                <div className="text-sm text-gray-600">Calories This Week</div>
+                <div className="stat-label">Calories This Week</div>
               </div>
               
-              <div className="text-center">
-                <div className="text-2xl font-bold text-purple-600">
+              <div className="stat-card hover-lift">
+                <div className="stat-number text-purple-600">
                   {activeMealPlan.weekly_stats.streak_days}
                 </div>
-                <div className="text-sm text-gray-600">Day Streak</div>
+                <div className="stat-label">Day Streak</div>
               </div>
             </div>
 
@@ -262,9 +266,9 @@ const DashboardTab: React.FC = () => {
                 <span>Weekly Goal Progress</span>
                 <span>{activeMealPlan.weekly_stats.total_completed}/{activeMealPlan.weekly_stats.total_planned}</span>
               </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
+              <div className="progress-bar progress-bar-success">
                 <div 
-                  className="bg-gradient-to-r from-green-400 to-green-600 h-2 rounded-full transition-all duration-700"
+                  className="progress-fill"
                   style={{ width: `${activeMealPlan.weekly_stats.adherence_rate}%` }}
                 ></div>
               </div>
@@ -273,11 +277,11 @@ const DashboardTab: React.FC = () => {
         </>
       ) : (
         /* No Active Plan */
-        <div className="card p-8 text-center">
-          <TrendingUp className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+        <div className="card p-8 text-center animate-fade-in">
+          <TrendingUp className="w-16 h-16 text-gray-300 mx-auto mb-4 animate-float" />
           <h3 className="text-lg font-semibold text-gray-900 mb-2">No Active Meal Plan</h3>
           <p className="text-gray-600 mb-4">Create a meal plan to start tracking your progress</p>
-          <button className="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors">
+          <button className="btn btn-primary">
             Create Meal Plan
           </button>
         </div>
@@ -285,7 +289,7 @@ const DashboardTab: React.FC = () => {
 
       {/* Health Metrics */}
       {healthMetrics && (
-        <div className="card p-6">
+        <div className="card p-6 animate-slide-up animate-stagger-4">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">Health Metrics</h3>
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -339,7 +343,7 @@ const DashboardTab: React.FC = () => {
       {/* Quick Actions */}
       <div className="text-center pb-6">
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <button className="bg-blue-600 text-white px-6 py-3 rounded-xl font-medium text-sm hover:bg-blue-700 transition-colors">
+          <button className="btn btn-primary text-sm">
             <Target className="w-4 h-4 inline mr-2" />
             View Full Plan
           </button>

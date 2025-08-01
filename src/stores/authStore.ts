@@ -2,6 +2,8 @@ import { create } from 'zustand'
 import { User, Session, AuthError } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { getRedirectUrl } from '../utils/auth'
+import { authSecurityService } from '../services/authSecurityService'
+import { securityService } from '../services/securityService'
 
 type Profile = {
   name: string
@@ -38,16 +40,41 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   signIn: async (email: string, password: string) => {
     set({ loading: true, error: null })
+    
     try {
+      // Security validation before attempting login
+      const validationResult = await authSecurityService.validateLoginAttempt(email.trim(), password.trim())
+      
+      if (!validationResult.allowed) {
+        set({ error: validationResult.reason || 'Login not allowed', loading: false })
+        authSecurityService.recordLoginAttempt(email.trim(), false, { reason: validationResult.reason })
+        return { error: { message: validationResult.reason || 'Login denied' } as AuthError }
+      }
+
+      // Log security actions if any
+      if (validationResult.securityActions.length > 0) {
+        securityService.logSecurityEvent({
+          type: 'suspicious_login_pattern' as any,
+          severity: 'medium',
+          description: 'Security actions triggered during login',
+          metadata: { email: email.trim(), actions: validationResult.securityActions },
+          timestamp: new Date()
+        })
+      }
+
       const { data, error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password: password.trim(),
       })
       
       if (error) {
+        authSecurityService.recordLoginAttempt(email.trim(), false, { error: error.message })
         set({ error: error.message })
         return { error }
       }
+
+      // Record successful login
+      authSecurityService.recordLoginAttempt(email.trim(), true, { userId: data.user?.id })
       
       set({ 
         user: data.user, 
@@ -57,6 +84,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       return { error: null }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'An unknown error occurred'
+      authSecurityService.recordLoginAttempt(email.trim(), false, { error: message })
       set({ error: message, loading: false })
       return { error: error as AuthError }
     }

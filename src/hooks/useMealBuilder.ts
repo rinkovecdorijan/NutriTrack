@@ -1,7 +1,9 @@
 import { useState, useCallback, useMemo } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../stores/authStore';
+import { supabaseService } from '../services/supabaseService';
+import { useErrorHandler } from '../utils/errorHandler';
+import { trackEvent, trackFeature, AnalyticsEvent } from '../services/analyticsService';
 import useFoods, { Food } from './useFoods';
 
 export interface FoodItem {
@@ -27,6 +29,7 @@ export interface Meal {
 const useMealBuilder = () => {
   const { user } = useAuthStore();
   const { foodCategories, loading: foodsLoading, error: foodsError } = useFoods();
+  const { handleAsync, measurePerformance } = useErrorHandler();
   const [mealName, setMealName] = useState('');
   const [selectedIngredients, setSelectedIngredients] = useState<FoodItem[]>([]);
   const [isSaving, setIsSaving] = useState(false);
@@ -59,7 +62,14 @@ const useMealBuilder = () => {
       quantity: 100 // Default to 100g
     };
     setSelectedIngredients(prev => [...prev, ingredient]);
-  }, []);
+
+    // Track ingredient addition
+    trackFeature('meal_builder', 'add_ingredient', {
+      foodName: food.name,
+      category: food.category,
+      totalIngredients: selectedIngredients.length + 1
+    });
+  }, [selectedIngredients.length]);
 
   // Update the quantity of an ingredient
   const updateIngredientQuantity = useCallback((id: string, quantity: number) => {
@@ -102,7 +112,7 @@ const useMealBuilder = () => {
     setIsSaving(true);
     setError(null);
 
-    try {
+    const result = await measurePerformance(async () => {
       const mealData = {
         name: mealName.trim(),
         user_id: user.id,
@@ -114,15 +124,11 @@ const useMealBuilder = () => {
         created_at: new Date().toISOString()
       };
 
-      const { data: meal, error: mealError } = await supabase
-        .from('meals')
-        .insert(mealData)
-        .select()
-        .single();
+      // Create meal using enhanced service
+      const meal = await supabaseService.createMeal(mealData);
+      if (!meal) throw new Error('Failed to create meal');
 
-      if (mealError) throw mealError;
-
-      // Insert meal ingredients separately
+      // Insert meal ingredients using batch insert
       const ingredientData = selectedIngredients.map(ingredient => ({
         meal_id: meal.id,
         food_id: ingredient.food_id,
@@ -133,22 +139,33 @@ const useMealBuilder = () => {
         fat: Math.round(((ingredient.fat_per_100g * ingredient.quantity) / 100) * 10) / 10
       }));
 
-      const { error: ingredientError } = await supabase
-        .from('meal_ingredients')
-        .insert(ingredientData);
+      await supabaseService.batchInsert('meal_ingredients', ingredientData);
 
-      if (ingredientError) throw ingredientError;
+      // Track successful meal creation
+      trackEvent(AnalyticsEvent.MEAL_PLAN_CREATED, {
+        mealName: mealName.trim(),
+        ingredientCount: selectedIngredients.length,
+        totalCalories: Math.round(totals.calories),
+        categories: [...new Set(selectedIngredients.map(i => i.category))]
+      });
 
       resetMealBuilder();
       return { success: true };
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to save meal';
+    }, 'save_meal', {
+      mealName: mealName.trim(),
+      ingredientCount: selectedIngredients.length
+    });
+
+    setIsSaving(false);
+
+    if (result) {
+      return result;
+    } else {
+      const errorMessage = 'Failed to save meal';
       setError(errorMessage);
       return { success: false, error: errorMessage };
-    } finally {
-      setIsSaving(false);
     }
-  }, [mealName, selectedIngredients, totals, user, resetMealBuilder]);
+  }, [mealName, selectedIngredients, totals, user, resetMealBuilder, measurePerformance]);
 
   return {
     // State
