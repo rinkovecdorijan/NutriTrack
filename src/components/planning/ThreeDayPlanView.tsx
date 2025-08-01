@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus, RefreshCw, Clock, Users } from 'lucide-react';
+import InteractiveMealCard from './InteractiveMealCard';
+import FridgeScanModal from '../camera/FridgeScanModal';
 
 interface MealItem {
   id: string;
@@ -28,6 +30,8 @@ interface ThreeDayPlanViewProps {
 
 const ThreeDayPlanView: React.FC<ThreeDayPlanViewProps> = ({ userMealTypes }) => {
   const [currentDateIndex, setCurrentDateIndex] = useState(0);
+  const [showFridgeScanModal, setShowFridgeScanModal] = useState(false);
+  const [selectedMealId, setSelectedMealId] = useState<string | null>(null);
   
   // Generate 3 consecutive days starting from today
   const generateDays = (): DayPlan[] => {
@@ -109,51 +113,25 @@ const ThreeDayPlanView: React.FC<ThreeDayPlanViewProps> = ({ userMealTypes }) =>
     return emojis[mealType as keyof typeof emojis] || '🍴';
   };
 
-  const MealCard: React.FC<{ meal: MealItem; type: string }> = ({ meal, type }) => (
-    <div className="bg-white rounded-xl p-4 border border-gray-100 hover:border-orange-200 hover:shadow-sm transition-all">
-      <div className="flex items-start justify-between mb-2">
-        <div className="flex items-center space-x-2">
-          <span className="text-xl">{getMealEmoji(type)}</span>
-          <div>
-            <h4 className="font-medium text-gray-900 text-sm">{meal.name}</h4>
-            <p className="text-xs text-gray-500 capitalize">{type}</p>
-          </div>
-        </div>
-        <button className="text-orange-500 hover:text-orange-600 p-1">
-          <RefreshCw size={14} />
-        </button>
-      </div>
-      
-      <div className="flex items-center justify-between text-xs text-gray-500">
-        <div className="flex items-center space-x-3">
-          <span className="font-medium text-orange-600">{meal.calories} cal</span>
-          {meal.prepTime > 0 && (
-            <span className="flex items-center space-x-1">
-              <Clock size={10} />
-              <span>{meal.prepTime}m</span>
-            </span>
-          )}
-          <span className="flex items-center space-x-1">
-            <Users size={10} />
-            <span>{meal.servings}</span>
-          </span>
-        </div>
-      </div>
-      
-      {meal.tags && meal.tags.length > 0 && (
-        <div className="flex flex-wrap gap-1 mt-2">
-          {meal.tags.slice(0, 2).map((tag, index) => (
-            <span 
-              key={index}
-              className="px-2 py-0.5 bg-orange-50 text-orange-700 text-xs rounded-full"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+  const handleChangePlan = (mealId: string) => {
+    // Handle meal plan change
+    console.log('Change plan for meal:', mealId);
+    // In real implementation, this would open a meal selection modal
+  };
+
+  const handleScanFridge = (mealId: string) => {
+    setSelectedMealId(mealId);
+    setShowFridgeScanModal(true);
+  };
+
+  const handleMealSelected = (meal: any) => {
+    // Replace the current meal with the selected one
+    console.log('Selected new meal:', meal, 'for meal ID:', selectedMealId);
+    // In real implementation, this would update the meal plan
+    setShowFridgeScanModal(false);
+    setSelectedMealId(null);
+  };
+
 
   const EmptyMealSlot: React.FC<{ type: string }> = ({ type }) => (
     <div className="bg-gray-50 rounded-xl p-4 border-2 border-dashed border-gray-200 hover:border-orange-300 hover:bg-orange-50 transition-all cursor-pointer group">
@@ -207,7 +185,12 @@ const ThreeDayPlanView: React.FC<ThreeDayPlanViewProps> = ({ userMealTypes }) =>
                 return (
                   <div key={mealType}>
                     {meal ? (
-                      <MealCard meal={meal} type={mealType} />
+                      <InteractiveMealCard 
+                        meal={meal} 
+                        type={mealType}
+                        onChangePlan={handleChangePlan}
+                        onScanFridge={handleScanFridge}
+                      />
                     ) : (
                       <EmptyMealSlot type={mealType} />
                     )}
@@ -228,6 +211,14 @@ const ThreeDayPlanView: React.FC<ThreeDayPlanViewProps> = ({ userMealTypes }) =>
           </div>
         ))}
       </div>
+
+      {/* Fridge Scan Modal */}
+      <FridgeScanModal
+        isOpen={showFridgeScanModal}
+        onClose={() => setShowFridgeScanModal(false)}
+        onMealSelected={handleMealSelected}
+        currentMealId={selectedMealId || ''}
+      />
     </div>
   );
 };

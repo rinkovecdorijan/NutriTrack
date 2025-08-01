@@ -52,14 +52,14 @@ const AppLayout: React.FC = () => {
       icon: <Calendar className="w-5 h-5" />
     },
     {
-      id: 'dashboard',
-      label: 'Dashboard',
-      icon: <Home className="w-5 h-5" />
-    },
-    {
       id: 'meals',
       label: 'Meals',
       icon: <ChefHat className="w-5 h-5" />
+    },
+    {
+      id: 'dashboard',
+      label: 'Dashboard',
+      icon: <Home className="w-5 h-5" />
     }
   ];
 
