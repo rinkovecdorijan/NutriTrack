@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import UnifiedOnboarding from '../components/onboarding/UnifiedOnboarding';
+import EnhancedOnboarding from '../components/onboarding/EnhancedOnboarding';
 import { useAuthStore } from '../stores/authStore';
-import useCostEffectiveMealPlanner from '../hooks/useCostEffectiveMealPlanner';
+import useEnhancedMealPlanner from '../hooks/useEnhancedMealPlanner';
 
 const OnboardingPage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuthStore();
-  const { checkOnboardingStatus } = useCostEffectiveMealPlanner();
+  const { checkOnboardingStatus } = useEnhancedMealPlanner();
   const [isCheckingOnboarding, setIsCheckingOnboarding] = useState(true);
 
   useEffect(() => {
@@ -78,7 +78,7 @@ const OnboardingPage: React.FC = () => {
   }
 
   return (
-    <UnifiedOnboarding onComplete={handleOnboardingComplete} />
+    <EnhancedOnboarding onComplete={handleOnboardingComplete} />
   );
 };
 

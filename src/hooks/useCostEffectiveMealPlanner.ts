@@ -1,13 +1,12 @@
 import { useState, useCallback } from 'react';
 import { useAuthStore } from '../stores/authStore';
 import { supabase } from '../lib/supabase';
-// import { openai, callOpenAI } from '../lib/openai'; // Disabled for cost optimization
+// import { openai, callOpenAI } from '../lib/openai'; // Re-enabled but not used in this file
 import mealDatabase from '../data/mealDatabase.json';
-// Temporarily removed imports for debugging
-// import { mealPlanEngine, MealItem as EngineMealItem } from '../engines/mealPlanEngine';
-// import { smartMealPlanEngine } from '../engines/smartMealPlanEngine';
-// import { UserNutritionProfile } from '../engines/nutritionEngine';
-// import { gptMealService } from '../services/gptService';
+// import { mealPlanEngine, MealItem as EngineMealItem } from '../engines/mealPlanEngine'; // Not used in current version
+// import { smartMealPlanEngine } from '../engines/smartMealPlanEngine'; // Not used in current version
+// import { UserNutritionProfile, nutritionEngine } from '../engines/nutritionEngine'; // Not used in current version
+// import { gptMealService } from '../services/gptService'; // Not used in current version
 
 interface OnboardingData {
   foodPreferences: string[];
@@ -266,13 +265,16 @@ const useCostEffectiveMealPlanner = () => {
 
       console.log('User profile created/updated successfully');
 
-      // TEMPORARY: Skip advanced engines and go directly to fallback for debugging
-      console.log('Skipping advanced engines temporarily for debugging - going to fallback algorithm');
+      // Enhanced nutrition profile creation is temporarily disabled
+      // Smart meal plan engine integration will be re-enabled later
 
-      // Fallback to original algorithm
+      // Smart meal plan engine temporarily disabled - using fallback algorithm
+      console.log('Using fallback meal plan algorithm...');
+      
+      // Fallback to original algorithm if smart engine fails
       console.log('Using fallback original algorithm...');
       
-      // Get meal template based on goal
+      // Get meal template based on goal for fallback
       const validGoals = ['lose-weight', 'build-muscle', 'stay-healthy', 'gain-weight'] as const;
       const goal = validGoals.includes(onboardingData.primaryGoal as any) 
         ? onboardingData.primaryGoal as keyof typeof mealDatabase.mealPlanTemplates

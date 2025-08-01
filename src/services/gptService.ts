@@ -299,12 +299,14 @@ CONTEXT:
 - Recent Meals: ${context?.recentMeals?.join(', ') || 'None'}
 - Health Focus: ${context?.healthFocus ? 'High' : 'Moderate'}
 
-ULTRA-REALISTIC RULES:
-- If this is dinner, absolutely NO treats/fast food - only healthy, home-cooked style meals
-- If this is a weekday breakfast, prioritize quick, healthy options
-- Weekend treats are allowed but limited (95/5 rule - only 5% treats per week)
-- Match user's cultural preferences and dietary needs precisely
-- Consider meal timing and realistic cooking constraints
+ULTRA-REALISTIC WEIGHT LOSS RULES:
+- If primary goal is "lose-weight": STRICT calorie deficit, NO treats ever, focus on high-protein/high-fiber foods
+- If this is dinner: absolutely NO treats/fast food - only nutrient-dense, satiating meals
+- For weight loss: prioritize foods with high satiety (protein, fiber, low calorie density)
+- Weekend treats only allowed for maintenance/gain goals (strict 95/5 rule)
+- Match user's cultural preferences but always prioritize health over taste for weight loss
+- Consider realistic portions that fit calorie targets exactly
+- For weight loss: emphasize lean proteins, vegetables, whole grains in appropriate portions
 
 Generate a meal that perfectly matches these requirements and provide detailed nutritional analysis.`;
   }
@@ -321,12 +323,14 @@ Generate a meal that perfectly matches these requirements and provide detailed n
 4. Provide accurate nutritional calculations
 5. Consider practical cooking constraints
 
-CRITICAL RULES:
-- NEVER suggest treats for dinner - only healthy, balanced meals
-- Weekend treats are limited and special occasion only
-- All nutritional data must be scientifically accurate
-- Meals must be culturally appropriate and personally appealing
-- Cooking times and difficulty must be realistic
+CRITICAL WEIGHT LOSS RULES:
+- NEVER suggest treats for any meal if goal is "lose-weight" - only nutrient-dense, high-satiety foods
+- For weight loss: every meal must maximize protein and fiber while minimizing calories
+- Weekend treats ONLY for maintenance/gain goals - ZERO treats for weight loss goals
+- All nutritional data must be scientifically accurate with precise calorie calculations
+- Meals must fit exact calorie targets and macro requirements
+- For weight loss: prioritize volume eating (large portions of low-calorie foods)
+- Cooking times must be realistic for busy people trying to lose weight
 
 OUTPUT FORMAT: Return a valid JSON object with this exact structure:
 {

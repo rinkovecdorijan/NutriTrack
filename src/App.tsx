@@ -22,7 +22,7 @@ function App() {
     const handleAuthCallback = async () => {
       // Check if we have auth tokens in the URL hash (OAuth callback)
       if (location.hash && location.hash.includes('access_token')) {
-        console.log('OAuth callback detected at:', window.location.href)
+        // OAuth callback detected, processing silently
         
         // Let the authStore handle the token processing
         // We just need to wait for it to complete and then route appropriately
@@ -33,7 +33,6 @@ function App() {
       // If user is authenticated and on root path, always redirect to onboarding
       // OnboardingPage will handle checking if they've completed it and redirect appropriately
       if (user && !loading && location.pathname === '/') {
-        console.log('Authenticated user on root path, redirecting to onboarding (will check completion there)')
         navigate('/onboarding', { replace: true })
       }
     }

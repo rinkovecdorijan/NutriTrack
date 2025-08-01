@@ -362,7 +362,7 @@ const initializeAuth = async () => {
   try {
     // Check if we have auth tokens in URL hash first
     if (typeof window !== 'undefined' && window.location.hash && window.location.hash.includes('access_token')) {
-      console.log('OAuth tokens detected in URL, processing...')
+      // Processing OAuth tokens silently for security
       
       // Extract tokens from URL hash
       const hashParams = new URLSearchParams(window.location.hash.substring(1))
@@ -380,7 +380,7 @@ const initializeAuth = async () => {
           if (error) {
             console.error('Error setting session from tokens:', error)
           } else if (data.session) {
-            console.log('Successfully set session from OAuth tokens')
+            // Session set successfully from OAuth tokens
             useAuthStore.setState({ 
               session: data.session, 
               user: data.session.user, 
@@ -427,11 +427,8 @@ const initializeAuth = async () => {
 
 // Set up auth state listener
 const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-  console.log('Auth state change:', event, session?.user?.id)
-  
   if (event === 'SIGNED_IN' && session?.user) {
     // Handle successful sign in (including OAuth)
-    console.log('User signed in:', session.user.id, 'Email:', session.user.email)
     useAuthStore.setState({ 
       session, 
       user: session.user,
@@ -440,7 +437,6 @@ const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event,
     })
   } else if (event === 'SIGNED_OUT') {
     // Handle sign out - clear all state
-    console.log('User signed out, clearing all state')
     useAuthStore.setState({ 
       session: null, 
       user: null,
@@ -449,7 +445,6 @@ const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event,
     })
   } else {
     // Handle other events
-    console.log('Auth state change event:', event)
     useAuthStore.setState({ 
       session, 
       user: session?.user ?? null,
