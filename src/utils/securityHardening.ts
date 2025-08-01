@@ -76,10 +76,19 @@ export class SecurityHardening {
 
   // Enhanced XSS prevention
   private preventXSSAttacks() {
-    // Override dangerous DOM methods
-    const originalInnerHTML = Element.prototype.innerHTML
-    const originalOuterHTML = Element.prototype.outerHTML
-    const originalInsertAdjacentHTML = Element.prototype.insertAdjacentHTML
+    try {
+      // Override dangerous DOM methods
+      const originalInnerHTMLDescriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML') || 
+        Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'innerHTML')
+      const originalOuterHTMLDescriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'outerHTML') ||
+        Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'outerHTML')
+      const originalInsertAdjacentHTML = Element.prototype.insertAdjacentHTML
+
+      // Skip XSS protection if descriptors are not available (avoid production issues)
+      if (!originalInnerHTMLDescriptor || !originalInnerHTMLDescriptor.set || !originalInnerHTMLDescriptor.get) {
+        logger.warn('XSS protection disabled: innerHTML descriptor not available')
+        return
+      }
 
     // Secure innerHTML setter
     Object.defineProperty(Element.prototype, 'innerHTML', {
@@ -99,18 +108,18 @@ export class SecurityHardening {
               timestamp: new Date()
             })
           }
-          originalInnerHTML.call(this, sanitized)
+          originalInnerHTMLDescriptor?.set?.call(this, sanitized)
         } else {
-          originalInnerHTML.call(this, value)
+          originalInnerHTMLDescriptor?.set?.call(this, value)
         }
       },
       get: function() {
-        return originalInnerHTML.call(this)
+        return originalInnerHTMLDescriptor?.get?.call(this)
       }
     })
 
     // Store original for restoration if needed
-    this.originalFunctions.set('innerHTML', originalInnerHTML)
+    this.originalFunctions.set('innerHTML', originalInnerHTMLDescriptor)
 
     // Override document.write to prevent XSS
     const originalDocumentWrite = document.write
@@ -129,6 +138,9 @@ export class SecurityHardening {
       }
       
       return originalDocumentWrite.call(this, content)
+    }
+    } catch (error) {
+      logger.error('XSS prevention failed, disabling for compatibility', { error })
     }
   }
 
