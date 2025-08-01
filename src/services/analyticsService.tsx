@@ -333,6 +333,13 @@ class AnalyticsService {
   async flush(): Promise<void> {
     if (this.eventQueue.length === 0) return;
 
+    // Skip analytics in production if table doesn't exist
+    if (process.env.NODE_ENV === 'production') {
+      logger.debug('Analytics disabled in production due to missing table')
+      this.eventQueue = [] // Clear queue
+      return
+    }
+
     const eventsToFlush = [...this.eventQueue];
     this.eventQueue = [];
 
@@ -354,8 +361,10 @@ class AnalyticsService {
       logger.debug('Analytics events flushed', { count: eventsToFlush.length });
     } catch (error) {
       logger.warn('Failed to flush analytics events', { error, count: eventsToFlush.length });
-      // Re-queue events for retry
-      this.eventQueue.unshift(...eventsToFlush);
+      // Don't re-queue in production to avoid endless retries
+      if (process.env.NODE_ENV !== 'production') {
+        this.eventQueue.unshift(...eventsToFlush);
+      }
     }
   }
 

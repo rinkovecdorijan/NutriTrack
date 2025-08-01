@@ -532,14 +532,22 @@ export class SecurityHardening {
   // Prevent DOM clobbering
   private preventDOMClobbering() {
     // Protect important global variables
-    const protectedGlobals = ['window', 'document', 'location', 'history', 'navigator']
+    const protectedGlobals = ['document', 'location', 'history', 'navigator'] // Exclude 'window' as it can't be redefined
     
     protectedGlobals.forEach(globalName => {
-      Object.defineProperty(window, globalName, {
-        value: (window as any)[globalName],
-        writable: false,
-        configurable: false
-      })
+      try {
+        const descriptor = Object.getOwnPropertyDescriptor(window, globalName)
+        if (!descriptor || descriptor.configurable) {
+          Object.defineProperty(window, globalName, {
+            value: (window as any)[globalName],
+            writable: false,
+            configurable: false
+          })
+        }
+      } catch (error) {
+        // Skip properties that can't be redefined
+        logger.debug(`Skipping protection of non-configurable property: ${globalName}`)
+      }
     })
 
     // Monitor for DOM clobbering attempts
