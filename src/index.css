@@ -91,10 +91,10 @@
   --font-size-5xl: 3rem;
   
   /* Animation System */
-  --duration-fast: 100ms;
-  --duration-normal: 150ms;
-  --duration-slow: 200ms;
-  --duration-slower: 250ms;
+  --duration-fast: 200ms;
+  --duration-normal: 300ms;
+  --duration-slow: 500ms;
+  --duration-slower: 700ms;
   --easing-ease-out: cubic-bezier(0, 0, 0.2, 1);
   --easing-ease-in: cubic-bezier(0.4, 0, 1, 1);
   --easing-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);

@@ -1,5 +1,6 @@
 import React, { useState, useRef, useCallback } from 'react';
 import { X, Camera, Upload, Loader, CheckCircle, AlertCircle } from 'lucide-react';
+import { findMealsByIngredients } from '../../data/comprehensive-meal-database';
 
 interface DetectedIngredient {
   name: string;
@@ -120,36 +121,19 @@ const FridgeScanModal: React.FC<FridgeScanModalProps> = ({
         { name: 'Olive Oil', confidence: 0.85, category: 'oil' }
       ];
 
-      // Mock suggested meals based on ingredients
-      const mockMeals: SuggestedMeal[] = [
-        {
-          id: 'meal-1',
-          name: 'Chicken Stir Fry',
-          calories: 420,
-          prepTime: 20,
-          difficulty: 'easy',
-          matchPercentage: 95,
-          missingIngredients: ['Soy Sauce', 'Ginger']
-        },
-        {
-          id: 'meal-2', 
-          name: 'Roasted Chicken & Vegetables',
-          calories: 380,
-          prepTime: 35,
-          difficulty: 'medium',
-          matchPercentage: 88,
-          missingIngredients: ['Herbs', 'Lemon']
-        },
-        {
-          id: 'meal-3',
-          name: 'Chicken Fajita Bowl',
-          calories: 450,
-          prepTime: 25,
-          difficulty: 'easy',
-          matchPercentage: 82,
-          missingIngredients: ['Rice', 'Cumin', 'Lime']
-        }
-      ];
+      // Find real meals based on detected ingredients
+      const detectedIngredientNames = mockIngredients.map(ing => ing.name);
+      const foundMeals = findMealsByIngredients(detectedIngredientNames);
+      
+      const mockMeals: SuggestedMeal[] = foundMeals.slice(0, 3).map(meal => ({
+        id: meal.id,
+        name: meal.name,
+        calories: meal.calories,
+        prepTime: meal.prepTime + meal.cookTime,
+        difficulty: meal.difficulty,
+        matchPercentage: Math.round(meal.matchPercentage || 0),
+        missingIngredients: meal.missingIngredients || []
+      }));
 
       setDetectedIngredients(mockIngredients);
       setSuggestedMeals(mockMeals);

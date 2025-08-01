@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Sparkles, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import ThreeDayPlanView from '../planning/ThreeDayPlanView';
+import BeautifulPlanView from '../planning/BeautifulPlanView';
 import useCostEffectiveMealPlanner from '../../hooks/useCostEffectiveMealPlanner';
 
 const PlanTab: React.FC = () => {
@@ -107,20 +107,20 @@ const PlanTab: React.FC = () => {
   // Get user's selected meal types from plan or default
   const userMealTypes = currentPlan?.selectedMealTypes || ['breakfast', 'lunch', 'dinner'];
 
-  // Show the new 3-day plan view
+  // Show the new beautiful plan view
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div>
       {currentPlan ? (
-        <ThreeDayPlanView userMealTypes={userMealTypes} />
+        <BeautifulPlanView userMealTypes={userMealTypes} />
       ) : (
-        <div className="flex items-center justify-center min-h-screen">
-          <div className="card p-8 text-center animate-fade-in max-w-md mx-auto">
-            <Sparkles className="w-16 h-16 text-orange-300 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">No meal plan yet</h3>
-            <p className="text-gray-600 mb-6">Create your first meal plan to get started</p>
+        <div className="flex items-center justify-center min-h-screen bg-gradient-to-b from-orange-50 to-white">
+          <div className="bg-white rounded-3xl p-12 text-center animate-fade-in max-w-md mx-auto shadow-xl border border-gray-100">
+            <Sparkles className="w-16 h-16 text-orange-400 mx-auto mb-6" />
+            <h3 className="text-2xl font-bold text-gray-900 mb-3">No meal plan yet</h3>
+            <p className="text-gray-600 mb-8 text-lg">Create your first meal plan to get started with delicious recipes</p>
             <button 
               onClick={() => navigate('/onboarding')}
-              className="btn btn-primary"
+              className="px-8 py-4 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg hover:shadow-xl"
             >
               Create Meal Plan
             </button>

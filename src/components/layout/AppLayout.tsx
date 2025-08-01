@@ -47,6 +47,11 @@ const AppLayout: React.FC = () => {
 
   const navigationItems: NavigationItem[] = [
     {
+      id: 'dashboard',
+      label: 'Dashboard',
+      icon: <Home className="w-5 h-5" />
+    },
+    {
       id: 'plan',
       label: 'Plan',
       icon: <Calendar className="w-5 h-5" />
@@ -55,11 +60,6 @@ const AppLayout: React.FC = () => {
       id: 'meals',
       label: 'Meals',
       icon: <ChefHat className="w-5 h-5" />
-    },
-    {
-      id: 'dashboard',
-      label: 'Dashboard',
-      icon: <Home className="w-5 h-5" />
     }
   ];
 
