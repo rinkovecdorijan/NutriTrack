@@ -43,7 +43,7 @@ const InteractiveMealCard: React.FC<InteractiveMealCardProps> = ({
 
   return (
     <div 
-      className="relative overflow-hidden bg-white rounded-2xl border border-gray-100 transition-all duration-300 hover:border-orange-200 hover:shadow-lg group cursor-pointer"
+      className="relative overflow-hidden bg-white rounded-2xl border border-gray-200 transition-all duration-300 hover:border-orange-500 hover:shadow-lg group cursor-pointer">
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -57,12 +57,12 @@ const InteractiveMealCard: React.FC<InteractiveMealCardProps> = ({
                 {getMealIcon(type)}
               </div>
               <div>
-                <h4 className="font-semibold text-gray-900 text-sm leading-tight">{meal.name}</h4>
+                <h4 className="font-semibold text-gray-700 text-sm leading-tight">{meal.name}</h4>
                 <p className="text-xs text-gray-500 capitalize mt-1">{type}</p>
               </div>
             </div>
             <button 
-              className={`text-orange-500 hover:text-orange-600 p-1 transition-opacity duration-200 ${
+              className={`text-gray-500 hover:text-orange-500 p-1 transition-all duration-200 ${
                 isHovered ? 'opacity-0' : 'opacity-100'
               }`}
             >
@@ -73,7 +73,7 @@ const InteractiveMealCard: React.FC<InteractiveMealCardProps> = ({
           {/* Stats */}
           <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
             <div className="flex items-center space-x-3">
-              <span className="font-medium text-orange-600">{meal.calories} cal</span>
+              <span className="font-semibold text-orange-500">{meal.calories} cal</span>
               {meal.prepTime > 0 && (
                 <span className="flex items-center space-x-1">
                   <Clock size={10} />
@@ -93,7 +93,7 @@ const InteractiveMealCard: React.FC<InteractiveMealCardProps> = ({
               {meal.tags.slice(0, 2).map((tag, index) => (
                 <span 
                   key={index}
-                  className="px-2 py-0.5 bg-orange-50 text-orange-700 text-xs rounded-full"
+                  className="px-2 py-0.5 bg-gray-100 text-gray-700 text-xs rounded-full font-medium"
                 >
                   {tag}
                 </span>
@@ -105,13 +105,13 @@ const InteractiveMealCard: React.FC<InteractiveMealCardProps> = ({
 
       {/* Hover overlay with glassmorphism effect */}
       <div className={`
-        absolute inset-0 bg-white/90 backdrop-blur-sm transition-all duration-300 flex items-center justify-center
+        absolute inset-0 bg-white/95 backdrop-blur-sm transition-all duration-300 flex items-center justify-center
         ${isHovered ? 'opacity-100 visible' : 'opacity-0 invisible'}
       `}>
-        <div className="bg-white/80 backdrop-blur-md rounded-2xl p-6 border border-white/20 shadow-xl transform transition-all duration-300 scale-95 hover:scale-100">
+        <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-6 border border-gray-200 shadow-xl transform transition-all duration-300 scale-95 hover:scale-100">
           <div className="text-center mb-4">
             <div className="text-2xl mb-2">{getMealIcon(type)}</div>
-            <h4 className="font-semibold text-gray-900 text-sm">{meal.name}</h4>
+            <h4 className="font-bold text-gray-700 text-sm">{meal.name}</h4>
             <p className="text-xs text-gray-500 mt-1">What would you like to do?</p>
           </div>
           
@@ -122,7 +122,7 @@ const InteractiveMealCard: React.FC<InteractiveMealCardProps> = ({
                 e.stopPropagation();
                 onChangePlan?.(meal.id);
               }}
-              className="w-full flex items-center justify-center space-x-2 px-4 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl transition-colors duration-200 text-sm font-medium"
+              className="w-full flex items-center justify-center space-x-2 px-4 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl transition-all duration-200 text-sm font-semibold shadow-md hover:shadow-lg"
             >
               <RefreshCw size={16} />
               <span>Change Plan</span>
@@ -134,7 +134,7 @@ const InteractiveMealCard: React.FC<InteractiveMealCardProps> = ({
                 e.stopPropagation();
                 onScanFridge?.(meal.id);
               }}
-              className="w-full flex items-center justify-center space-x-2 px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl transition-colors duration-200 text-sm font-medium"
+              className="w-full flex items-center justify-center space-x-2 px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl transition-all duration-200 text-sm font-semibold border border-gray-300"
             >
               <Camera size={16} />
               <span>Scan Fridge</span>

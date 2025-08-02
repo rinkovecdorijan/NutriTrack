@@ -164,7 +164,7 @@ const ProfilePage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white">
       {/* Header */}
       <header className="bg-white shadow-sm border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -172,14 +172,14 @@ const ProfilePage: React.FC = () => {
             <div className="flex items-center space-x-4">
               <Link 
                 to="/dashboard" 
-                className="flex items-center space-x-2 text-gray-600 hover:text-orange-600 transition-colors"
+                className="flex items-center space-x-2 text-gray-600 hover:text-orange-500 transition-all duration-300"
               >
                 <ArrowLeft className="w-5 h-5" />
                 <span>Back to Dashboard</span>
               </Link>
             </div>
             <div className="flex items-center space-x-2">
-              <span className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-orange-800 bg-clip-text text-transparent">
+              <span className="text-2xl font-bold text-orange-500">
                 NutriTrack
               </span>
             </div>
@@ -192,11 +192,11 @@ const ProfilePage: React.FC = () => {
           {/* Profile Header */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <div className="flex items-center space-x-4">
-              <div className="w-16 h-16 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center">
+              <div className="w-16 h-16 bg-orange-500 rounded-full flex items-center justify-center">
                 <User className="w-8 h-8 text-white" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">{profileData.name || 'Your Profile'}</h1>
+                <h1 className="text-2xl font-bold text-gray-700">{profileData.name || 'Your Profile'}</h1>
                 <p className="text-gray-600">{profileData.email}</p>
               </div>
             </div>
@@ -205,10 +205,10 @@ const ProfilePage: React.FC = () => {
           {/* Personal Information */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <div className="flex items-center space-x-3 mb-6">
-              <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                <User className="w-5 h-5 text-orange-600" />
+              <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
+                <User className="w-5 h-5 text-gray-600" />
               </div>
-              <h2 className="text-xl font-semibold text-gray-900">Personal Information</h2>
+              <h2 className="text-xl font-bold text-gray-700">Personal Information</h2>
             </div>
 
             <form onSubmit={handleProfileUpdate} className="space-y-6">
@@ -317,7 +317,7 @@ const ProfilePage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isUpdating || loading}
-                  className="flex items-center space-x-2 bg-orange-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-orange-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center space-x-2 bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
                 >
                   {isUpdating ? (
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />

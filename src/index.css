@@ -5,40 +5,35 @@
 
 /* NutriTrack Enhanced Design System */
 :root {
-  /* Enhanced Color Palette with Orange Theme */
-  --color-primary: #f97316;
-  --color-primary-dark: #ea580c;
-  --color-primary-light: #fb923c;
-  --color-primary-lighter: #ffedd5;
-  --color-secondary: #c2410c;
-  --color-secondary-light: #f97316;
-  --color-accent: #f59e0b;
-  --color-accent-light: #fbbf24;
-  --color-success: #10b981;
-  --color-success-light: #86efac;
-  --color-warning: #eab308;
-  --color-warning-light: #facc15;
-  --color-error: #ef4444;
-  --color-error-light: #fca5a5;
-  --color-info: #3b82f6;
+  /* Premium 2-Color System: Dark Gray + Orange Only */
+  --color-primary: #f97316;         /* Orange - buttons, active states, highlights */
+  --color-primary-dark: #ea580c;    /* Darker orange for hover states */
+  --color-primary-light: #fb923c;   /* Lighter orange for subtle accents */
+  --color-dark: #374151;            /* Dark Gray - headers, borders, text */
+  --color-dark-light: #4b5563;      /* Lighter gray for secondary text */
+  --color-dark-lighter: #6b7280;    /* Even lighter gray for muted text */
+  --color-white: #ffffff;           /* Pure white backgrounds */
+  /* Status Colors (using our 2-color system) */
+  --color-success: #f97316;         /* Orange for success (positive actions) */
+  --color-warning: #374151;         /* Dark gray for warnings */
+  --color-error: #374151;           /* Dark gray for errors (with context) */
+  --color-info: #f97316;            /* Orange for info highlights */
   
-  /* Enhanced Background System */
-  --color-background: #fafbfc;
-  --color-background-alt: #f1f5f9;
-  --color-background-subtle: #f8fafc;
-  --color-surface: #ffffff;
-  --color-surface-dark: #334155;
-  --color-surface-elevated: #ffffff;
-  --color-border: rgba(148, 163, 184, 0.15);
-  --color-border-light: #e2e8f0;
-  --color-border-medium: #cbd5e1;
+  /* Clean Background System */
+  --color-background: #ffffff;      /* Pure white primary background */
+  --color-background-alt: #f9fafb;  /* Subtle off-white for variety */
+  --color-surface: #ffffff;         /* White cards and surfaces */
+  --color-surface-dark: #374151;    /* Dark gray for headers */
+  --color-border: #374151;          /* Dark gray borders */
+  --color-border-light: #d1d5db;    /* Light gray for subtle borders */
+  --color-border-orange: #f97316;   /* Orange for active borders */
   
-  /* Typography with Better Hierarchy */
-  --color-text-primary: #0f172a;
-  --color-text-secondary: #64748b;
-  --color-text-tertiary: #94a3b8;
-  --color-text-inverse: #ffffff;
-  --color-text-muted: #a0aec0;
+  /* 2-Color Typography System */
+  --color-text-primary: #374151;    /* Dark gray for main text */
+  --color-text-secondary: #6b7280;  /* Medium gray for secondary text */
+  --color-text-orange: #f97316;     /* Orange for highlights & numbers */
+  --color-text-inverse: #ffffff;    /* White text on dark backgrounds */
+  --color-text-muted: #9ca3af;      /* Light gray for muted text */
   
   /* Enhanced Shadow System */
   --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
@@ -179,7 +174,7 @@
     background: var(--color-surface);
     border: 1px solid var(--color-border-light);
     box-shadow: var(--shadow-card);
-    transition: all var(--duration-normal) var(--easing-ease-out);
+    transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
   }
@@ -191,14 +186,14 @@
     left: 0;
     right: 0;
     height: 2px;
-    background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+    background: var(--color-primary);
     transform: scaleX(0);
     transition: transform var(--duration-normal) var(--easing-ease-out);
   }
   
   .card:hover {
     box-shadow: var(--shadow-card-hover);
-    border-color: var(--color-primary-lighter);
+    border-color: var(--color-border-orange);
   }
   
   .card:hover::before {
@@ -249,38 +244,39 @@
   }
   
   .btn-primary {
-    @apply text-white;
-    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+    @apply text-white font-semibold;
+    background: var(--color-primary);
     box-shadow: 0 4px 14px 0 rgba(249, 115, 22, 0.3);
     border: 1px solid transparent;
+    transition: all 0.3s ease;
   }
   
   .btn-primary:hover {
     box-shadow: 0 6px 20px 0 rgba(249, 115, 22, 0.4);
-    opacity: 0.95;
+    transform: translateY(-1px);
   }
   
   .btn-primary:active {
+    transform: translateY(0);
     box-shadow: 0 4px 14px 0 rgba(249, 115, 22, 0.3);
-    opacity: 1;
   }
   
   .btn-secondary {
-    @apply bg-white text-gray-700;
-    border: 1px solid var(--color-border-medium);
-    box-shadow: var(--shadow-xs);
+    @apply text-white font-semibold;
+    background: var(--color-dark);
+    border: 1px solid var(--color-dark);
+    box-shadow: 0 2px 8px 0 rgba(55, 65, 81, 0.2);
+    transition: all 0.3s ease;
   }
   
   .btn-secondary:hover {
-    @apply bg-gray-50;
     transform: translateY(-1px);
-    box-shadow: var(--shadow-sm);
-    border-color: var(--color-border-medium);
+    box-shadow: 0 4px 12px 0 rgba(55, 65, 81, 0.3);
   }
   
   .btn-secondary:active {
     transform: translateY(0);
-    box-shadow: var(--shadow-xs);
+    box-shadow: 0 2px 8px 0 rgba(55, 65, 81, 0.2);
   }
   
   .btn-ghost {
@@ -340,13 +336,19 @@
   
   /* Navigation Items */
   .nav-item {
-    @apply flex items-center px-4 py-3 mx-3 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-all duration-200;
+    @apply flex items-center px-4 py-3 mx-3 rounded-lg font-medium transition-all duration-300;
+    color: var(--color-text-primary);
+  }
+  
+  .nav-item:hover {
+    background: rgba(249, 115, 22, 0.1);
+    color: var(--color-primary);
   }
   
   .nav-item.active {
-    @apply text-white;
-    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
-    box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.3);
+    @apply text-white font-semibold;
+    background: var(--color-dark);
+    box-shadow: 0 4px 14px 0 rgba(55, 65, 81, 0.3);
   }
   
   .nav-icon {
@@ -512,6 +514,10 @@
     animation: fadeIn 0.5s var(--easing-ease-out);
   }
   
+  .animate-fade-in-slow {
+    animation: fadeIn 0.8s var(--easing-ease-out);
+  }
+  
   .animate-slide-up {
     animation: slideUp 0.4s var(--easing-ease-out);
   }
@@ -638,16 +644,26 @@
   
   /* Interactive Elements */
   .interactive-element {
-    transition: all var(--duration-normal) var(--easing-ease-out);
+    transition: all 0.3s ease;
     cursor: pointer;
   }
   
   .interactive-element:hover {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
   }
   
   .interactive-element:active {
     transform: translateY(0) scale(0.98);
+  }
+  
+  /* Premium meal card hover effects */
+  .meal-card-hover {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .meal-card-hover:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
   }
   
   /* Glass Effect */
@@ -767,10 +783,12 @@
 
 @keyframes pulse-glow {
   0%, 100% {
-    box-shadow: 0 0 5px rgba(59, 130, 246, 0.5);
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.7);
   }
   50% {
-    box-shadow: 0 0 20px rgba(59, 130, 246, 0.8);
+    transform: scale(1.05);
+    box-shadow: 0 0 0 10px rgba(249, 115, 22, 0);
   }
 }
 
