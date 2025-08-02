@@ -43,7 +43,7 @@ const InteractiveMealCard: React.FC<InteractiveMealCardProps> = ({
 
   return (
     <div 
-      className="relative overflow-hidden bg-white rounded-2xl border border-gray-200 transition-all duration-300 hover:border-orange-500 hover:shadow-lg group cursor-pointer">
+      className="relative overflow-hidden bg-white rounded-2xl border border-gray-200 transition-all duration-300 hover:border-orange-500 hover:shadow-lg group cursor-pointer"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
