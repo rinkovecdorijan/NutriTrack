@@ -9,6 +9,7 @@ import ProtectedRoute from './components/auth/ProtectedRoute'
 import LoadingSpinner from './components/common/LoadingSpinner'
 import { SecurityProvider, SecurityMonitor } from './components/security/SecurityProvider'
 import { securityHardening } from './utils/securityHardening'
+import { ThemeProvider } from './contexts/ThemeContext'
 
 // Lazy load pages for better performance
 const LandingPage = lazy(() => import('./pages/LandingPage'))
@@ -75,8 +76,9 @@ function App() {
   }, [user, loading, location.pathname, location.hash, navigate])
   return (
     <CriticalErrorBoundary>
-      <SecurityProvider enableAutoScan={true} scanInterval={300000}>
-        <div className="min-h-screen gradient-bg">
+      <ThemeProvider>
+        <SecurityProvider enableAutoScan={true} scanInterval={300000}>
+          <div className="min-h-screen bg-primary">
           <Suspense fallback={<LoadingSpinner />}>
             <Routes>
               {/* Public Routes */}
@@ -139,8 +141,9 @@ function App() {
               },
             }}
           />
-        </div>
-      </SecurityProvider>
+          </div>
+        </SecurityProvider>
+      </ThemeProvider>
     </CriticalErrorBoundary>
   )
 }

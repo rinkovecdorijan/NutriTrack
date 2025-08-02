@@ -168,111 +168,115 @@ const ModernDashboard: React.FC<ModernDashboardProps> = ({ userMealTypes }) => {
   const waterPercentage = (healthStats.water.consumed / healthStats.water.target) * 100;
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4">
-      <div className="max-w-6xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Good morning! 👋</h1>
-          <p className="text-gray-600">{currentDate}</p>
+    <div className="min-h-screen bg-secondary pb-20">
+      {/* Modern Header */}
+      <div className="bg-primary px-6 pt-12 pb-8">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-3xl font-bold text-primary mb-2">Good morning! 👋</h1>
+            <p className="text-secondary opacity-80">{currentDate}</p>
+          </div>
+          <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2 bg-orange-500 px-3 py-2 rounded-full">
+              <span className="text-white font-bold text-sm">{Math.round(stepsPercentage)}%</span>
+              <Footprints className="w-4 h-4 text-white" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="px-6 space-y-6 -mt-4">
+
+        {/* Main Calorie Progress Card */}
+        <div className="modern-card p-6">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-lg font-bold text-primary">Daily Progress</h2>
+            <button className="p-2 bg-orange-500 text-white rounded-full hover:bg-orange-600 transition-colors">
+              <Plus className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="flex items-center justify-center mb-6">
+            <div className="relative">
+              <ProgressRing percentage={caloriesPercentage} size={160} strokeWidth={8} />
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <div className="text-3xl font-bold text-primary">{healthStats.calories.remaining}</div>
+                <div className="text-sm text-secondary">calories left</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Calorie Equation - MyFitnessPal Style */}
+          <div className="bg-tertiary rounded-2xl p-4">
+            <div className="flex items-center justify-between text-sm">
+              <div className="text-center">
+                <div className="font-bold text-primary text-lg">{healthStats.calories.target}</div>
+                <div className="text-secondary">Goal</div>
+              </div>
+              <div className="text-2xl text-secondary">-</div>
+              <div className="text-center">
+                <div className="font-bold text-orange-500 text-lg">{healthStats.calories.consumed}</div>
+                <div className="text-secondary">Food</div>
+              </div>
+              <div className="text-2xl text-secondary">+</div>
+              <div className="text-center">
+                <div className="font-bold text-green-500 text-lg">0</div>
+                <div className="text-secondary">Exercise</div>
+              </div>
+              <div className="text-2xl text-secondary">=</div>
+              <div className="text-center">
+                <div className={`font-bold text-lg ${
+                  healthStats.calories.remaining > 0 ? 'text-blue-500' : 'text-red-500'
+                }`}>
+                  {Math.abs(healthStats.calories.remaining)}
+                </div>
+                <div className="text-secondary">
+                  {healthStats.calories.remaining > 0 ? 'Remaining' : 'Over'}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Health Stats Row */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          {/* Calories Card */}
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 bg-orange-100 rounded-lg">
-                  <Target className="w-5 h-5 text-orange-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-900">Calories</h3>
-                  <p className="text-sm text-gray-500">Daily target</p>
-                </div>
-              </div>
-              <ProgressRing percentage={caloriesPercentage} size={60} strokeWidth={4} />
-            </div>
-            
-            <div className="space-y-2">
-              <div className="flex justify-between items-center">
-                <span className="text-2xl font-bold text-gray-900">
-                  {healthStats.calories.remaining}
-                </span>
-                <span className="text-sm text-gray-500">calories left</span>
-              </div>
-              <div className="text-sm text-gray-600">
-                {healthStats.calories.consumed} / {healthStats.calories.target} consumed
-              </div>
-            </div>
-          </div>
-
+        {/* Quick Stats Row */}
+        <div className="grid grid-cols-2 gap-4">
           {/* Steps Card */}
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <Footprints className="w-5 h-5 text-blue-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-900">Steps</h3>
-                  <p className="text-sm text-gray-500">Daily goal</p>
-                </div>
-              </div>
-              <ProgressRing percentage={stepsPercentage} size={60} strokeWidth={4} />
-            </div>
-            
-            <div className="space-y-2">
-              <div className="flex justify-between items-center">
-                <span className="text-2xl font-bold text-gray-900">
-                  {healthStats.steps.toLocaleString()}
-                </span>
-                <span className="text-sm text-gray-500">steps</span>
-              </div>
-              <div className="text-sm text-gray-600">
-                {Math.round(stepsPercentage)}% of {healthStats.stepGoal.toLocaleString()} goal
+          <div className="modern-card p-4">
+            <div className="flex items-center space-x-3 mb-3">
+              <Footprints className="w-6 h-6 text-orange-500" />
+              <div>
+                <h3 className="font-semibold text-primary text-sm">Steps</h3>
               </div>
             </div>
+            <div className="text-2xl font-bold text-primary">{healthStats.steps.toLocaleString()}</div>
+            <div className="text-sm text-secondary">{Math.round(stepsPercentage)}% of goal</div>
           </div>
 
-          {/* Activity Card */}
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-            <div className="flex items-center space-x-3 mb-4">
-              <div className="p-2 bg-green-100 rounded-lg">
-                <Activity className="w-5 h-5 text-green-600" />
+          {/* Water Card */}
+          <div className="modern-card p-4">
+            <div className="flex items-center space-x-3 mb-3">
+              <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
+                <div className="w-3 h-3 bg-white rounded-full"></div>
               </div>
               <div>
-                <h3 className="font-semibold text-gray-900">Activity</h3>
-                <p className="text-sm text-gray-500">Today's stats</p>
+                <h3 className="font-semibold text-primary text-sm">Water</h3>
               </div>
             </div>
-            
-            <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="text-2xl font-bold text-gray-900">
-                  {healthStats.activeMinutes}
-                </span>
-                <span className="text-sm text-gray-500">active mins</span>
-              </div>
-              {healthStats.heartRate && (
-                <div className="flex items-center space-x-2 text-sm text-gray-600">
-                  <Heart className="w-4 h-4 text-red-500" />
-                  <span>{healthStats.heartRate} bpm avg</span>
-                </div>
-              )}
-            </div>
+            <div className="text-2xl font-bold text-primary">{(healthStats.water.consumed / 1000).toFixed(1)}L</div>
+            <div className="text-sm text-secondary">{Math.round(waterPercentage)}% of goal</div>
           </div>
         </div>
 
         {/* Today's Meals */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+        <div className="modern-card p-6">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center space-x-3">
               <div className="p-2 bg-orange-100 rounded-lg">
                 <Clock className="w-5 h-5 text-orange-600" />
               </div>
               <div>
-                <h3 className="text-lg font-semibold text-gray-900">Today's Meals</h3>
-                <p className="text-sm text-gray-500">
+                <h3 className="text-lg font-semibold text-primary">Today's Meals</h3>
+                <p className="text-sm text-secondary">
                   {todaysMeals.filter(m => m.completed).length} of {todaysMeals.length} completed
                 </p>
               </div>
@@ -285,18 +289,18 @@ const ModernDashboard: React.FC<ModernDashboardProps> = ({ userMealTypes }) => {
                 key={meal.id}
                 className={`p-4 rounded-xl border-2 transition-all ${
                   meal.completed 
-                    ? 'border-green-200 bg-green-50' 
-                    : 'border-gray-200 bg-white hover:border-orange-200'
+                    ? 'border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-700' 
+                    : 'border-gray-200 dark:border-gray-700 bg-tertiary hover:border-orange-200 dark:hover:border-orange-600'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
                     <span className="text-2xl">{getMealEmoji(meal.type)}</span>
                     <div>
-                      <h4 className={`font-medium ${meal.completed ? 'text-green-900' : 'text-gray-900'}`}>
+                      <h4 className={`font-medium ${meal.completed ? 'text-green-900 dark:text-green-100' : 'text-primary'}`}>
                         {meal.name}
                       </h4>
-                      <div className="flex items-center space-x-2 text-sm text-gray-500">
+                      <div className="flex items-center space-x-2 text-sm text-secondary">
                         <span className="capitalize">{meal.type}</span>
                         <span>•</span>
                         <span>{meal.calories} cal</span>
@@ -310,8 +314,8 @@ const ModernDashboard: React.FC<ModernDashboardProps> = ({ userMealTypes }) => {
                     onClick={() => toggleMealComplete(meal.id)}
                     className={`p-2 rounded-lg transition-colors ${
                       meal.completed
-                        ? 'bg-green-100 text-green-600 hover:bg-green-200'
-                        : 'bg-gray-100 text-gray-400 hover:bg-orange-100 hover:text-orange-600'
+                        ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50'
+                        : 'bg-tertiary text-secondary hover:bg-orange-100 dark:hover:bg-orange-900/30 hover:text-orange-600'
                     }`}
                   >
                     <CheckCircle className="w-5 h-5" />
@@ -323,7 +327,7 @@ const ModernDashboard: React.FC<ModernDashboardProps> = ({ userMealTypes }) => {
         </div>
 
         {/* Health Integration CTA */}
-        <div className="bg-gradient-to-r from-orange-500 to-orange-600 rounded-2xl p-6 text-white">
+        <div className="modern-card p-6 bg-gradient-to-r from-orange-500 to-orange-600 text-white border-none">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-lg font-semibold mb-2">Connect Health Apps</h3>

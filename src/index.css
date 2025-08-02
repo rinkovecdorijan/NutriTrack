@@ -5,35 +5,63 @@
 
 /* NutriTrack Enhanced Design System */
 :root {
-  /* Premium 2-Color System: Dark Gray + Orange Only */
+  /* Modern Theme System - Orange + Gray */
   --color-primary: #f97316;         /* Orange - buttons, active states, highlights */
   --color-primary-dark: #ea580c;    /* Darker orange for hover states */
   --color-primary-light: #fb923c;   /* Lighter orange for subtle accents */
-  --color-dark: #374151;            /* Dark Gray - headers, borders, text */
-  --color-dark-light: #4b5563;      /* Lighter gray for secondary text */
-  --color-dark-lighter: #6b7280;    /* Even lighter gray for muted text */
-  --color-white: #ffffff;           /* Pure white backgrounds */
-  /* Status Colors (using our 2-color system) */
-  --color-success: #f97316;         /* Orange for success (positive actions) */
-  --color-warning: #374151;         /* Dark gray for warnings */
-  --color-error: #374151;           /* Dark gray for errors (with context) */
-  --color-info: #f97316;            /* Orange for info highlights */
+  --color-primary-lighter: #ffedd5; /* Very light orange for backgrounds */
   
-  /* Clean Background System */
-  --color-background: #ffffff;      /* Pure white primary background */
-  --color-background-alt: #f9fafb;  /* Subtle off-white for variety */
-  --color-surface: #ffffff;         /* White cards and surfaces */
-  --color-surface-dark: #374151;    /* Dark gray for headers */
-  --color-border: #374151;          /* Dark gray borders */
-  --color-border-light: #d1d5db;    /* Light gray for subtle borders */
-  --color-border-orange: #f97316;   /* Orange for active borders */
+  /* Gray Scale */
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1f2937;
+  --color-gray-900: #111827;
+  /* Status Colors */
+  --color-success: #10b981;         /* Green for success */
+  --color-warning: #f59e0b;         /* Amber for warnings */
+  --color-error: #ef4444;           /* Red for errors */
+  --color-info: #3b82f6;            /* Blue for info */
   
-  /* 2-Color Typography System */
-  --color-text-primary: #374151;    /* Dark gray for main text */
-  --color-text-secondary: #6b7280;  /* Medium gray for secondary text */
-  --color-text-orange: #f97316;     /* Orange for highlights & numbers */
-  --color-text-inverse: #ffffff;    /* White text on dark backgrounds */
-  --color-text-muted: #9ca3af;      /* Light gray for muted text */
+  /* Light Theme Variables */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f9fafb;
+  --bg-tertiary: #f3f4f6;
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+  --text-tertiary: #9ca3af;
+  --border-primary: #e5e7eb;
+  --border-secondary: #d1d5db;
+  --shadow-color: rgba(0, 0, 0, 0.1);
+}
+
+.dark {
+  /* Dark Theme Variables */
+  --bg-primary: #111827;
+  --bg-secondary: #1f2937;
+  --bg-tertiary: #374151;
+  --text-primary: #f9fafb;
+  --text-secondary: #d1d5db;
+  --text-tertiary: #9ca3af;
+  --border-primary: #374151;
+  --border-secondary: #4b5563;
+  --shadow-color: rgba(0, 0, 0, 0.3);
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 var(--shadow-color);
+  --shadow-md: 0 4px 6px -1px var(--shadow-color);
+  --shadow-lg: 0 10px 15px -3px var(--shadow-color);
+  --shadow-xl: 0 20px 25px -5px var(--shadow-color);
+  
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 300ms ease;
+  --transition-slow: 500ms ease;
   
   /* Enhanced Shadow System */
   --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
@@ -171,10 +199,10 @@
   /* Enhanced Modern Cards */
   .card {
     @apply rounded-xl p-6;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border-light);
-    box-shadow: var(--shadow-card);
-    transition: all 0.3s ease;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-primary);
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition-normal);
     position: relative;
     overflow: hidden;
   }
@@ -244,11 +272,11 @@
   }
   
   .btn-primary {
-    @apply text-white font-semibold;
+    @apply text-white font-semibold px-6 py-3 rounded-xl;
     background: var(--color-primary);
-    box-shadow: 0 4px 14px 0 rgba(249, 115, 22, 0.3);
+    box-shadow: var(--shadow-md);
     border: 1px solid transparent;
-    transition: all 0.3s ease;
+    transition: var(--transition-normal);
   }
   
   .btn-primary:hover {
@@ -262,11 +290,12 @@
   }
   
   .btn-secondary {
-    @apply text-white font-semibold;
-    background: var(--color-dark);
-    border: 1px solid var(--color-dark);
-    box-shadow: 0 2px 8px 0 rgba(55, 65, 81, 0.2);
-    transition: all 0.3s ease;
+    @apply font-semibold px-6 py-3 rounded-xl;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-primary);
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition-normal);
   }
   
   .btn-secondary:hover {
@@ -643,28 +672,50 @@
   }
   
   /* Interactive Elements */
+  /* Modern Interactive Elements */
   .interactive-element {
-    transition: all 0.3s ease;
+    transition: var(--transition-normal);
     cursor: pointer;
   }
   
   .interactive-element:hover {
     transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
   }
   
   .interactive-element:active {
     transform: translateY(0) scale(0.98);
   }
   
-  /* Premium meal card hover effects */
-  .meal-card-hover {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  /* Modern Card Styles */
+  .modern-card {
+    @apply rounded-2xl;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-primary);
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition-normal);
   }
   
-  .meal-card-hover:hover {
-    transform: translateY(-4px) scale(1.02);
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  .modern-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-xl);
   }
+  
+  /* Theme-aware text classes */
+  .text-primary { color: var(--text-primary); }
+  .text-secondary { color: var(--text-secondary); }
+  .text-tertiary { color: var(--text-tertiary); }
+  .text-orange { color: var(--color-primary); }
+  
+  /* Theme-aware background classes */
+  .bg-primary { background-color: var(--bg-primary); }
+  .bg-secondary { background-color: var(--bg-secondary); }
+  .bg-tertiary { background-color: var(--bg-tertiary); }
+  .bg-orange { background-color: var(--color-primary); }
+  
+  /* Border classes */
+  .border-primary { border-color: var(--border-primary); }
+  .border-orange { border-color: var(--color-primary); }
   
   /* Glass Effect */
   .glass {

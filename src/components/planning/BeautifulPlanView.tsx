@@ -159,110 +159,129 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
   const selectedDays = getSelectedDays();
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="max-w-7xl mx-auto p-6">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-4xl font-bold text-gray-700 mb-2">
-              Your Meal Plan
-            </h1>
-            <p className="text-gray-600 text-lg">Plan your delicious meals for the week</p>
-          </div>
-          
-          <div className="flex items-center space-x-3">
-            <button 
-              className="p-3 text-gray-700 hover:text-orange-500 hover:bg-orange-50 rounded-xl transition-all duration-300 tooltip"
-              title="Refresh current plan"
-            >
-              <RefreshCw size={20} />
-            </button>
-            <button 
-              onClick={handleQuickFill}
-              className="px-4 py-2 text-gray-600 hover:text-orange-500 hover:bg-orange-50 rounded-xl font-medium transition-all duration-300"
-              title="Fill empty meals with smart suggestions"
-            >
-              Quick Fill
-            </button>
-            <button className="px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg hover:shadow-xl">
-              Generate New Plan
-            </button>
+    <div className="min-h-screen bg-secondary pb-20">
+      <div className="px-6 pt-6">
+        {/* Modern Header */}
+        <div className="bg-primary p-6 rounded-2xl mb-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-primary mb-2">
+                Weekly Meal Plan
+              </h1>
+              <p className="text-secondary opacity-80">Plan your delicious meals for the week</p>
+            </div>
+            
+            <div className="flex items-center space-x-3">
+              <button 
+                className="p-3 bg-orange-500 text-white rounded-full hover:bg-orange-600 transition-all duration-300"
+                title="Refresh current plan"
+              >
+                <RefreshCw size={20} />
+              </button>
+              <button 
+                onClick={handleQuickFill}
+                className="px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-xl font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-300"
+                title="Fill empty meals with smart suggestions"
+              >
+                Quick Fill
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Week Navigation */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 mb-8">
+        {/* Modern Week Calendar */}
+        <div className="modern-card p-6 mb-6">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center space-x-3">
-              <div className="p-2 bg-gray-100 rounded-lg">
-                <Calendar className="w-5 h-5 text-gray-700" />
+              <div className="p-2 bg-orange-100 rounded-lg">
+                <Calendar className="w-5 h-5 text-orange-600" />
               </div>
-              <h2 className="text-xl font-bold text-gray-700">Week View</h2>
+              <h2 className="text-xl font-bold text-primary">Week View</h2>
             </div>
             
             <div className="flex items-center space-x-2">
               <button
                 onClick={() => navigateWeek('prev')}
-                className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-all duration-300"
+                className="p-2 text-secondary hover:text-orange-500 hover:bg-orange-50 rounded-lg transition-all duration-300"
               >
                 <ChevronLeft size={20} />
               </button>
-              <span className="text-sm font-semibold text-gray-700 px-3">
+              <span className="text-sm font-semibold text-primary px-3">
                 {currentWeekStart.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
               </span>
               <button
                 onClick={() => navigateWeek('next')}
-                className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-all duration-300"
+                className="p-2 text-secondary hover:text-orange-500 hover:bg-orange-50 rounded-lg transition-all duration-300"
               >
                 <ChevronRight size={20} />
               </button>
             </div>
           </div>
 
-          {/* Day Selector */}
-          <div className="grid grid-cols-7 gap-2">
-            {weekData.map((day, index) => (
-              <button
-                key={index}
-                onClick={() => setSelectedDayIndex(Math.max(0, Math.min(index, 4)))}
-                className={`p-4 rounded-xl text-center transition-all duration-300 ${
-                  index >= selectedDayIndex && index < selectedDayIndex + 3
-                    ? 'bg-orange-500 text-white shadow-lg'
-                    : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200'
-                }`}
-              >
-                <div className="text-xs font-medium mb-1">
-                  {day.date.toLocaleDateString('en-US', { weekday: 'short' })}
-                </div>
-                <div className="text-lg font-bold">
-                  {day.date.getDate()}
-                </div>
-                <div className="text-xs opacity-75 mt-1">
-                  {day.totalCalories} cal
-                </div>
-              </button>
-            ))}
+          {/* Modern Day Selector */}
+          <div className="grid grid-cols-7 gap-3">
+            {weekData.map((day, index) => {
+              const isToday = day.date.toDateString() === new Date().toDateString();
+              const isSelected = index >= selectedDayIndex && index < selectedDayIndex + 3;
+              
+              return (
+                <button
+                  key={index}
+                  onClick={() => setSelectedDayIndex(Math.max(0, Math.min(index, 4)))}
+                  className={`p-4 rounded-2xl text-center transition-all duration-300 relative ${
+                    isSelected
+                      ? 'bg-orange-500 text-white shadow-lg scale-105'
+                      : 'bg-tertiary hover:bg-orange-50 dark:hover:bg-orange-900/20 text-primary border border-gray-200 dark:border-gray-700'
+                  }`}
+                >
+                  {isToday && (
+                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
+                  )}
+                  <div className="text-xs font-medium mb-1 opacity-80">
+                    {day.date.toLocaleDateString('en-US', { weekday: 'short' })}
+                  </div>
+                  <div className="text-lg font-bold">
+                    {day.date.getDate()}
+                  </div>
+                  <div className="text-xs opacity-75 mt-1">
+                    {day.totalCalories} cal
+                  </div>
+                  <div className="flex justify-center mt-2">
+                    <div className="flex space-x-1">
+                      {Object.values(day.meals).map((meal, mealIndex) => (
+                        <div
+                          key={mealIndex}
+                          className={`w-2 h-2 rounded-full ${
+                            meal ? 'bg-green-400' : 'bg-gray-300'
+                          }`}
+                        ></div>
+                      ))}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {/* 3-Day Detailed View */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {selectedDays.map((day, index) => (
-            <div key={index} className="bg-white rounded-3xl shadow-lg border border-gray-200 overflow-hidden hover:shadow-xl transition-all duration-300">
+            <div key={index} className="modern-card overflow-hidden hover:shadow-xl transition-all duration-300">
               {/* Day Header */}
-              <div className="bg-gray-700 p-6 text-white">
+              <div className="bg-gradient-to-r from-orange-500 to-orange-600 p-6 text-white">
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="text-xl font-bold">
                       {formatDate(day.date, selectedDayIndex + index)}
                     </h3>
-                    <p className="text-gray-300 text-sm">
+                    <p className="text-orange-100 text-sm">
                       {day.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}
                     </p>
                   </div>
                   <div className="text-right">
                     <div className="text-2xl font-bold">{day.totalCalories}</div>
-                    <div className="text-gray-300 text-xs">calories</div>
+                    <div className="text-orange-100 text-xs">calories</div>
                   </div>
                 </div>
               </div>
@@ -277,8 +296,8 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
                         <div className="group">
                           <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center space-x-2">
-                              <ChefHat size={16} className="text-gray-600" />
-                              <span className="text-sm font-medium text-gray-600 capitalize">
+                              <ChefHat size={16} className="text-orange-500" />
+                              <span className="text-sm font-medium text-primary capitalize">
                                 {mealType}
                               </span>
                             </div>
@@ -298,13 +317,13 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
                         </div>
                       ) : (
                         <div 
-                          className="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-orange-500 hover:bg-orange-50 transition-all duration-300 cursor-pointer group"
+                          className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-6 text-center hover:border-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-all duration-300 cursor-pointer group"
                           onClick={() => handleQuickAdd(mealType, selectedDayIndex + index)}
                         >
-                          <div className="flex flex-col items-center space-y-2 text-gray-400 group-hover:text-orange-500">
+                          <div className="flex flex-col items-center space-y-2 text-secondary group-hover:text-orange-500">
                             <Plus size={24} />
                             <span className="text-sm font-medium capitalize">Add {mealType}</span>
-                            <span className="text-xs text-gray-300 group-hover:text-orange-400">Click for suggestions</span>
+                            <span className="text-xs text-secondary group-hover:text-orange-400 opacity-60">Click for suggestions</span>
                           </div>
                         </div>
                       )}
@@ -315,10 +334,10 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
 
               {/* Day Footer */}
               <div className="px-6 pb-6">
-                <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
+                <div className="bg-tertiary rounded-xl p-4 border border-gray-200 dark:border-gray-700">
                   <div className="flex justify-between items-center text-sm">
-                    <span className="text-gray-600">Meals planned</span>
-                    <span className="font-semibold text-gray-700">
+                    <span className="text-secondary">Meals planned</span>
+                    <span className="font-semibold text-primary">
                       {Object.values(day.meals).filter(meal => meal).length} / {userMealTypes.length}
                     </span>
                   </div>
@@ -336,32 +355,32 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
         </div>
 
         {/* Weekly Summary */}
-        <div className="mt-12 bg-white rounded-2xl p-6 shadow-sm border border-gray-200">
-          <h3 className="text-xl font-bold text-gray-700 mb-4">Weekly Overview</h3>
+        <div className="mt-8 modern-card p-6">
+          <h3 className="text-xl font-bold text-primary mb-6">Weekly Overview</h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            <div className="text-center">
+            <div className="text-center p-4 bg-tertiary rounded-xl">
               <div className="text-2xl font-bold text-orange-500">
-                {weekData.reduce((sum, day) => sum + day.totalCalories, 0)}
+                {weekData.reduce((sum, day) => sum + day.totalCalories, 0).toLocaleString()}
               </div>
-              <div className="text-sm text-gray-600">Total Calories</div>
+              <div className="text-sm text-secondary">Total Calories</div>
             </div>
-            <div className="text-center">
+            <div className="text-center p-4 bg-tertiary rounded-xl">
               <div className="text-2xl font-bold text-orange-500">
                 {weekData.reduce((sum, day) => sum + Object.values(day.meals).filter(meal => meal).length, 0)}
               </div>
-              <div className="text-sm text-gray-600">Meals Planned</div>
+              <div className="text-sm text-secondary">Meals Planned</div>
             </div>
-            <div className="text-center">
+            <div className="text-center p-4 bg-tertiary rounded-xl">
               <div className="text-2xl font-bold text-orange-500">
-                {Math.round(weekData.reduce((sum, day) => sum + day.totalCalories, 0) / 7)}
+                {Math.round(weekData.reduce((sum, day) => sum + day.totalCalories, 0) / 7).toLocaleString()}
               </div>
-              <div className="text-sm text-gray-600">Avg Daily Calories</div>
+              <div className="text-sm text-secondary">Avg Daily Calories</div>
             </div>
-            <div className="text-center">
+            <div className="text-center p-4 bg-tertiary rounded-xl">
               <div className="text-2xl font-bold text-orange-500">
                 {weekData.filter(day => Object.values(day.meals).filter(meal => meal).length === userMealTypes.length).length}
               </div>
-              <div className="text-sm text-gray-600">Complete Days</div>
+              <div className="text-sm text-secondary">Complete Days</div>
             </div>
           </div>
         </div>

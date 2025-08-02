@@ -204,25 +204,24 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-3">Primary Goal</label>
-            <div className="grid grid-cols-2 gap-3">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-6">Primary Goal</label>
+            <div className="space-y-3">
               {[
-                { value: 'lose_weight', label: 'Lose Weight', emoji: '⬇️' },
-                { value: 'maintain_weight', label: 'Maintain', emoji: '⚖️' },
-                { value: 'gain_weight', label: 'Gain Weight', emoji: '⬆️' },
-                { value: 'build_muscle', label: 'Build Muscle', emoji: '💪' }
+                { value: 'lose_weight', label: 'Lose Weight' },
+                { value: 'maintain_weight', label: 'Maintain Weight' },
+                { value: 'gain_weight', label: 'Gain Weight' },
+                { value: 'build_muscle', label: 'Build Muscle' }
               ].map((option) => (
                 <button
                   key={option.value}
                   onClick={() => updateData({ goal: option.value as any })}
-                  className={`p-4 text-center rounded-xl border-2 transition-colors ${
+                  className={`w-full p-4 text-left rounded-2xl border transition-all duration-300 ${
                     data.goal === option.value
-                      ? 'border-blue-500 bg-blue-50'
-                      : 'border-gray-200 hover:border-gray-300'
+                      ? 'border-orange-500 bg-orange-50 dark:bg-orange-900/20 text-orange-900 dark:text-orange-100'
+                      : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 hover:border-gray-300 dark:hover:border-gray-600'
                   }`}
                 >
-                  <div className="text-2xl mb-2">{option.emoji}</div>
-                  <div className="font-medium text-gray-900">{option.label}</div>
+                  <div className="font-semibold">{option.label}</div>
                 </button>
               ))}
             </div>
@@ -348,24 +347,42 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
   const progress = ((currentStep + 1) / steps.length) * 100;
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
-      {/* Header with Progress */}
-      <header className="bg-white shadow-sm border-b border-gray-200 px-6 py-4">
-        <div className="flex items-center justify-between mb-4">
-          <div className="text-sm text-gray-600">
-            Step {currentStep + 1} of {steps.length}
-          </div>
-          <div className="text-sm font-medium text-green-600">
-            {Math.round(progress)}% Complete
-          </div>
-        </div>
-        
-        {/* Progress Bar */}
-        <div className="w-full bg-gray-200 rounded-full h-2">
-          <div 
-            className="bg-gradient-to-r from-green-400 to-blue-500 h-2 rounded-full transition-all duration-500 ease-out"
-            style={{ width: `${progress}%` }}
-          />
+    <div className="min-h-screen bg-white dark:bg-gray-900 flex flex-col">
+      {/* Cal.ai Style Header */}
+      <header className="px-6 pt-12 pb-6">
+        <div className="flex items-center justify-between mb-8">
+          {/* Back button */}
+          <button
+            onClick={prevStep}
+            disabled={currentStep === 0}
+            className={`p-3 rounded-full transition-all duration-300 ${
+              currentStep === 0
+                ? 'bg-gray-50 dark:bg-gray-900 text-gray-300 dark:text-gray-600 cursor-not-allowed'
+                : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
+            }`}
+          >
+            <ChevronLeft size={24} />
+          </button>
+
+          {/* Progress indicator - only show after welcome */}
+          {currentStep > 0 && (
+            <div className="flex-1 mx-8">
+              <div className="flex items-center space-x-2">
+                <div className="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-1">
+                  <div 
+                    className="bg-orange-500 h-1 rounded-full transition-all duration-500 ease-out"
+                    style={{ width: `${((currentStep) / (steps.length - 1)) * 100}%` }}
+                  />
+                </div>
+                <span className="text-sm font-medium text-gray-600 dark:text-gray-400 min-w-[3rem]">
+                  {currentStep} of {steps.length - 1}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* Placeholder for symmetry */}
+          <div className="w-12" />
         </div>
       </header>
 
@@ -383,37 +400,22 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
         </div>
       </main>
 
-      {/* Navigation */}
-      <footer className="bg-white border-t border-gray-200 px-6 py-4">
-        <div className="max-w-md mx-auto flex justify-between items-center">
-          <button
-            onClick={prevStep}
-            disabled={currentStep === 0}
-            className={`flex items-center space-x-2 px-4 py-2 rounded-xl transition-colors ${
-              currentStep === 0
-                ? 'text-gray-400 cursor-not-allowed'
-                : 'text-gray-600 hover:bg-gray-100'
-            }`}
-          >
-            <ChevronLeft size={20} />
-            <span>Back</span>
-          </button>
-
+      {/* Cal.ai Style Footer */}
+      <footer className="px-6 pb-8">
+        <div className="max-w-md mx-auto">
           {currentStep === steps.length - 1 ? (
             <button
               onClick={handleComplete}
-              className="flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-xl hover:from-green-600 hover:to-blue-600 transition-all duration-200 font-medium"
+              className="w-full py-4 px-6 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl font-semibold text-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition-all duration-300 shadow-lg"
             >
-              <span>Start My Journey</span>
-              <Sparkles size={20} />
+              Start My Journey
             </button>
           ) : (
             <button
               onClick={nextStep}
-              className="flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-xl hover:from-green-600 hover:to-blue-600 transition-all duration-200 font-medium"
+              className="w-full py-4 px-6 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl font-semibold text-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition-all duration-300 shadow-lg"
             >
-              <span>Next</span>
-              <ChevronRight size={20} />
+              Continue
             </button>
           )}
         </div>
