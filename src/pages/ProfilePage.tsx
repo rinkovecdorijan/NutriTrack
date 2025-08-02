@@ -179,7 +179,7 @@ const ProfilePage: React.FC = () => {
               </Link>
             </div>
             <div className="flex items-center space-x-2">
-              <span className="text-2xl font-bold bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">
+              <span className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-orange-800 bg-clip-text text-transparent">
                 NutriTrack
               </span>
             </div>
@@ -192,7 +192,7 @@ const ProfilePage: React.FC = () => {
           {/* Profile Header */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <div className="flex items-center space-x-4">
-              <div className="w-16 h-16 bg-gradient-to-br from-green-400 to-blue-500 rounded-full flex items-center justify-center">
+              <div className="w-16 h-16 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center">
                 <User className="w-8 h-8 text-white" />
               </div>
               <div>
@@ -205,8 +205,8 @@ const ProfilePage: React.FC = () => {
           {/* Personal Information */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <div className="flex items-center space-x-3 mb-6">
-              <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                <User className="w-5 h-5 text-green-600" />
+              <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                <User className="w-5 h-5 text-orange-600" />
               </div>
               <h2 className="text-xl font-semibold text-gray-900">Personal Information</h2>
             </div>
@@ -219,7 +219,7 @@ const ProfilePage: React.FC = () => {
                     type="text"
                     value={profileData.name}
                     onChange={(e) => setProfileData(prev => ({ ...prev, name: e.target.value }))}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-colors"
                     placeholder="Enter your full name"
                   />
                 </div>
@@ -243,7 +243,7 @@ const ProfilePage: React.FC = () => {
                     type="number"
                     value={profileData.age}
                     onChange={(e) => setProfileData(prev => ({ ...prev, age: Number(e.target.value) }))}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-colors"
                     min="1"
                     max="120"
                   />
@@ -255,7 +255,7 @@ const ProfilePage: React.FC = () => {
                     type="number"
                     value={profileData.weight}
                     onChange={(e) => setProfileData(prev => ({ ...prev, weight: Number(e.target.value) }))}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-colors"
                     min="20"
                     max="300"
                     step="0.1"
@@ -268,7 +268,7 @@ const ProfilePage: React.FC = () => {
                     type="number"
                     value={profileData.height}
                     onChange={(e) => setProfileData(prev => ({ ...prev, height: Number(e.target.value) }))}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-colors"
                     min="100"
                     max="250"
                   />
@@ -303,7 +303,7 @@ const ProfilePage: React.FC = () => {
                   type="number"
                   value={profileData.calorie_goal}
                   onChange={(e) => setProfileData(prev => ({ ...prev, calorie_goal: Number(e.target.value) }))}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-colors"
                   min="1000"
                   max="5000"
                   step="50"
@@ -317,7 +317,7 @@ const ProfilePage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isUpdating || loading}
-                  className="flex items-center space-x-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center space-x-2 bg-orange-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-orange-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isUpdating ? (
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -333,8 +333,8 @@ const ProfilePage: React.FC = () => {
           {/* Account Security */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <div className="flex items-center space-x-3 mb-6">
-              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                <Lock className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                <Lock className="w-5 h-5 text-orange-600" />
               </div>
               <h2 className="text-xl font-semibold text-gray-900">Account Security</h2>
             </div>
@@ -357,7 +357,7 @@ const ProfilePage: React.FC = () => {
                         type={passwordForm.showPassword ? 'text' : 'password'}
                         value={passwordForm.newPassword}
                         onChange={(e) => setPasswordForm(prev => ({ ...prev, newPassword: e.target.value }))}
-                        className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                        className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-colors"
                         placeholder="Enter new password"
                         minLength={6}
                       />
@@ -377,7 +377,7 @@ const ProfilePage: React.FC = () => {
                       type={passwordForm.showPassword ? 'text' : 'password'}
                       value={passwordForm.confirmPassword}
                       onChange={(e) => setPasswordForm(prev => ({ ...prev, confirmPassword: e.target.value }))}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-colors"
                       placeholder="Confirm new password"
                     />
                   </div>
@@ -386,7 +386,7 @@ const ProfilePage: React.FC = () => {
                     <button
                       type="submit"
                       disabled={isUpdating}
-                      className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-xl font-medium hover:bg-blue-700 transition-colors disabled:opacity-50"
+                      className="flex items-center space-x-2 bg-orange-600 text-white px-4 py-2 rounded-xl font-medium hover:bg-orange-700 transition-colors disabled:opacity-50"
                     >
                       <Save className="w-4 h-4" />
                       <span>Update Password</span>

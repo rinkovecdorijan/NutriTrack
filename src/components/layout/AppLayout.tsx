@@ -145,7 +145,7 @@ const AppLayout: React.FC = () => {
                 <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50 animate-slide-down glass">
                   <button
                     onClick={() => {
-                      setActiveTab('profile');
+                      navigate('/profile');
                       setShowProfileDropdown(false);
                     }}
                     className="w-full flex items-center px-4 py-2 text-left text-gray-700 hover:bg-gray-100 transition-colors"
