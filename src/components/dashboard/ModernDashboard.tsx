@@ -42,7 +42,7 @@ interface ModernDashboardProps {
 }
 
 const ModernDashboard: React.FC<ModernDashboardProps> = ({ userMealTypes }) => {
-  const [healthStats] = useState<HealthStats>({
+  const [healthStats, setHealthStats] = useState<HealthStats>({
     steps: 7245,
     stepGoal: 10000,
     calories: {
@@ -58,7 +58,7 @@ const ModernDashboard: React.FC<ModernDashboardProps> = ({ userMealTypes }) => {
     heartRate: 72
   });
 
-  const [todaysMeals] = useState<TodaysMeal[]>([
+  const [todaysMeals, setTodaysMeals] = useState<TodaysMeal[]>([
     {
       id: '1',
       name: 'Greek Yogurt Bowl',
@@ -153,8 +153,45 @@ const ModernDashboard: React.FC<ModernDashboardProps> = ({ userMealTypes }) => {
   };
 
   const toggleMealComplete = (mealId: string) => {
-    // Update meal completion status
-    console.log('Toggle meal:', mealId);
+    setTodaysMeals(prevMeals => {
+      const updatedMeals = prevMeals.map(meal => {
+        if (meal.id === mealId) {
+          const updatedMeal = { ...meal, completed: !meal.completed };
+          
+          // Update calorie stats with animation
+          setHealthStats(prevStats => {
+            const calorieChange = updatedMeal.completed ? meal.calories : -meal.calories;
+            const newConsumed = prevStats.calories.consumed + calorieChange;
+            const newRemaining = prevStats.calories.target - newConsumed;
+            
+            // Trigger animation by adding a CSS class
+            setTimeout(() => {
+              const progressElement = document.querySelector('.calories-progress');
+              if (progressElement) {
+                progressElement.classList.add('animate-bounce');
+                setTimeout(() => {
+                  progressElement.classList.remove('animate-bounce');
+                }, 1000);
+              }
+            }, 100);
+            
+            return {
+              ...prevStats,
+              calories: {
+                ...prevStats.calories,
+                consumed: newConsumed,
+                remaining: newRemaining
+              }
+            };
+          });
+          
+          return updatedMeal;
+        }
+        return meal;
+      });
+      
+      return updatedMeals;
+    });
   };
 
   const currentDate = new Date().toLocaleDateString('en-US', { 
@@ -187,51 +224,114 @@ const ModernDashboard: React.FC<ModernDashboardProps> = ({ userMealTypes }) => {
 
       <div className="px-6 space-y-6 -mt-4">
 
-        {/* Main Calorie Progress Card */}
-        <div className="modern-card p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-lg font-bold text-primary">Daily Progress</h2>
-            <button className="p-2 bg-orange-500 text-white rounded-full hover:bg-orange-600 transition-colors">
-              <Plus className="w-5 h-5" />
+        {/* Enhanced Daily Progress Card */}
+        <div className="modern-card p-6 bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/10 border border-orange-200 dark:border-orange-800">
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h2 className="text-2xl font-bold text-primary mb-1">Daily Progress</h2>
+              <p className="text-secondary text-sm">Track your nutrition goals</p>
+            </div>
+            <button className="p-3 bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-2xl hover:from-orange-600 hover:to-orange-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105">
+              <Plus className="w-6 h-6" />
             </button>
           </div>
 
-          <div className="flex items-center justify-center mb-6">
+          {/* Enhanced Progress Ring with Better Design */}
+          <div className="flex items-center justify-center mb-8">
             <div className="relative">
-              <ProgressRing percentage={caloriesPercentage} size={160} strokeWidth={8} />
+              {/* Animated background circle */}
+              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-orange-200 to-orange-300 dark:from-orange-900/30 dark:to-orange-800/20 animate-pulse opacity-20"></div>
+              
+              {/* Main progress ring */}
+              <div className="calories-progress">
+                <ProgressRing percentage={caloriesPercentage} size={180} strokeWidth={12} />
+              </div>
+              
+              {/* Center content with enhanced styling */}
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <div className="text-3xl font-bold text-primary">{healthStats.calories.remaining}</div>
-                <div className="text-sm text-secondary">calories left</div>
+                <div className="text-4xl font-black text-primary mb-1 animate-fade-in calories-progress">
+                  {healthStats.calories.remaining}
+                </div>
+                <div className="text-sm font-semibold text-secondary uppercase tracking-wide">
+                  calories left
+                </div>
+                <div className="w-8 h-0.5 bg-gradient-to-r from-orange-400 to-orange-600 rounded-full mt-2 animate-scale-in"></div>
+              </div>
+              
+              {/* Progress percentage indicator */}
+              <div className="absolute -top-4 right-0 bg-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg animate-bounce-in">
+                {Math.round(caloriesPercentage)}%
               </div>
             </div>
           </div>
 
-          {/* Calorie Equation - MyFitnessPal Style */}
-          <div className="bg-tertiary rounded-2xl p-4">
-            <div className="flex items-center justify-between text-sm">
-              <div className="text-center">
-                <div className="font-bold text-primary text-lg">{healthStats.calories.target}</div>
-                <div className="text-secondary">Goal</div>
+          {/* Modern Nutrition Breakdown */}
+          <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 shadow-inner border border-gray-100 dark:border-gray-700">
+            <h3 className="text-lg font-bold text-primary mb-4 text-center">Today's Breakdown</h3>
+            
+            <div className="grid grid-cols-3 gap-4 mb-6">
+              {/* Goal */}
+              <div className="text-center p-4 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/10 rounded-2xl border border-blue-200 dark:border-blue-800">
+                <div className="text-2xl font-bold text-blue-600 mb-1">{healthStats.calories.target}</div>
+                <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">Goal</div>
               </div>
-              <div className="text-2xl text-secondary">-</div>
-              <div className="text-center">
-                <div className="font-bold text-orange-500 text-lg">{healthStats.calories.consumed}</div>
-                <div className="text-secondary">Food</div>
+              
+              {/* Consumed */}
+              <div className="text-center p-4 bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/10 rounded-2xl border border-orange-200 dark:border-orange-800">
+                <div className="text-2xl font-bold text-orange-600 mb-1">{healthStats.calories.consumed}</div>
+                <div className="text-xs font-semibold text-orange-700 dark:text-orange-400">Eaten</div>
               </div>
-              <div className="text-2xl text-secondary">+</div>
-              <div className="text-center">
-                <div className="font-bold text-green-500 text-lg">0</div>
-                <div className="text-secondary">Exercise</div>
-              </div>
-              <div className="text-2xl text-secondary">=</div>
-              <div className="text-center">
-                <div className={`font-bold text-lg ${
-                  healthStats.calories.remaining > 0 ? 'text-blue-500' : 'text-red-500'
+              
+              {/* Remaining */}
+              <div className={`text-center p-4 rounded-2xl border ${
+                healthStats.calories.remaining > 0 
+                  ? 'bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/10 border-green-200 dark:border-green-800' 
+                  : 'bg-gradient-to-br from-red-50 to-red-100 dark:from-red-900/20 dark:to-red-800/10 border-red-200 dark:border-red-800'
+              }`}>
+                <div className={`text-2xl font-bold mb-1 ${
+                  healthStats.calories.remaining > 0 ? 'text-green-600' : 'text-red-600'
                 }`}>
                   {Math.abs(healthStats.calories.remaining)}
                 </div>
-                <div className="text-secondary">
-                  {healthStats.calories.remaining > 0 ? 'Remaining' : 'Over'}
+                <div className={`text-xs font-semibold ${
+                  healthStats.calories.remaining > 0 
+                    ? 'text-green-700 dark:text-green-400' 
+                    : 'text-red-700 dark:text-red-400'
+                }`}>
+                  {healthStats.calories.remaining > 0 ? 'Left' : 'Over'}
+                </div>
+              </div>
+            </div>
+
+            {/* Progress bars for macros */}
+            <div className="space-y-3">
+              <div>
+                <div className="flex justify-between items-center mb-1">
+                  <span className="text-sm font-medium text-primary">Protein</span>
+                  <span className="text-xs text-secondary">65g / 125g</span>
+                </div>
+                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                  <div className="bg-gradient-to-r from-purple-400 to-purple-600 h-2 rounded-full transition-all duration-1000 ease-out" style={{ width: '52%' }}></div>
+                </div>
+              </div>
+              
+              <div>
+                <div className="flex justify-between items-center mb-1">
+                  <span className="text-sm font-medium text-primary">Carbs</span>
+                  <span className="text-xs text-secondary">120g / 165g</span>
+                </div>
+                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                  <div className="bg-gradient-to-r from-blue-400 to-blue-600 h-2 rounded-full transition-all duration-1000 ease-out" style={{ width: '73%' }}></div>
+                </div>
+              </div>
+              
+              <div>
+                <div className="flex justify-between items-center mb-1">
+                  <span className="text-sm font-medium text-primary">Fat</span>
+                  <span className="text-xs text-secondary">45g / 65g</span>
+                </div>
+                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                  <div className="bg-gradient-to-r from-green-400 to-green-600 h-2 rounded-full transition-all duration-1000 ease-out" style={{ width: '69%' }}></div>
                 </div>
               </div>
             </div>
@@ -326,23 +426,6 @@ const ModernDashboard: React.FC<ModernDashboardProps> = ({ userMealTypes }) => {
           </div>
         </div>
 
-        {/* Health Integration CTA */}
-        <div className="modern-card p-6 bg-gradient-to-r from-orange-500 to-orange-600 text-white border-none">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-lg font-semibold mb-2">Connect Health Apps</h3>
-              <p className="text-orange-100 text-sm mb-4">
-                Sync with Apple Health or Google Fit for automatic tracking
-              </p>
-              <button className="bg-white text-orange-600 px-4 py-2 rounded-lg font-medium hover:bg-orange-50 transition-colors">
-                Connect Now
-              </button>
-            </div>
-            <div className="text-6xl opacity-20">
-              <Heart />
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

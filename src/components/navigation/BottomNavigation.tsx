@@ -50,46 +50,74 @@ const BottomNavigation: React.FC<BottomNavigationProps> = ({
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50">
-      {/* Modern Navigation Bar */}
-      <div className="mx-4 mb-4 rounded-2xl shadow-xl backdrop-blur-md bg-white/90 dark:bg-gray-800/90 border border-gray-200 dark:border-gray-700">
-        <div className="flex items-center justify-around px-2 py-3">
+      {/* Solid Modern Navigation Bar */}
+      <div className="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 shadow-2xl">
+        <div className="flex items-center justify-around px-4 py-2 max-w-md mx-auto">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => onTabChange(tab.id)}
-              className={`flex flex-col items-center justify-center min-w-[60px] py-2 px-3 rounded-xl transition-all duration-300 ${
+              className={`flex flex-col items-center justify-center min-w-[64px] py-3 px-2 rounded-2xl transition-all duration-300 relative ${
                 activeTab === tab.id
-                  ? 'text-orange-500 bg-orange-50 dark:bg-orange-900/20'
-                  : 'text-gray-600 dark:text-gray-400 hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/10'
+                  ? 'text-white'
+                  : 'text-gray-500 dark:text-gray-400 hover:text-orange-500'
               }`}
             >
-              <div className={`transition-transform duration-300 ${
-                activeTab === tab.id ? 'scale-110' : 'scale-100'
+              {/* Active background with gradient */}
+              {activeTab === tab.id && (
+                <div className="absolute inset-0 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl shadow-lg animate-scale-in" />
+              )}
+              
+              {/* Icon with enhanced styling */}
+              <div className={`relative z-10 transition-all duration-300 ${
+                activeTab === tab.id ? 'scale-110 drop-shadow-sm' : 'scale-100'
               }`}>
-                {tab.icon}
+                {React.cloneElement(tab.icon as React.ReactElement, {
+                  size: activeTab === tab.id ? 26 : 24,
+                  strokeWidth: activeTab === tab.id ? 2.5 : 2
+                })}
               </div>
-              <span className={`text-xs font-medium mt-1 transition-all duration-300 ${
-                activeTab === tab.id ? 'opacity-100' : 'opacity-60'
+              
+              {/* Label with better typography */}
+              <span className={`relative z-10 text-xs font-semibold mt-1 transition-all duration-300 ${
+                activeTab === tab.id ? 'opacity-100 font-bold' : 'opacity-70'
               }`}>
                 {tab.label}
               </span>
+              
+              {/* Active indicator dot */}
+              {activeTab === tab.id && (
+                <div className="absolute -top-1 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-orange-300 rounded-full animate-pulse" />
+              )}
             </button>
           ))}
         </div>
+        
+        {/* Bottom safe area for iPhone */}
+        <div className="h-safe-area-inset-bottom bg-inherit" />
       </div>
 
-      {/* Floating Action Button */}
+      {/* Enhanced Floating Action Button */}
       {onFabClick && (
-        <button
-          onClick={onFabClick}
-          className="absolute bottom-20 right-6 w-14 h-14 rounded-full shadow-xl flex items-center justify-center transform transition-all duration-300 hover:scale-110 active:scale-95"
-          style={{
-            background: 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)',
-            boxShadow: '0 8px 32px rgba(249, 115, 22, 0.4)',
-          }}
-        >
-          <Plus size={28} className="text-white" />
-        </button>
+        <div className="absolute bottom-24 right-6">
+          <button
+            onClick={onFabClick}
+            className="relative w-16 h-16 rounded-full shadow-2xl flex items-center justify-center transform transition-all duration-300 hover:scale-110 active:scale-95 group"
+            style={{
+              background: 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)',
+              boxShadow: '0 12px 40px rgba(249, 115, 22, 0.5), 0 4px 12px rgba(0, 0, 0, 0.15)',
+            }}
+          >
+            {/* Animated background ring */}
+            <div className="absolute inset-0 rounded-full bg-gradient-to-br from-orange-400 to-orange-700 opacity-0 group-hover:opacity-20 transition-opacity duration-300 animate-pulse" />
+            
+            {/* Plus icon with rotation effect */}
+            <Plus size={32} className="text-white relative z-10 transition-transform duration-300 group-hover:rotate-90" strokeWidth={3} />
+            
+            {/* Glow effect */}
+            <div className="absolute inset-0 rounded-full bg-orange-500 opacity-30 blur-md scale-125 animate-pulse" />
+          </button>
+        </div>
       )}
     </div>
   );

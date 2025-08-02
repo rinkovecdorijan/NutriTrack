@@ -189,102 +189,174 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
           </div>
         </div>
 
-        {/* Modern Week Calendar */}
-        <div className="modern-card p-6 mb-6">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center space-x-3">
-              <div className="p-2 bg-orange-100 rounded-lg">
-                <Calendar className="w-5 h-5 text-orange-600" />
+        {/* Completely Redesigned Weekly Calendar Interface */}
+        <div className="modern-card p-0 mb-6 overflow-hidden">
+          {/* Calendar Header with Modern Design */}
+          <div className="bg-gradient-to-r from-orange-500 to-orange-600 p-6 text-white">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-2xl font-bold mb-1">Weekly Meal Plan</h2>
+                <p className="text-orange-100 text-sm">
+                  {currentWeekStart.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                </p>
               </div>
-              <h2 className="text-xl font-bold text-primary">Week View</h2>
-            </div>
-            
-            <div className="flex items-center space-x-2">
-              <button
-                onClick={() => navigateWeek('prev')}
-                className="p-2 text-secondary hover:text-orange-500 hover:bg-orange-50 rounded-lg transition-all duration-300"
-              >
-                <ChevronLeft size={20} />
-              </button>
-              <span className="text-sm font-semibold text-primary px-3">
-                {currentWeekStart.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
-              </span>
-              <button
-                onClick={() => navigateWeek('next')}
-                className="p-2 text-secondary hover:text-orange-500 hover:bg-orange-50 rounded-lg transition-all duration-300"
-              >
-                <ChevronRight size={20} />
-              </button>
+              
+              <div className="flex items-center space-x-3">
+                <button
+                  onClick={() => navigateWeek('prev')}
+                  className="p-3 bg-white/20 hover:bg-white/30 rounded-xl transition-all duration-300 backdrop-blur-sm"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+                <button
+                  onClick={() => navigateWeek('next')}
+                  className="p-3 bg-white/20 hover:bg-white/30 rounded-xl transition-all duration-300 backdrop-blur-sm"
+                >
+                  <ChevronRight size={20} />
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Modern Day Selector */}
-          <div className="grid grid-cols-7 gap-3">
-            {weekData.map((day, index) => {
-              const isToday = day.date.toDateString() === new Date().toDateString();
-              const isSelected = index >= selectedDayIndex && index < selectedDayIndex + 3;
-              
-              return (
-                <button
-                  key={index}
-                  onClick={() => setSelectedDayIndex(Math.max(0, Math.min(index, 4)))}
-                  className={`p-4 rounded-2xl text-center transition-all duration-300 relative ${
-                    isSelected
-                      ? 'bg-orange-500 text-white shadow-lg scale-105'
-                      : 'bg-tertiary hover:bg-orange-50 dark:hover:bg-orange-900/20 text-primary border border-gray-200 dark:border-gray-700'
-                  }`}
-                >
-                  {isToday && (
-                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
-                  )}
-                  <div className="text-xs font-medium mb-1 opacity-80">
-                    {day.date.toLocaleDateString('en-US', { weekday: 'short' })}
+          {/* Ultra-Modern Week Grid */}
+          <div className="p-6">
+            <div className="grid grid-cols-7 gap-2">
+              {weekData.map((day, index) => {
+                const isToday = day.date.toDateString() === new Date().toDateString();
+                const isSelected = index >= selectedDayIndex && index < selectedDayIndex + 3;
+                const completedMeals = Object.values(day.meals).filter(meal => meal).length;
+                const totalMeals = userMealTypes.length;
+                const completionPercentage = (completedMeals / totalMeals) * 100;
+                
+                return (
+                  <div key={index} className="relative">
+                    <button
+                      onClick={() => setSelectedDayIndex(Math.max(0, Math.min(index, 4)))}
+                      className={`w-full aspect-square rounded-3xl text-center transition-all duration-500 relative overflow-hidden group ${
+                        isSelected
+                          ? 'bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-2xl scale-110 z-10'
+                          : isToday
+                          ? 'bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-lg hover:scale-105'
+                          : 'bg-tertiary hover:bg-gradient-to-br hover:from-orange-50 hover:to-orange-100 text-primary border border-gray-200 dark:border-gray-700 hover:border-orange-300 hover:scale-105'
+                      }`}
+                    >
+                      {/* Background Pattern */}
+                      <div className="absolute inset-0 opacity-10">
+                        <div className="w-full h-full bg-gradient-to-br from-transparent via-white to-transparent"></div>
+                      </div>
+                      
+                      {/* Day Content */}
+                      <div className="relative z-10 p-3 h-full flex flex-col justify-between">
+                        <div>
+                          <div className="text-xs font-bold uppercase tracking-wider opacity-80 mb-1">
+                            {day.date.toLocaleDateString('en-US', { weekday: 'short' })}
+                          </div>
+                          <div className="text-2xl font-black">
+                            {day.date.getDate()}
+                          </div>
+                        </div>
+                        
+                        {/* Meal Completion Indicators */}
+                        <div className="space-y-1">
+                          <div className="flex justify-center space-x-1">
+                            {userMealTypes.map((mealType, mealIndex) => {
+                              const hasMeal = day.meals[mealType as keyof typeof day.meals];
+                              return (
+                                <div
+                                  key={mealIndex}
+                                  className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                                    hasMeal 
+                                      ? isSelected || isToday ? 'bg-white' : 'bg-green-500' 
+                                      : isSelected || isToday ? 'bg-white/40' : 'bg-gray-300'
+                                  }`}
+                                ></div>
+                              );
+                            })}
+                          </div>
+                          <div className={`text-xs font-semibold ${
+                            isSelected || isToday ? 'text-white/80' : 'text-secondary'
+                          }`}>
+                            {completedMeals}/{totalMeals} meals
+                          </div>
+                        </div>
+                      </div>
+                      
+                      {/* Progress Ring for Completed Days */}
+                      {completionPercentage === 100 && (
+                        <div className="absolute -top-2 -right-2 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center shadow-lg animate-bounce">
+                          <span className="text-white text-xs">✓</span>
+                        </div>
+                      )}
+                      
+                      {/* Today Indicator */}
+                      {isToday && !isSelected && (
+                        <div className="absolute -top-1 left-1/2 transform -translate-x-1/2 w-2 h-2 bg-blue-300 rounded-full animate-pulse"></div>
+                      )}
+                    </button>
                   </div>
-                  <div className="text-lg font-bold">
-                    {day.date.getDate()}
-                  </div>
-                  <div className="text-xs opacity-75 mt-1">
-                    {day.totalCalories} cal
-                  </div>
-                  <div className="flex justify-center mt-2">
-                    <div className="flex space-x-1">
-                      {Object.values(day.meals).map((meal, mealIndex) => (
-                        <div
-                          key={mealIndex}
-                          className={`w-2 h-2 rounded-full ${
-                            meal ? 'bg-green-400' : 'bg-gray-300'
-                          }`}
-                        ></div>
-                      ))}
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {/* 3-Day Detailed View */}
+        {/* Completely Redesigned Daily Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {selectedDays.map((day, index) => (
-            <div key={index} className="modern-card overflow-hidden hover:shadow-xl transition-all duration-300">
-              {/* Day Header */}
-              <div className="bg-gradient-to-r from-orange-500 to-orange-600 p-6 text-white">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-xl font-bold">
-                      {formatDate(day.date, selectedDayIndex + index)}
-                    </h3>
-                    <p className="text-orange-100 text-sm">
-                      {day.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}
-                    </p>
+          {selectedDays.map((day, index) => {
+            const isToday = day.date.toDateString() === new Date().toDateString();
+            const completedMeals = Object.values(day.meals).filter(meal => meal).length;
+            const totalMeals = userMealTypes.length;
+            const completionPercentage = (completedMeals / totalMeals) * 100;
+            
+            return (
+              <div key={index} className="group">
+                <div className={`modern-card overflow-hidden hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 ${
+                  isToday ? 'ring-2 ring-blue-500 ring-opacity-50' : ''
+                }`}>
+                  {/* Enhanced Day Header */}
+                  <div className={`p-6 text-white relative overflow-hidden ${
+                    isToday 
+                      ? 'bg-gradient-to-br from-blue-500 via-blue-600 to-purple-600' 
+                      : 'bg-gradient-to-br from-gray-800 via-gray-900 to-black'
+                  }`}>
+                    {/* Animated background pattern */}
+                    <div className="absolute inset-0 opacity-10">
+                      <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-white/10 transform rotate-12 scale-150"></div>
+                    </div>
+                    
+                    <div className="relative z-10 flex items-center justify-between">
+                      <div>
+                        <h3 className="text-2xl font-black mb-1">
+                          {formatDate(day.date, selectedDayIndex + index)}
+                        </h3>
+                        <p className="text-white/80 text-sm font-medium">
+                          {day.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}
+                        </p>
+                        {isToday && (
+                          <div className="mt-2 flex items-center space-x-2">
+                            <div className="w-2 h-2 bg-blue-300 rounded-full animate-pulse"></div>
+                            <span className="text-xs font-semibold text-blue-200">TODAY</span>
+                          </div>
+                        )}
+                      </div>
+                      
+                      <div className="text-right">
+                        <div className="text-3xl font-black">{day.totalCalories}</div>
+                        <div className="text-white/70 text-xs font-semibold uppercase tracking-wide">calories</div>
+                        
+                        {/* Completion Badge */}
+                        <div className={`mt-2 px-3 py-1 rounded-full text-xs font-bold ${
+                          completionPercentage === 100 
+                            ? 'bg-green-500 text-white' 
+                            : completionPercentage > 0 
+                            ? 'bg-orange-500 text-white'
+                            : 'bg-white/20 text-white/70'
+                        }`}>
+                          {Math.round(completionPercentage)}% Complete
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <div className="text-2xl font-bold">{day.totalCalories}</div>
-                    <div className="text-orange-100 text-xs">calories</div>
-                  </div>
-                </div>
-              </div>
 
               {/* Meals */}
               <div className="p-6 space-y-4">
