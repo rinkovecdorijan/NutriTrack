@@ -423,7 +423,8 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
                 </div>
               </div>
             </div>
-          ))}
+          );
+        })}
         </div>
 
         {/* Weekly Summary */}
