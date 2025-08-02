@@ -124,7 +124,7 @@ const AppLayout: React.FC = () => {
                 onClick={() => setShowProfileDropdown(!showProfileDropdown)}
                 className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100 transition-colors interactive-element"
               >
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center">
                   <span className="text-white font-semibold">
                     {getUserInitials(user?.user_metadata?.name, user?.email)}
                   </span>
@@ -142,7 +142,7 @@ const AppLayout: React.FC = () => {
 
               {/* Profile Dropdown */}
               {showProfileDropdown && (
-                <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50 animate-slide-down glass">
+                <div className="absolute right-0 mt-2 w-56 bg-white/95 backdrop-blur-sm rounded-lg shadow-lg border border-gray-200 py-2 z-50 animate-slide-down">
                   <button
                     onClick={() => {
                       navigate('/profile');
@@ -188,7 +188,7 @@ const AppLayout: React.FC = () => {
       {/* Overlay to close dropdown */}
       {showProfileDropdown && (
         <div
-          className="fixed inset-0 z-40 backdrop-blur"
+          className="fixed inset-0 z-40"
           onClick={() => setShowProfileDropdown(false)}
         />
       )}

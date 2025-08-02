@@ -143,19 +143,19 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
   const selectedDays = getSelectedDays();
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white">
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
       <div className="max-w-7xl mx-auto p-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-orange-600 to-orange-800 bg-clip-text text-transparent mb-2">
+            <h1 className="text-4xl font-bold text-gray-900 mb-2">
               Your Meal Plan
             </h1>
             <p className="text-gray-600 text-lg">Plan your delicious meals for the week</p>
           </div>
           
           <div className="flex items-center space-x-4">
-            <button className="p-3 text-gray-600 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-all duration-300">
+            <button className="p-3 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-xl transition-all duration-300">
               <RefreshCw size={20} />
             </button>
             <button className="px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-medium transition-all duration-300 shadow-lg hover:shadow-xl">
@@ -168,8 +168,8 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-8">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center space-x-3">
-              <div className="p-2 bg-orange-100 rounded-lg">
-                <Calendar className="w-5 h-5 text-orange-600" />
+              <div className="p-2 bg-gray-100 rounded-lg">
+                <Calendar className="w-5 h-5 text-gray-600" />
               </div>
               <h2 className="text-xl font-semibold text-gray-900">Week View</h2>
             </div>
@@ -201,7 +201,7 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
                 onClick={() => setSelectedDayIndex(Math.max(0, Math.min(index, 4)))}
                 className={`p-4 rounded-xl text-center transition-all duration-300 ${
                   index >= selectedDayIndex && index < selectedDayIndex + 3
-                    ? 'bg-orange-500 text-white shadow-lg'
+                    ? 'bg-blue-500 text-white shadow-lg'
                     : 'bg-gray-50 hover:bg-gray-100 text-gray-700'
                 }`}
               >
@@ -224,19 +224,19 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
           {selectedDays.map((day, index) => (
             <div key={index} className="bg-white rounded-3xl shadow-lg border border-gray-100 overflow-hidden">
               {/* Day Header */}
-              <div className="bg-gradient-to-r from-orange-500 to-orange-600 p-6 text-white">
+              <div className="bg-gradient-to-r from-gray-800 to-gray-900 p-6 text-white">
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="text-xl font-bold">
                       {formatDate(day.date, selectedDayIndex + index)}
                     </h3>
-                    <p className="text-orange-100 text-sm">
+                    <p className="text-gray-300 text-sm">
                       {day.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}
                     </p>
                   </div>
                   <div className="text-right">
                     <div className="text-2xl font-bold">{day.totalCalories}</div>
-                    <div className="text-orange-100 text-xs">calories</div>
+                    <div className="text-gray-300 text-xs">calories</div>
                   </div>
                 </div>
               </div>
@@ -251,7 +251,7 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
                         <div className="group">
                           <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center space-x-2">
-                              <ChefHat size={16} className="text-orange-500" />
+                              <ChefHat size={16} className="text-gray-600" />
                               <span className="text-sm font-medium text-gray-600 capitalize">
                                 {mealType}
                               </span>
@@ -271,8 +271,8 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
                           />
                         </div>
                       ) : (
-                        <div className="border-2 border-dashed border-gray-200 rounded-xl p-6 text-center hover:border-orange-300 hover:bg-orange-50 transition-all duration-300 cursor-pointer group">
-                          <div className="flex flex-col items-center space-y-2 text-gray-400 group-hover:text-orange-500">
+                        <div className="border-2 border-dashed border-gray-200 rounded-xl p-6 text-center hover:border-gray-300 hover:bg-gray-50 transition-all duration-300 cursor-pointer group">
+                          <div className="flex flex-col items-center space-y-2 text-gray-400 group-hover:text-gray-600">
                             <Plus size={24} />
                             <span className="text-sm font-medium capitalize">Add {mealType}</span>
                           </div>
@@ -310,7 +310,7 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
           <h3 className="text-xl font-semibold text-gray-900 mb-4">Weekly Overview</h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             <div className="text-center">
-              <div className="text-2xl font-bold text-orange-600">
+              <div className="text-2xl font-bold text-gray-900">
                 {weekData.reduce((sum, day) => sum + day.totalCalories, 0)}
               </div>
               <div className="text-sm text-gray-600">Total Calories</div>
