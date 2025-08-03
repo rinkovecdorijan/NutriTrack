@@ -33,9 +33,9 @@ const OnboardingPage: React.FC = () => {
         if (!isMounted) return; // Component was unmounted, don't update state
         
         if (hasCompleted) {
-          // User has already completed onboarding, redirect to dashboard
-          console.log('OnboardingPage: User has completed onboarding, redirecting to dashboard');
-          navigate('/dashboard', { replace: true });
+          // User has already completed onboarding, redirect to main app
+          console.log('OnboardingPage: User has completed onboarding, redirecting to main app');
+          navigate('/app', { replace: true });
         } else {
           // User needs to complete onboarding
           console.log('OnboardingPage: User needs onboarding, showing onboarding flow');
@@ -59,9 +59,9 @@ const OnboardingPage: React.FC = () => {
   }, [user, navigate, checkOnboardingStatus]);
 
   const handleOnboardingComplete = () => {
-    // Redirect to dashboard after onboarding completion
-    console.log('OnboardingPage: Onboarding completed, redirecting to dashboard');
-    navigate('/dashboard', { replace: true });
+    // Redirect to main app after onboarding completion
+    console.log('OnboardingPage: Onboarding completed, redirecting to main app');
+    navigate('/app', { replace: true });
   };
 
   // Show loading while checking onboarding status

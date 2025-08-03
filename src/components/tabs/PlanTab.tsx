@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { Sparkles, Plus } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import BeautifulPlanView from '../planning/BeautifulPlanView';
-import useCostEffectiveMealPlanner from '../../hooks/useCostEffectiveMealPlanner';
+import { useState, useEffect } from 'react'
+import { Calendar, ChevronLeft, ChevronRight, Plus, Sparkles } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import BeautifulPlanView from '../planning/BeautifulPlanView'
+import useCostEffectiveMealPlanner from '../../hooks/useCostEffectiveMealPlanner'
 
-const PlanTab: React.FC = () => {
+function PlanTab() {
   const navigate = useNavigate();
   const {
     currentPlan,

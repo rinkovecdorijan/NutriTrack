@@ -9,7 +9,8 @@
       "Bash(npm run build:*)",
       "Bash(node:*)",
       "Bash(mkdir:*)",
-      "Bash(touch:*)"
+      "Bash(touch:*)",
+      "Bash(npm run dev:*)"
     ],
     "deny": []
   }

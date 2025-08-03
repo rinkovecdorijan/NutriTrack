@@ -1,7 +1,6 @@
-import React from 'react';
-import { Camera, Plus, Search, Zap } from 'lucide-react';
+import { Camera, Plus, Search, Zap, Target, TrendingUp } from 'lucide-react'
 
-const QuickActions: React.FC = () => {
+function QuickActions() {
   const handleCameraAdd = () => {
     // TODO: Implement camera food scanning
     console.log('Open camera for food scanning');
@@ -58,52 +57,36 @@ const QuickActions: React.FC = () => {
   ];
 
   return (
-    <div className="card">
-      <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
-      
-      <div className="grid grid-cols-2 gap-3">
-        {actions.map((action) => {
-          const Icon = action.icon;
-          
-          return (
-            <button
-              key={action.id}
-              onClick={action.onClick}
-              className="flex flex-col items-center justify-center p-4 rounded-xl border-2 border-transparent hover:border-gray-200 transition-all duration-200 group"
-              style={{ backgroundColor: action.bgColor }}
-            >
-              <div 
-                className="w-12 h-12 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-200"
-                style={{ backgroundColor: action.color }}
-              >
-                <Icon size={20} className="text-white" />
-              </div>
-              
-              <span 
-                className="text-sm font-medium"
-                style={{ color: action.color }}
-              >
-                {action.label}
-              </span>
-            </button>
-          );
-        })}
+    <div className="space-y-3">
+      {/* Steps Tracker */}
+      <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center space-x-2">
+            <Target className="w-5 h-5 text-pink-500" />
+            <h3 className="font-semibold text-gray-900">Steps</h3>
+          </div>
+          <button className="text-gray-400 hover:text-gray-600">
+            <span className="text-xs">Connect to track steps.</span>
+          </button>
+        </div>
       </div>
 
-      {/* Pro Tip */}
-      <div className="mt-4 p-3 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg border border-green-100">
-        <div className="flex items-start space-x-2">
-          <Zap size={16} className="text-green-600 mt-0.5 flex-shrink-0" />
-          <div className="text-sm">
-            <span className="font-medium text-green-800">Pro tip:</span>
-            <span className="text-green-700 ml-1">
-              Use the camera to scan food labels for instant nutrition info!
-            </span>
+      {/* Exercise Tracker */}
+      <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center space-x-2">
+            <TrendingUp className="w-5 h-5 text-orange-500" />
+            <h3 className="font-semibold text-gray-900">Exercise</h3>
+          </div>
+          <div className="flex items-center space-x-4">
+            <span className="text-sm text-gray-600">0 cal</span>
+            <span className="text-sm text-gray-600">0:00 hr</span>
+            <Plus className="w-5 h-5 text-blue-500 cursor-pointer hover:text-blue-600" />
           </div>
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
 export default QuickActions;

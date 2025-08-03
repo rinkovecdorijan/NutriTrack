@@ -16,8 +16,7 @@ const LandingPage = lazy(() => import('./pages/LandingPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
 const RegisterPage = lazy(() => import('./pages/RegisterPage'))
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage'))
-const DashboardPage = lazy(() => import('./pages/DashboardPage'))
-const MealBuilderPage = lazy(() => import('./pages/MealBuilderPage'))
+const MainAppPage = lazy(() => import('./pages/MainAppPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
@@ -63,9 +62,15 @@ function App() {
           return
         }
 
-        // If user is authenticated and on root path, always redirect to onboarding
+        // If user is authenticated and on root path, check if they need onboarding
         if (user && !loading && location.pathname === '/') {
-          navigate('/onboarding', { replace: true })
+          // Check if user has completed onboarding by looking for profile data
+          const hasProfile = user.user_metadata?.onboarding_completed
+          if (hasProfile) {
+            navigate('/app', { replace: true })
+          } else {
+            navigate('/onboarding', { replace: true })
+          }
         }
       } catch (error) {
         logger.error('Auth callback error', error instanceof Error ? error : new Error(String(error)))
@@ -92,14 +97,9 @@ function App() {
                   <OnboardingPage />
                 </ProtectedRoute>
               } />
-              <Route path="/dashboard" element={
+              <Route path="/app" element={
                 <ProtectedRoute>
-                  <DashboardPage />
-                </ProtectedRoute>
-              } />
-              <Route path="/meal-builder" element={
-                <ProtectedRoute>
-                  <MealBuilderPage />
+                  <MainAppPage />
                 </ProtectedRoute>
               } />
               <Route path="/profile" element={
