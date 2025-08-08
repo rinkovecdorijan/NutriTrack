@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LayoutDashboard, BookOpenCheck, BookOpen, User, Settings, Bell, ChevronDown, LogOut, Moon, Sun } from 'lucide-react';
+import { LayoutDashboard, CalendarDays, ChefHat, User, Settings, Bell, ChevronDown, LogOut, Moon, Sun, Sparkles } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import { useTheme } from '../../contexts/ThemeContext';
 import Logo from '../common/Logo';
@@ -56,12 +56,12 @@ const AppLayout: React.FC = () => {
     {
       id: 'plan',
       label: 'Meal Plan',
-      icon: <BookOpenCheck className="w-5 h-5" />
+      icon: <CalendarDays className="w-5 h-5" />
     },
     {
       id: 'recipes',
       label: 'Recipes',
-      icon: <BookOpen className="w-5 h-5" />
+      icon: <ChefHat className="w-5 h-5" />
     }
   ];
 
@@ -96,7 +96,7 @@ const AppLayout: React.FC = () => {
     <div className="app-container">
       {/* Top Navigation Header */}
       <header className="app-header">
-        <div className="flex items-center justify-between h-full px-8 max-w-7xl mx-auto">
+        <div className="flex items-center justify-between h-full px-4 md:px-8 max-w-[1400px] mx-auto">
           {/* Logo */}
           <Logo size="sm" />
           

@@ -384,12 +384,13 @@
   .nav-chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.9rem;
+    gap: 0.625rem;
+    padding: 0.625rem 1.25rem;
     border-radius: 9999px;
     border: 1px solid var(--border-primary);
     color: var(--text-secondary);
     background: var(--bg-primary);
+    font-weight: 500;
     transition: transform var(--duration-normal) var(--easing-ease-out),
                 box-shadow var(--duration-normal) var(--easing-ease-out),
                 background var(--duration-normal) var(--easing-ease-out),

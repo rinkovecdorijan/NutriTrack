@@ -10,7 +10,9 @@ import {
   Target,
   Sparkles,
   ChevronRight,
-  Plus
+  Plus,
+  Moon,
+  Zap
 } from 'lucide-react';
 import useDashboard from '../../hooks/useDashboard';
 import LoadingSpinner from '../common/LoadingSpinner';
@@ -71,7 +73,7 @@ const DashboardTab: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 -m-6 p-6">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 -m-6 p-6 overflow-y-auto">
       {/* Header Section */}
       <div className="mb-8">
         <div className="flex items-center justify-between">
@@ -91,7 +93,7 @@ const DashboardTab: React.FC = () => {
       </div>
 
       {/* Main Calorie Card */}
-      <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-200 dark:border-gray-700 p-8 mb-6">
+      <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 md:p-8 mb-8">
         <div className="grid lg:grid-cols-[300px,1fr] gap-8">
           {/* Circular Progress */}
           <div className="flex items-center justify-center">
@@ -151,7 +153,7 @@ const DashboardTab: React.FC = () => {
 
               <div className="bg-orange-50 dark:bg-orange-900/20 rounded-2xl p-4">
                 <div className="flex items-center gap-2 text-orange-700 dark:text-orange-400 text-sm font-medium mb-2">
-                  <Flame className="w-4 h-4" />
+                  <Zap className="w-4 h-4" />
                   Exercise
                 </div>
                 <div className="text-2xl font-bold text-gray-900 dark:text-white">{calories.burned}</div>
@@ -204,7 +206,7 @@ const DashboardTab: React.FC = () => {
       </div>
 
       {/* Activity Cards */}
-      <div className="grid md:grid-cols-3 gap-4 mb-6">
+      <div className="grid md:grid-cols-3 gap-6 mb-8">
         <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-5">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
@@ -257,7 +259,7 @@ const DashboardTab: React.FC = () => {
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <div className="w-10 h-10 bg-indigo-100 dark:bg-indigo-900/20 rounded-xl flex items-center justify-center">
-                <Clock className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                <Moon className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
               </div>
               <span className="font-medium text-gray-900 dark:text-white">Sleep</span>
             </div>
@@ -279,7 +281,7 @@ const DashboardTab: React.FC = () => {
       </div>
 
       {/* Today's Meals & AI Suggestions */}
-      <div className="grid lg:grid-cols-2 gap-6">
+      <div className="grid lg:grid-cols-2 gap-8">
         {/* Today's Meals */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <div className="flex items-center justify-between mb-4">
