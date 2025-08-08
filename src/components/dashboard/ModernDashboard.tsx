@@ -104,8 +104,8 @@ const ModernDashboard: React.FC<ModernDashboardProps> = ({ userMealTypes }) => {
   };
 
   const getProgressColor = (percentage: number) => {
-    if (percentage >= 100) return 'text-green-600';
-    if (percentage >= 70) return 'text-orange-600';
+    if (percentage >= 100) return 'text-emerald-600';
+    if (percentage >= 70) return 'text-emerald-500';
     return 'text-gray-600';
   };
 
@@ -213,8 +213,8 @@ const ModernDashboard: React.FC<ModernDashboardProps> = ({ userMealTypes }) => {
             <h1 className="text-3xl font-bold text-primary mb-2">Good morning! 👋</h1>
             <p className="text-secondary opacity-80">{currentDate}</p>
           </div>
-          <div className="flex items-center space-x-3">
-            <div className="flex items-center space-x-2 bg-orange-500 px-3 py-2 rounded-full">
+           <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2 bg-emerald-500 px-3 py-2 rounded-full">
               <span className="text-white font-bold text-sm">{Math.round(stepsPercentage)}%</span>
               <Footprints className="w-4 h-4 text-white" />
             </div>
@@ -225,13 +225,13 @@ const ModernDashboard: React.FC<ModernDashboardProps> = ({ userMealTypes }) => {
       <div className="px-6 space-y-6 -mt-4">
 
         {/* Enhanced Daily Progress Card */}
-        <div className="modern-card p-6 bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/10 border border-orange-200 dark:border-orange-800">
+        <div className="modern-card p-6 bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-900/20 dark:to-emerald-800/10 border border-emerald-200 dark:border-emerald-800">
           <div className="flex items-center justify-between mb-8">
             <div>
               <h2 className="text-2xl font-bold text-primary mb-1">Daily Progress</h2>
               <p className="text-secondary text-sm">Track your nutrition goals</p>
             </div>
-            <button className="p-3 bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-2xl hover:from-orange-600 hover:to-orange-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105">
+            <button className="p-3 bg-gradient-to-br from-emerald-500 to-emerald-600 text-white rounded-2xl hover:from-emerald-600 hover:to-emerald-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105">
               <Plus className="w-6 h-6" />
             </button>
           </div>
@@ -240,7 +240,7 @@ const ModernDashboard: React.FC<ModernDashboardProps> = ({ userMealTypes }) => {
           <div className="flex items-center justify-center mb-8">
             <div className="relative">
               {/* Animated background circle */}
-              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-orange-200 to-orange-300 dark:from-orange-900/30 dark:to-orange-800/20 animate-pulse opacity-20"></div>
+              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-emerald-200 to-emerald-300 dark:from-emerald-900/30 dark:to-emerald-800/20 animate-pulse opacity-20"></div>
               
               {/* Main progress ring */}
               <div className="calories-progress">
@@ -255,11 +255,11 @@ const ModernDashboard: React.FC<ModernDashboardProps> = ({ userMealTypes }) => {
                 <div className="text-sm font-semibold text-secondary uppercase tracking-wide">
                   calories left
                 </div>
-                <div className="w-8 h-0.5 bg-gradient-to-r from-orange-400 to-orange-600 rounded-full mt-2 animate-scale-in"></div>
+                <div className="w-8 h-0.5 bg-gradient-to-r from-emerald-400 to-emerald-600 rounded-full mt-2 animate-scale-in"></div>
               </div>
               
               {/* Progress percentage indicator */}
-              <div className="absolute -top-4 right-0 bg-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg animate-bounce-in">
+              <div className="absolute -top-4 right-0 bg-emerald-500 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg animate-bounce-in">
                 {Math.round(caloriesPercentage)}%
               </div>
             </div>
@@ -277,25 +277,25 @@ const ModernDashboard: React.FC<ModernDashboardProps> = ({ userMealTypes }) => {
               </div>
               
               {/* Consumed */}
-              <div className="text-center p-4 bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/10 rounded-2xl border border-orange-200 dark:border-orange-800">
-                <div className="text-2xl font-bold text-orange-600 mb-1">{healthStats.calories.consumed}</div>
-                <div className="text-xs font-semibold text-orange-700 dark:text-orange-400">Eaten</div>
+              <div className="text-center p-4 bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-900/20 dark:to-emerald-800/10 rounded-2xl border border-emerald-200 dark:border-emerald-800">
+                <div className="text-2xl font-bold text-emerald-600 mb-1">{healthStats.calories.consumed}</div>
+                <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Eaten</div>
               </div>
               
               {/* Remaining */}
               <div className={`text-center p-4 rounded-2xl border ${
                 healthStats.calories.remaining > 0 
-                  ? 'bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/10 border-green-200 dark:border-green-800' 
+                   ? 'bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-900/20 dark:to-emerald-800/10 border-emerald-200 dark:border-emerald-800' 
                   : 'bg-gradient-to-br from-red-50 to-red-100 dark:from-red-900/20 dark:to-red-800/10 border-red-200 dark:border-red-800'
               }`}>
                 <div className={`text-2xl font-bold mb-1 ${
-                  healthStats.calories.remaining > 0 ? 'text-green-600' : 'text-red-600'
+                  healthStats.calories.remaining > 0 ? 'text-emerald-600' : 'text-red-600'
                 }`}>
                   {Math.abs(healthStats.calories.remaining)}
                 </div>
                 <div className={`text-xs font-semibold ${
                   healthStats.calories.remaining > 0 
-                    ? 'text-green-700 dark:text-green-400' 
+                    ? 'text-emerald-700 dark:text-emerald-400' 
                     : 'text-red-700 dark:text-red-400'
                 }`}>
                   {healthStats.calories.remaining > 0 ? 'Left' : 'Over'}
@@ -331,7 +331,7 @@ const ModernDashboard: React.FC<ModernDashboardProps> = ({ userMealTypes }) => {
                   <span className="text-xs text-secondary">45g / 65g</span>
                 </div>
                 <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                  <div className="bg-gradient-to-r from-green-400 to-green-600 h-2 rounded-full transition-all duration-1000 ease-out" style={{ width: '69%' }}></div>
+              <div className="bg-gradient-to-r from-emerald-400 to-emerald-600 h-2 rounded-full transition-all duration-1000 ease-out" style={{ width: '69%' }}></div>
                 </div>
               </div>
             </div>
@@ -343,7 +343,7 @@ const ModernDashboard: React.FC<ModernDashboardProps> = ({ userMealTypes }) => {
           {/* Steps Card */}
           <div className="modern-card p-4">
             <div className="flex items-center space-x-3 mb-3">
-              <Footprints className="w-6 h-6 text-orange-500" />
+              <Footprints className="w-6 h-6 text-emerald-600" />
               <div>
                 <h3 className="font-semibold text-primary text-sm">Steps</h3>
               </div>
@@ -371,8 +371,8 @@ const ModernDashboard: React.FC<ModernDashboardProps> = ({ userMealTypes }) => {
         <div className="modern-card p-6">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center space-x-3">
-              <div className="p-2 bg-orange-100 rounded-lg">
-                <Clock className="w-5 h-5 text-orange-600" />
+              <div className="p-2 bg-emerald-100 rounded-lg">
+                <Clock className="w-5 h-5 text-emerald-700" />
               </div>
               <div>
                 <h3 className="text-lg font-semibold text-primary">Today's Meals</h3>
@@ -387,17 +387,17 @@ const ModernDashboard: React.FC<ModernDashboardProps> = ({ userMealTypes }) => {
             {todaysMeals.map((meal) => (
               <div
                 key={meal.id}
-                className={`p-4 rounded-xl border-2 transition-all ${
+                  className={`p-4 rounded-xl border-2 transition-all ${
                   meal.completed 
-                    ? 'border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-700' 
-                    : 'border-gray-200 dark:border-gray-700 bg-tertiary hover:border-orange-200 dark:hover:border-orange-600'
+                    ? 'border-emerald-200 bg-emerald-50 dark:bg-emerald-900/20 dark:border-emerald-700' 
+                    : 'border-gray-200 dark:border-gray-700 bg-tertiary hover:border-emerald-200 dark:hover:border-emerald-600'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
                     <span className="text-2xl">{getMealEmoji(meal.type)}</span>
                     <div>
-                      <h4 className={`font-medium ${meal.completed ? 'text-green-900 dark:text-green-100' : 'text-primary'}`}>
+                      <h4 className={`font-medium ${meal.completed ? 'text-emerald-900 dark:text-emerald-100' : 'text-primary'}`}>
                         {meal.name}
                       </h4>
                       <div className="flex items-center space-x-2 text-sm text-secondary">
@@ -414,8 +414,8 @@ const ModernDashboard: React.FC<ModernDashboardProps> = ({ userMealTypes }) => {
                     onClick={() => toggleMealComplete(meal.id)}
                     className={`p-2 rounded-lg transition-colors ${
                       meal.completed
-                        ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50'
-                        : 'bg-tertiary text-secondary hover:bg-orange-100 dark:hover:bg-orange-900/30 hover:text-orange-600'
+                        ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-200 dark:hover:bg-emerald-900/50'
+                        : 'bg-tertiary text-secondary hover:bg-emerald-100 dark:hover:bg-emerald-900/30 hover:text-emerald-700'
                     }`}
                   >
                     <CheckCircle className="w-5 h-5" />

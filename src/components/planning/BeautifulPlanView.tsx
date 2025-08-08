@@ -173,7 +173,7 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
             
             <div className="flex items-center space-x-3">
               <button 
-                className="p-3 bg-orange-500 text-white rounded-full hover:bg-orange-600 transition-all duration-300"
+                className="p-3 bg-emerald-600 text-white rounded-full hover:bg-emerald-700 transition-all duration-300"
                 title="Refresh current plan"
               >
                 <RefreshCw size={20} />
@@ -192,7 +192,7 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
         {/* Completely Redesigned Weekly Calendar Interface */}
         <div className="modern-card p-0 mb-6 overflow-hidden">
           {/* Calendar Header with Modern Design */}
-          <div className="bg-gradient-to-r from-orange-500 to-orange-600 p-6 text-white">
+          <div className="bg-gradient-to-r from-emerald-500 to-emerald-600 p-6 text-white">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-2xl font-bold mb-1">Weekly Meal Plan</h2>
@@ -234,10 +234,10 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
                       onClick={() => setSelectedDayIndex(Math.max(0, Math.min(index, 4)))}
                       className={`w-full aspect-square rounded-3xl text-center transition-all duration-500 relative overflow-hidden group ${
                         isSelected
-                          ? 'bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-2xl scale-110 z-10'
+                          ? 'bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-2xl scale-110 z-10'
                           : isToday
                           ? 'bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-lg hover:scale-105'
-                          : 'bg-tertiary hover:bg-gradient-to-br hover:from-orange-50 hover:to-orange-100 text-primary border border-gray-200 dark:border-gray-700 hover:border-orange-300 hover:scale-105'
+                          : 'bg-tertiary hover:bg-gradient-to-br hover:from-emerald-50 hover:to-emerald-100 text-primary border border-gray-200 dark:border-gray-700 hover:border-emerald-300 hover:scale-105'
                       }`}
                     >
                       {/* Background Pattern */}
@@ -266,7 +266,7 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
                                   key={mealIndex}
                                   className={`w-2 h-2 rounded-full transition-all duration-300 ${
                                     hasMeal 
-                                      ? isSelected || isToday ? 'bg-white' : 'bg-green-500' 
+                                      ? isSelected || isToday ? 'bg-white' : 'bg-emerald-500' 
                                       : isSelected || isToday ? 'bg-white/40' : 'bg-gray-300'
                                   }`}
                                 ></div>
@@ -282,8 +282,8 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
                       </div>
                       
                       {/* Progress Ring for Completed Days */}
-                      {completionPercentage === 100 && (
-                        <div className="absolute -top-2 -right-2 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center shadow-lg animate-bounce">
+                       {completionPercentage === 100 && (
+                         <div className="absolute -top-2 -right-2 w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center shadow-lg animate-bounce">
                           <span className="text-white text-xs">✓</span>
                         </div>
                       )}
@@ -368,7 +368,7 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
                         <div className="group">
                           <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center space-x-2">
-                              <ChefHat size={16} className="text-orange-500" />
+                              <ChefHat size={16} className="text-emerald-600" />
                               <span className="text-sm font-medium text-primary capitalize">
                                 {mealType}
                               </span>
@@ -389,13 +389,13 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
                         </div>
                       ) : (
                         <div 
-                          className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-6 text-center hover:border-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-all duration-300 cursor-pointer group"
+                          className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-6 text-center hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all duration-300 cursor-pointer group"
                           onClick={() => handleQuickAdd(mealType, selectedDayIndex + index)}
                         >
-                          <div className="flex flex-col items-center space-y-2 text-secondary group-hover:text-orange-500">
+                          <div className="flex flex-col items-center space-y-2 text-secondary group-hover:text-emerald-600">
                             <Plus size={24} />
                             <span className="text-sm font-medium capitalize">Add {mealType}</span>
-                            <span className="text-xs text-secondary group-hover:text-orange-400 opacity-60">Click for suggestions</span>
+                            <span className="text-xs text-secondary group-hover:text-emerald-500 opacity-60">Click for suggestions</span>
                           </div>
                         </div>
                       )}
@@ -414,8 +414,8 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
                     </span>
                   </div>
                   
-                  {Object.values(day.meals).filter(meal => meal).length === userMealTypes.length && (
-                    <div className="flex items-center justify-center mt-3 text-orange-500">
+                   {Object.values(day.meals).filter(meal => meal).length === userMealTypes.length && (
+                     <div className="flex items-center justify-center mt-3 text-emerald-600">
                       <Star size={16} className="mr-1 fill-current" />
                       <span className="text-xs font-semibold">Complete Day!</span>
                     </div>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Calendar, Home, ChefHat, User, Settings, Bell, ChevronDown, LogOut } from 'lucide-react';
+import { LayoutDashboard, BookOpenCheck, BookOpen, User, Settings, Bell, ChevronDown, LogOut } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import Logo from '../common/Logo';
 import PlanTab from '../tabs/PlanTab';
@@ -10,7 +10,7 @@ import ProfileTab from '../tabs/ProfileTab';
 import SettingsTab from '../tabs/SettingsTab';
 import toast from 'react-hot-toast';
 
-type ActiveTab = 'plan' | 'dashboard' | 'meals' | 'profile' | 'settings';
+type ActiveTab = 'dashboard' | 'plan' | 'recipes' | 'profile' | 'settings';
 
 interface NavigationItem {
   id: ActiveTab;
@@ -49,25 +49,25 @@ const AppLayout: React.FC = () => {
     {
       id: 'dashboard',
       label: 'Dashboard',
-      icon: <Home className="w-5 h-5" />
+      icon: <LayoutDashboard className="w-5 h-5" />
     },
     {
       id: 'plan',
-      label: 'Plan',
-      icon: <Calendar className="w-5 h-5" />
+      label: 'Meal Plan',
+      icon: <BookOpenCheck className="w-5 h-5" />
     },
     {
-      id: 'meals',
-      label: 'Meals',
-      icon: <ChefHat className="w-5 h-5" />
+      id: 'recipes',
+      label: 'Recipes',
+      icon: <BookOpen className="w-5 h-5" />
     }
   ];
 
   const renderTabContent = () => {
     const tabs = [
-      { id: 'plan', component: <PlanTab /> },
       { id: 'dashboard', component: <DashboardTab /> },
-      { id: 'meals', component: <MealsTab /> },
+      { id: 'plan', component: <PlanTab /> },
+      { id: 'recipes', component: <MealsTab /> },
       { id: 'profile', component: <ProfileTab /> },
       { id: 'settings', component: <SettingsTab /> }
     ];
@@ -92,7 +92,7 @@ const AppLayout: React.FC = () => {
 
   return (
     <div className="app-container">
-      {/* Horizontal Navigation Header */}
+      {/* Top Navigation Header */}
       <header className="app-header">
         <div className="flex items-center justify-between h-full px-8 max-w-7xl mx-auto">
           {/* Logo */}
@@ -114,9 +114,9 @@ const AppLayout: React.FC = () => {
 
           {/* Profile Section */}
           <div className="flex items-center space-x-4">
-            <button className="relative p-2 rounded-lg hover:bg-orange-50 transition-all duration-300 interactive-element">
+            <button className="relative p-2 rounded-lg hover:bg-emerald-50 transition-all duration-300 interactive-element">
               <Bell className="w-5 h-5 text-gray-600" />
-              <span className="absolute -top-1 -right-1 w-3 h-3 bg-orange-500 rounded-full animate-pulse-glow"></span>
+              <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full animate-pulse-glow"></span>
             </button>
             
             <div className="relative">
@@ -124,7 +124,7 @@ const AppLayout: React.FC = () => {
                 onClick={() => setShowProfileDropdown(!showProfileDropdown)}
                 className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100 transition-all duration-300 interactive-element"
               >
-                <div className="w-10 h-10 rounded-full bg-orange-500 flex items-center justify-center shadow-md">
+                <div className="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center shadow-md">
                   <span className="text-white font-semibold">
                     {getUserInitials(user?.user_metadata?.name, user?.email)}
                   </span>
@@ -148,7 +148,7 @@ const AppLayout: React.FC = () => {
                       navigate('/profile');
                       setShowProfileDropdown(false);
                     }}
-                    className="w-full flex items-center px-4 py-2 text-left text-gray-700 hover:bg-orange-50 hover:text-orange-600 transition-all duration-200"
+                    className="w-full flex items-center px-4 py-2 text-left text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition-all duration-200"
                   >
                     <User className="w-4 h-4 mr-3 text-gray-500" />
                     <span>Profile</span>
@@ -158,7 +158,7 @@ const AppLayout: React.FC = () => {
                       setActiveTab('settings');
                       setShowProfileDropdown(false);
                     }}
-                    className="w-full flex items-center px-4 py-2 text-left text-gray-700 hover:bg-orange-50 hover:text-orange-600 transition-all duration-200"
+                    className="w-full flex items-center px-4 py-2 text-left text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition-all duration-200"
                   >
                     <Settings className="w-4 h-4 mr-3 text-gray-500" />
                     <span>Settings</span>

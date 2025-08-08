@@ -116,7 +116,7 @@ CREATE POLICY "Users can delete own meal plan items" ON public.meal_plan_items
     FOR DELETE USING (
         EXISTS (SELECT 1 FROM public.meal_plans WHERE meal_plans.id = meal_plan_items.meal_plan_id AND meal_plans.user_id = auth.uid())
     );
-
+1
 -- shopping_lists policies
 CREATE POLICY "Users can view own shopping lists" ON public.shopping_lists 
     FOR SELECT USING (auth.uid() = user_id);
