@@ -47,9 +47,10 @@ function MealsTab() {
 
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<'all'|'breakfast'|'lunch'|'dinner'|'snack'>('all')
+  const safeMeals = Array.isArray(todaysMeals) ? todaysMeals : []
   const filtered = useMemo(() => {
-    return todaysMeals.filter(m => (filter==='all' || m.type===filter) && (m.name.toLowerCase().includes(query.toLowerCase())))
-  }, [todaysMeals, filter, query])
+    return safeMeals.filter(m => (filter==='all' || m.type===filter) && (m.name?.toLowerCase().includes(query.toLowerCase())))
+  }, [safeMeals, filter, query])
 
   return (
     <div className="min-h-screen bg-white">

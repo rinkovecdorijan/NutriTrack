@@ -57,7 +57,7 @@ function DashboardTab() {
       {/* Calorie Ring */}
       <div className="px-6">
         <div className="max-w-6xl mx-auto bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
-          <div className="grid md:grid-cols-[240px,1fr] gap-8 items-center">
+          <div className="grid md:grid-cols-[220px,1fr] gap-6 items-center">
             <div className="relative mx-auto">
               <Ring percent={percent} />
               <div className="absolute inset-0 flex flex-col items-center justify-center rotate-90">
@@ -65,7 +65,7 @@ function DashboardTab() {
                 <div className="text-xs uppercase tracking-wide text-gray-500">Remaining</div>
               </div>
             </div>
-            <div className="grid sm:grid-cols-3 gap-4">
+            <div className="grid sm:grid-cols-3 gap-3">
               <div className="p-4 rounded-xl border border-gray-100 bg-emerald-50">
                 <div className="flex items-center gap-2 text-emerald-700 font-semibold"><Flame className="w-4 h-4"/> Goal</div>
                 <div className="text-2xl font-bold text-gray-900 mt-1">{target}</div>
@@ -86,7 +86,7 @@ function DashboardTab() {
 
       {/* Quick stats */}
       <div className="px-6 mt-6">
-        <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-4">
+        <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-3">
           <div className="p-5 bg-white border border-gray-100 rounded-2xl shadow-sm">
             <div className="flex items-center justify-between">
               <div className="font-semibold text-gray-700">Steps</div>

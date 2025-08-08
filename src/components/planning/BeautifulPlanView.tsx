@@ -232,12 +232,12 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
                   <div key={index} className="relative">
                     <button
                       onClick={() => setSelectedDayIndex(Math.max(0, Math.min(index, 4)))}
-                      className={`w-full aspect-square rounded-3xl text-center transition-all duration-500 relative overflow-hidden group ${
+                      className={`w-full aspect-[4/5] rounded-2xl text-center transition-all duration-300 relative overflow-hidden group ${
                         isSelected
-                          ? 'bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-2xl scale-110 z-10'
+                          ? 'bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-lg z-10'
                           : isToday
                           ? 'bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-lg hover:scale-105'
-                          : 'bg-tertiary hover:bg-gradient-to-br hover:from-emerald-50 hover:to-emerald-100 text-primary border border-gray-200 dark:border-gray-700 hover:border-emerald-300 hover:scale-105'
+                          : 'bg-tertiary hover:bg-gradient-to-br hover:from-emerald-50 hover:to-emerald-100 text-primary border border-gray-200 dark:border-gray-700 hover:border-emerald-300'
                       }`}
                     >
                       {/* Background Pattern */}
@@ -251,7 +251,7 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
                           <div className="text-xs font-bold uppercase tracking-wider opacity-80 mb-1">
                             {day.date.toLocaleDateString('en-US', { weekday: 'short' })}
                           </div>
-                          <div className="text-2xl font-black">
+                          <div className="text-xl font-black">
                             {day.date.getDate()}
                           </div>
                         </div>
@@ -264,7 +264,7 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
                               return (
                                 <div
                                   key={mealIndex}
-                                  className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                                  className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${
                                     hasMeal 
                                       ? isSelected || isToday ? 'bg-white' : 'bg-emerald-500' 
                                       : isSelected || isToday ? 'bg-white/40' : 'bg-gray-300'
