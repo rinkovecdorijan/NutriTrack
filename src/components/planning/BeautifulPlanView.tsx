@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Calendar, Plus, RefreshCw, Clock, Users, Star, ChefHat } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar, Plus, RefreshCw, Clock, Users, Star, ChefHat, Sparkles, Shuffle, Edit3 } from 'lucide-react';
 import InteractiveMealCard from './InteractiveMealCard';
 import FridgeScanModal from '../camera/FridgeScanModal';
 import { COMPREHENSIVE_MEAL_DATABASE, getMealsByType } from '../../data/comprehensive-meal-database';
@@ -143,6 +143,11 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
     // This would intelligently fill empty meal slots with appropriate suggestions
   };
 
+  const handleAIGenerate3Days = () => {
+    // Placeholder for AI generation
+    console.log('AI Generate 3 days');
+  };
+
   const getSelectedDays = () => {
     return weekData.slice(selectedDayIndex, selectedDayIndex + 3);
   };
@@ -162,7 +167,7 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
     <div className="min-h-screen bg-secondary pb-20">
       <div className="px-6 pt-6">
         {/* Modern Header */}
-        <div className="bg-primary p-6 rounded-2xl mb-6">
+        <div className="bg-primary p-5 md:p-6 rounded-2xl mb-6">
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-bold text-primary mb-2">
@@ -171,19 +176,26 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
               <p className="text-secondary opacity-80">Plan your delicious meals for the week</p>
             </div>
             
-            <div className="flex items-center space-x-3">
-              <button 
-                className="p-3 bg-emerald-600 text-white rounded-full hover:bg-emerald-700 transition-all duration-300"
-                title="Refresh current plan"
+            <div className="flex items-center space-x-2 md:space-x-3">
+              <button
+                onClick={handleAIGenerate3Days}
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 transition-all duration-300 shadow-sm"
+                title="Use AI to generate the next 3 days"
               >
-                <RefreshCw size={20} />
+                <Sparkles className="w-4 h-4" /> AI Generate 3 Days
               </button>
               <button 
                 onClick={handleQuickFill}
-                className="px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-xl font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-300"
+                className="px-4 py-2.5 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-xl font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-300"
                 title="Fill empty meals with smart suggestions"
               >
                 Quick Fill
+              </button>
+              <button 
+                className="p-2.5 bg-white/80 dark:bg-gray-800/80 text-emerald-700 dark:text-emerald-400 rounded-xl hover:bg-white dark:hover:bg-gray-800 transition-all duration-300"
+                title="Refresh current plan"
+              >
+                <RefreshCw size={18} />
               </button>
             </div>
           </div>
@@ -367,12 +379,29 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
                       {meal ? (
                         <div className="group">
                           <div className="flex items-center justify-between mb-2">
-                            <div className="flex items-center space-x-2">
-                              <ChefHat size={16} className="text-emerald-600" />
-                              <span className="text-sm font-medium text-primary capitalize">
-                                {mealType}
-                              </span>
-                            </div>
+                          <div className="flex items-center space-x-2">
+                            <ChefHat size={16} className="text-emerald-600" />
+                            <span className="text-sm font-medium text-primary capitalize">
+                              {mealType}
+                            </span>
+                          </div>
+                          {/* Quick Actions */}
+                          <div className="hidden md:flex items-center gap-2">
+                            <button
+                              onClick={() => handleChangePlan(meal.id)}
+                              className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-emerald-200 text-emerald-700 hover:bg-emerald-50 text-xs"
+                              title="Swap meal"
+                            >
+                              <Shuffle className="w-3.5 h-3.5" /> Swap
+                            </button>
+                            <button
+                              onClick={() => handleScanFridge(meal.id)}
+                              className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 text-xs"
+                              title="Edit meal"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" /> Edit
+                            </button>
+                          </div>
                             {meal.difficulty && (
                               <span className={`px-2 py-1 rounded-full text-xs font-medium ${getDifficultyColor(meal.difficulty)}`}>
                                 {meal.difficulty}
