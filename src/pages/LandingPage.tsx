@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useEffect } from 'react'
-import { ArrowRight, Play, Users, Shield, Zap, Sparkles, Camera, Bot, Calendar } from 'lucide-react'
+import { ArrowRight, Sparkles, Shield, ChefHat, Calendar, Utensils } from 'lucide-react'
 import { useAuthStore } from '../stores/authStore'
 
 const LandingPage = () => {
@@ -14,7 +14,7 @@ const LandingPage = () => {
   }, [user, navigate])
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white">
       {/* Navigation */}
       <nav className="fixed w-full top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-sm">
         <div className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
@@ -37,7 +37,7 @@ const LandingPage = () => {
 
       {/* Hero Section */}
       <section className="pt-32 pb-20 px-6 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-green-50/50 via-white to-blue-50/50"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-emerald-100"></div>
         <div className="max-w-6xl mx-auto relative">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div>
@@ -65,10 +65,9 @@ const LandingPage = () => {
                   Start Your Journey
                   <Sparkles className="w-5 h-5 ml-2" />
                 </Link>
-                <button className="border-2 border-gray-200 text-gray-700 px-8 py-4 rounded-xl font-semibold hover:bg-white hover:border-green-300 transition-all duration-200 inline-flex items-center justify-center">
-                  <Play className="w-5 h-5 mr-2" />
-                  See How It Works
-                </button>
+                <Link to="/login" className="border-2 border-gray-200 text-gray-700 px-8 py-4 rounded-xl font-semibold hover:bg-white hover:border-emerald-300 transition-all duration-200 inline-flex items-center justify-center">
+                  Explore the app
+                </Link>
               </div>
               
               <div className="flex flex-wrap items-center gap-6 text-sm text-gray-500">
@@ -97,44 +96,44 @@ const LandingPage = () => {
                     <span>●●●</span>
                   </div>
                   
-                  {/* App Header */}
+                   {/* App Header */}
                   <div className="bg-white px-6 py-4 border-b border-gray-200">
                     <div className="flex items-center justify-between">
                       <div>
                         <h3 className="text-xl font-bold text-gray-900">🍽️ NutriTrack</h3>
                         <p className="text-xs text-gray-600">Tuesday, January 29</p>
                       </div>
-                      <div className="w-8 h-8 bg-gradient-to-r from-green-500 to-blue-500 rounded-full"></div>
+                       <div className="w-8 h-8 bg-gradient-to-r from-emerald-500 to-emerald-700 rounded-full"></div>
                     </div>
                   </div>
                   
                   {/* Calorie Progress */}
                   <div className="p-6">
-                    <div className="bg-gradient-to-r from-green-50 to-blue-50 rounded-2xl p-6 border border-green-100">
+                     <div className="bg-gradient-to-r from-emerald-50 to-emerald-100 rounded-2xl p-6 border border-emerald-100">
                       <div className="text-center mb-4">
-                        <div className="text-3xl font-bold text-green-600">1,420</div>
+                         <div className="text-3xl font-bold text-emerald-600">1,420</div>
                         <div className="text-sm text-gray-600">of 1,650 calories</div>
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-3">
-                        <div className="bg-gradient-to-r from-green-500 to-blue-500 h-3 rounded-full" style={{width: '86%'}}></div>
+                         <div className="bg-gradient-to-r from-emerald-500 to-emerald-700 h-3 rounded-full" style={{width: '86%'}}></div>
                       </div>
                     </div>
                     
                     {/* Next Meal */}
-                    <div className="mt-4 bg-white rounded-xl p-4 border border-gray-200">
+                     <div className="mt-4 bg-white rounded-xl p-4 border border-gray-200">
                       <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 bg-gradient-to-br from-orange-100 to-red-100 rounded-xl flex items-center justify-center">
-                          <span className="text-lg">🍗</span>
+                         <div className="w-12 h-12 bg-gradient-to-br from-emerald-100 to-emerald-200 rounded-xl flex items-center justify-center">
+                           <ChefHat className="w-5 h-5 text-emerald-700"/>
                         </div>
                         <div className="flex-1">
-                          <p className="font-semibold text-gray-900 text-sm">Grilled Chicken Dinner</p>
+                           <p className="font-semibold text-gray-900 text-sm">Grilled Chicken Dinner</p>
                           <p className="text-xs text-gray-600">580 cal • 45g protein</p>
                         </div>
                       </div>
                     </div>
                   </div>
                   
-                  {/* Bottom Navigation */}
+                   {/* Bottom Navigation */}
                   <div className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4">
                     <div className="flex justify-around">
                       <div className="flex flex-col items-center">
@@ -142,14 +141,14 @@ const LandingPage = () => {
                         <span className="text-xs text-gray-500">Calendar</span>
                       </div>
                       <div className="flex flex-col items-center">
-                        <div className="w-6 h-6 bg-gradient-to-r from-green-500 to-blue-500 rounded flex items-center justify-center mb-1">
+                         <div className="w-6 h-6 bg-gradient-to-r from-emerald-500 to-emerald-700 rounded flex items-center justify-center mb-1">
                           <div className="w-4 h-4 bg-white rounded"></div>
                         </div>
-                        <span className="text-xs text-green-600 font-medium">Dashboard</span>
+                         <span className="text-xs text-emerald-700 font-medium">Dashboard</span>
                       </div>
                       <div className="flex flex-col items-center">
-                        <Bot size={20} className="text-gray-400 mb-1" />
-                        <span className="text-xs text-gray-500">AI Bot</span>
+                         <Utensils size={20} className="text-gray-400 mb-1" />
+                         <span className="text-xs text-gray-500">Meals</span>
                       </div>
                     </div>
                   </div>
