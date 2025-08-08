@@ -12,19 +12,24 @@ import {
   ChevronRight,
   Plus
 } from 'lucide-react';
-import { useDashboard } from '../../hooks/useDashboard';
+import useDashboard from '../../hooks/useDashboard';
 import LoadingSpinner from '../common/LoadingSpinner';
 
 const DashboardTab: React.FC = () => {
-  const { data, isLoading } = useDashboard();
+  const { activeMealPlan, healthMetrics, isLoading } = useDashboard();
 
   if (isLoading) return <LoadingSpinner />;
 
+  // Calculate calories from today's meals
+  const todayCalories = activeMealPlan?.today_meals.reduce((sum, meal) => 
+    meal.is_completed ? sum + meal.calories : sum, 0
+  ) || 0;
+
   const calories = {
-    target: data?.dailyCalories || 2000,
-    consumed: data?.consumedCalories || 1420,
-    remaining: (data?.dailyCalories || 2000) - (data?.consumedCalories || 1420),
-    burned: 0
+    target: activeMealPlan?.weekly_stats.calories_goal ? Math.floor(activeMealPlan.weekly_stats.calories_goal / 7) : 2000,
+    consumed: todayCalories,
+    remaining: (activeMealPlan?.weekly_stats.calories_goal ? Math.floor(activeMealPlan.weekly_stats.calories_goal / 7) : 2000) - todayCalories,
+    burned: healthMetrics?.calories_burned || 0
   };
   
   const percent = Math.round((calories.consumed / calories.target) * 100);
@@ -38,15 +43,25 @@ const DashboardTab: React.FC = () => {
   };
 
   const activities = {
-    steps: { current: 7245, target: 10000 },
-    water: { current: 1.8, target: 2.5, unit: 'L' },
-    sleep: { current: 7.5, target: 8, unit: 'hrs' }
+    steps: { current: healthMetrics?.steps_today || 7245, target: healthMetrics?.steps_goal || 10000 },
+    water: { current: (healthMetrics?.water_intake || 7) * 0.25, target: 2.5, unit: 'L' }, // Convert glasses to liters
+    sleep: { current: 7.5, target: 8, unit: 'hrs' } // Sleep data not available in current hook
   };
 
-  const todaysMeals = [
-    { id: 1, type: 'breakfast', name: 'Greek Yogurt Bowl', calories: 320, time: '8:00 AM', icon: '🥣' },
-    { id: 2, type: 'lunch', name: 'Grilled Chicken Salad', calories: 450, time: '12:30 PM', icon: '🥗' },
-    { id: 3, type: 'dinner', name: 'Salmon & Vegetables', calories: 650, time: '7:00 PM', icon: '🍗' }
+  const todaysMeals = activeMealPlan?.today_meals.map(meal => ({
+    id: meal.id,
+    type: meal.meal_type,
+    name: meal.name,
+    calories: meal.calories,
+    time: meal.planned_time || '12:00 PM',
+    icon: meal.meal_type === 'breakfast' ? '🥣' : 
+          meal.meal_type === 'lunch' ? '🥗' : 
+          meal.meal_type === 'dinner' ? '🍗' : '🍎',
+    is_completed: meal.is_completed
+  })) || [
+    { id: '1', type: 'breakfast', name: 'Greek Yogurt Bowl', calories: 320, time: '8:00 AM', icon: '🥣', is_completed: false },
+    { id: '2', type: 'lunch', name: 'Grilled Chicken Salad', calories: 450, time: '12:30 PM', icon: '🥗', is_completed: false },
+    { id: '3', type: 'dinner', name: 'Salmon & Vegetables', calories: 650, time: '7:00 PM', icon: '🍗', is_completed: false }
   ];
 
   const aiSuggestions = [
