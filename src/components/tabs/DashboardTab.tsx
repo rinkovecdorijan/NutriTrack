@@ -16,9 +16,11 @@ import {
 } from 'lucide-react';
 import useDashboard from '../../hooks/useDashboard';
 import LoadingSpinner from '../common/LoadingSpinner';
+import useRecentMeals from '../../hooks/useRecentMeals';
 
 const DashboardTab: React.FC = () => {
   const { activeMealPlan, healthMetrics, isLoading } = useDashboard();
+  const { meals: recentMeals, isLoading: loadingRecent } = useRecentMeals();
 
   if (isLoading) return <LoadingSpinner />;
 
@@ -343,6 +345,28 @@ const DashboardTab: React.FC = () => {
               </div>
             ))}
           </div>
+        </div>
+
+        {/* Recent Meals */}
+        <div className="lg:col-span-2 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Recent Meals</h2>
+          </div>
+          {loadingRecent ? (
+            <div className="text-sm text-gray-500 dark:text-gray-400">Loading...</div>
+          ) : (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {recentMeals.map((m) => (
+                <div key={m.id} className="p-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition">
+                  <div className="font-medium text-gray-900 dark:text-white truncate">{m.name}</div>
+                  <div className="text-xs text-gray-500 dark:text-gray-400 flex items-center justify-between mt-1">
+                    <span>{new Date(m.meal_date).toLocaleDateString()}</span>
+                    <span className="font-medium">{m.calories} cal</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>
