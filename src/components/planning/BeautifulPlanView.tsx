@@ -345,11 +345,11 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
                         <div className="text-white/70 text-xs font-semibold uppercase tracking-wide">calories</div>
                         
                         {/* Completion Badge */}
-                        <div className={`mt-2 px-3 py-1 rounded-full text-xs font-bold ${
+                         <div className={`mt-2 px-3 py-1 rounded-full text-xs font-bold ${
                           completionPercentage === 100 
-                            ? 'bg-green-500 text-white' 
+                            ? 'bg-emerald-600 text-white' 
                             : completionPercentage > 0 
-                            ? 'bg-orange-500 text-white'
+                            ? 'bg-emerald-500 text-white'
                             : 'bg-white/20 text-white/70'
                         }`}>
                           {Math.round(completionPercentage)}% Complete
@@ -430,28 +430,28 @@ const BeautifulPlanView: React.FC<BeautifulPlanViewProps> = ({ userMealTypes }) 
 
         {/* Weekly Summary */}
         <div className="mt-8 modern-card p-6">
-          <h3 className="text-xl font-bold text-primary mb-6">Weekly Overview</h3>
+           <h3 className="text-xl font-bold text-primary mb-6">Weekly Overview</h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             <div className="text-center p-4 bg-tertiary rounded-xl">
-              <div className="text-2xl font-bold text-orange-500">
+               <div className="text-2xl font-bold text-emerald-600">
                 {weekData.reduce((sum, day) => sum + day.totalCalories, 0).toLocaleString()}
               </div>
               <div className="text-sm text-secondary">Total Calories</div>
             </div>
             <div className="text-center p-4 bg-tertiary rounded-xl">
-              <div className="text-2xl font-bold text-orange-500">
+               <div className="text-2xl font-bold text-emerald-600">
                 {weekData.reduce((sum, day) => sum + Object.values(day.meals).filter(meal => meal).length, 0)}
               </div>
               <div className="text-sm text-secondary">Meals Planned</div>
             </div>
             <div className="text-center p-4 bg-tertiary rounded-xl">
-              <div className="text-2xl font-bold text-orange-500">
+               <div className="text-2xl font-bold text-emerald-600">
                 {Math.round(weekData.reduce((sum, day) => sum + day.totalCalories, 0) / 7).toLocaleString()}
               </div>
               <div className="text-sm text-secondary">Avg Daily Calories</div>
             </div>
             <div className="text-center p-4 bg-tertiary rounded-xl">
-              <div className="text-2xl font-bold text-orange-500">
+               <div className="text-2xl font-bold text-emerald-600">
                 {weekData.filter(day => Object.values(day.meals).filter(meal => meal).length === userMealTypes.length).length}
               </div>
               <div className="text-sm text-secondary">Complete Days</div>
