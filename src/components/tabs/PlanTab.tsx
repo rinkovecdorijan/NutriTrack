@@ -3,6 +3,7 @@ import { Calendar, ChevronLeft, ChevronRight, Plus, Sparkles } from 'lucide-reac
 import { useNavigate } from 'react-router-dom'
 import BeautifulPlanView from '../planning/BeautifulPlanView'
 import useCostEffectiveMealPlanner from '../../hooks/useCostEffectiveMealPlanner'
+import useGPTMealActions from '../../hooks/useGPTMealActions'
 
 function PlanTab() {
   const navigate = useNavigate();
@@ -12,6 +13,7 @@ function PlanTab() {
     error,
     loadExistingPlan
   } = useCostEffectiveMealPlanner();
+  const { isGPTAvailable } = useGPTMealActions();
 
   const [currentWeek, setCurrentWeek] = useState(new Date());
 
@@ -113,17 +115,26 @@ function PlanTab() {
       {currentPlan ? (
         <BeautifulPlanView userMealTypes={userMealTypes} />
       ) : (
-        <div className="flex items-center justify-center min-h-screen bg-gradient-to-b from-orange-50 to-white">
+        <div className="flex items-center justify-center min-h-screen bg-gradient-to-b from-emerald-50 to-white">
           <div className="bg-white rounded-3xl p-12 text-center animate-fade-in max-w-md mx-auto shadow-xl border border-gray-100">
-            <Sparkles className="w-16 h-16 text-orange-400 mx-auto mb-6" />
+            <Sparkles className="w-16 h-16 text-emerald-500 mx-auto mb-6" />
             <h3 className="text-2xl font-bold text-gray-900 mb-3">No meal plan yet</h3>
-            <p className="text-gray-600 mb-8 text-lg">Create your first meal plan to get started with delicious recipes</p>
-            <button 
-              onClick={() => navigate('/onboarding')}
-              className="px-8 py-4 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg hover:shadow-xl"
-            >
-              Create Meal Plan
-            </button>
+            <p className="text-gray-600 mb-8 text-lg">Create your first plan or generate 3 days with AI.</p>
+            <div className="flex flex-col space-y-3">
+              <button 
+                onClick={() => navigate('/onboarding')}
+                className="px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg hover:shadow-xl"
+              >
+                Start Guided Setup
+              </button>
+              <button 
+                disabled={!isGPTAvailable}
+                onClick={() => navigate('/onboarding')}
+                className={`px-8 py-4 rounded-xl font-semibold transition-all duration-300 border ${isGPTAvailable ? 'border-emerald-300 text-emerald-700 hover:bg-emerald-50' : 'border-gray-200 text-gray-400 cursor-not-allowed'}`}
+              >
+                {isGPTAvailable ? 'Generate 3-Day Plan with AI' : 'AI unavailable'}
+              </button>
+            </div>
           </div>
         </div>
       )}

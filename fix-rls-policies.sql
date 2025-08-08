@@ -58,8 +58,7 @@ CREATE POLICY "Users can insert own meal plans" ON public.meal_plans
 CREATE POLICY "Users can update own meal plans" ON public.meal_plans 
     FOR UPDATE USING (auth.uid() = user_id);
 CREATE POLICY "Users can delete own meal plans" ON public.meal_plans 
-    FOR DELETE USING (auth.uid() = user_id);
-
+    FOR DELETE USING (auth.uid() = user_id);1
 -- Meal plan items table policies
 CREATE POLICY "Users can view own meal plan items" ON public.meal_plan_items 
     FOR SELECT USING (

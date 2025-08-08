@@ -5,11 +5,11 @@
 
 /* NutriTrack Enhanced Design System */
 :root {
-  /* Modern Theme System - Orange + Gray */
-  --color-primary: #f97316;         /* Orange - buttons, active states, highlights */
-  --color-primary-dark: #ea580c;    /* Darker orange for hover states */
-  --color-primary-light: #fb923c;   /* Lighter orange for subtle accents */
-  --color-primary-lighter: #ffedd5; /* Very light orange for backgrounds */
+  /* Modern Theme System - Emerald + Slate */
+  --color-primary: #10b981;         /* Emerald - buttons, active states, highlights */
+  --color-primary-dark: #059669;    /* Darker emerald for hover states */
+  --color-primary-light: #34d399;   /* Lighter emerald for subtle accents */
+  --color-primary-lighter: #ecfdf5; /* Very light emerald for backgrounds */
   
   /* Gray Scale */
   --color-gray-50: #f9fafb;
@@ -370,14 +370,14 @@
   }
   
   .nav-item:hover {
-    background: rgba(249, 115, 22, 0.1);
+    background: rgba(16, 185, 129, 0.1);
     color: var(--color-primary);
   }
   
   .nav-item.active {
     @apply text-white font-semibold;
-    background: var(--color-dark);
-    box-shadow: 0 4px 14px 0 rgba(55, 65, 81, 0.3);
+    background: var(--color-primary);
+    box-shadow: 0 8px 24px 0 rgba(16, 185, 129, 0.3);
   }
   
   .nav-icon {
