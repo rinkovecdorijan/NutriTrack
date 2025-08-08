@@ -379,6 +379,35 @@
     background: var(--color-primary);
     box-shadow: 0 8px 24px 0 rgba(16, 185, 129, 0.3);
   }
+
+  /* Polished top-nav chips */
+  .nav-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border-primary);
+    color: var(--text-secondary);
+    background: var(--bg-primary);
+    transition: transform var(--duration-normal) var(--easing-ease-out),
+                box-shadow var(--duration-normal) var(--easing-ease-out),
+                background var(--duration-normal) var(--easing-ease-out),
+                color var(--duration-normal) var(--easing-ease-out);
+  }
+
+  .nav-chip:hover { 
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-card);
+    color: var(--text-primary);
+  }
+
+  .nav-chip.active {
+    color: #fff;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+    border-color: transparent;
+    box-shadow: 0 10px 26px rgba(16, 185, 129, 0.25);
+  }
   
   .nav-icon {
     @apply w-5 h-5 mr-3;

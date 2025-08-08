@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Clock, ChefHat, Utensils, Coffee } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Clock, ChefHat, Utensils, Coffee, Filter, Search } from 'lucide-react'
 import { useAuthStore } from '../../stores/authStore'
 import useProgressiveMeals from '../../hooks/useProgressiveMeals'
 
@@ -45,38 +45,50 @@ function MealsTab() {
     )
   }
 
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<'all'|'breakfast'|'lunch'|'dinner'|'snack'>('all')
+  const filtered = useMemo(() => {
+    return todaysMeals.filter(m => (filter==='all' || m.type===filter) && (m.name.toLowerCase().includes(query.toLowerCase())))
+  }, [todaysMeals, filter, query])
+
   return (
-    <div className="h-full overflow-y-auto bg-gradient-to-br from-green-50 to-emerald-100">
-      <div className="bg-white/80 backdrop-blur-sm border-b border-gray-200/50">
-        <div className="px-6 py-4">
-          <div className="flex items-center justify-between">
+    <div className="min-h-screen bg-white">
+      <div className="px-6 pt-8 pb-6 border-b border-gray-100 bg-white">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Your Meals</h1>
-              <p className="text-gray-600 text-sm mt-1">
-                Progressive meal experience
-              </p>
+              <h1 className="text-2xl font-extrabold text-gray-900">Recipes</h1>
+              <p className="text-gray-500 text-sm">Browse and cook with confidence</p>
             </div>
-            <div className="flex items-center space-x-2">
-              <Clock size={20} className="text-gray-600" />
-              <span className="text-sm text-gray-600 capitalize">
-                {suggestedMealType} time
-              </span>
+            <div className="flex items-center gap-2">
+              <div className="relative">
+                <input value={query} onChange={(e)=>setQuery(e.target.value)} placeholder="Search recipes" className="pl-9 pr-3 py-2 border rounded-lg text-sm"/>
+                <Search className="w-4 h-4 text-gray-500 absolute left-2 top-1/2 -translate-y-1/2"/>
+              </div>
+              <select value={filter} onChange={(e)=>setFilter(e.target.value as any)} className="border rounded-lg px-3 py-2 text-sm">
+                <option value="all">All</option>
+                <option value="breakfast">Breakfast</option>
+                <option value="lunch">Lunch</option>
+                <option value="dinner">Dinner</option>
+                <option value="snack">Snack</option>
+              </select>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="px-6 py-6 space-y-6">
+      <div className="px-6 py-6">
+        <div className="max-w-6xl mx-auto space-y-6">
         {/* Current Meal Focus */}
         {currentMeal && (
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
             <div className="flex items-center mb-4">
               {getMealIcon(currentMeal.type)}
               <h2 className="text-lg font-semibold text-gray-900 ml-2 capitalize">
                 Current: {currentMeal.type}
               </h2>
             </div>
-            <div className="bg-gradient-to-r from-emerald-500 to-green-600 rounded-lg p-4 text-white">
+            <div className="bg-gradient-to-r from-emerald-500 to-emerald-700 rounded-xl p-4 text-white">
               <h3 className="font-semibold text-lg mb-2">{currentMeal.name}</h3>
               <div className="flex items-center justify-between">
                 <span className="text-emerald-100">
@@ -92,14 +104,14 @@ function MealsTab() {
 
         {/* Next Meal */}
         {nextMeal && (
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
             <div className="flex items-center mb-4">
               {getMealIcon(nextMeal.type)}
               <h2 className="text-lg font-semibold text-gray-900 ml-2 capitalize">
                 Up Next: {nextMeal.type}
               </h2>
             </div>
-            <div className="bg-gray-50 rounded-lg p-4">
+            <div className="bg-gray-50 rounded-xl p-4">
               <h3 className="font-semibold text-gray-900 mb-2">{nextMeal.name}</h3>
               <div className="flex items-center justify-between">
                 <span className="text-gray-600">
@@ -114,13 +126,13 @@ function MealsTab() {
         )}
 
         {/* Today's Full Meal List */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Today's Meals</h2>
-          <div className="space-y-3">
-            {todaysMeals.map((meal, index) => (
+        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Your Recipes</h2>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filtered.map((meal, index) => (
               <div
                 key={index}
-                className={`p-4 rounded-lg border transition-colors cursor-pointer ${
+                className={`p-4 rounded-xl border transition-colors cursor-pointer ${
                   meal.completed
                     ? 'bg-emerald-50 border-emerald-200'
                     : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
@@ -151,7 +163,7 @@ function MealsTab() {
         </div>
 
         {/* Quick Actions */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
           <div className="grid grid-cols-2 gap-3">
             <button className="p-4 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition-colors">
@@ -164,6 +176,7 @@ function MealsTab() {
             </button>
           </div>
         </div>
+      </div>
       </div>
     </div>
   )

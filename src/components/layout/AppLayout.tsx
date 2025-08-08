@@ -99,17 +99,30 @@ const AppLayout: React.FC = () => {
           <Logo size="sm" />
           
           {/* Main Navigation */}
-          <nav className="flex items-center space-x-2">
+          <nav className="hidden md:flex items-center space-x-2">
             {navigationItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`nav-item ${activeTab === item.id ? 'active' : ''} interactive-element`}
+                className={`nav-chip ${activeTab === item.id ? 'active' : ''}`}
               >
                 {item.icon}
                 <span>{item.label}</span>
               </button>
             ))}
+          </nav>
+
+          {/* Compact nav for small screens */}
+          <nav className="md:hidden">
+            <select
+              value={activeTab}
+              onChange={(e) => setActiveTab(e.target.value as ActiveTab)}
+              className="border rounded-lg px-3 py-2 text-sm"
+            >
+              {navigationItems.map((item) => (
+                <option key={item.id} value={item.id}>{item.label}</option>
+              ))}
+            </select>
           </nav>
 
           {/* Profile Section */}
